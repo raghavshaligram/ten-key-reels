@@ -1,0 +1,181 @@
+{
+ "title": "Six right digits still count as wrong (sticker)",
+ "voice": "af_heart",
+ "speed": 1.04,
+ "lines": [
+  [
+   "Nobody tells you six right digits out of seven still count as wrong.",
+   0.4
+  ],
+  [
+   "The test doesn't check each digit. It checks the whole entry.",
+   0.4
+  ],
+  [
+   "Here's a real minute. A nine went in where the eight goes, on purpose.",
+   0.3
+  ],
+  [
+   "It's marked wrong.",
+   0.4
+  ],
+  [
+   "That one entry out of thirty-two is why accuracy ended at ninety-six point nine percent.",
+   0.45
+  ],
+  [
+   "So read the number back before you press Enter.",
+   0.4
+  ],
+  [
+   "You can practice at ten key typing test dot com.",
+   0.2
+  ]
+ ],
+ "phrases": [
+  "Nobody tells you",
+  "[six right digits] out of [seven]",
+  "still count as [wrong.]",
+  "The test doesn't check",
+  "each [digit.]",
+  "It checks the [whole entry.]",
+  "Here's a [real minute.]",
+  "A [9] went in",
+  "where the [8] goes, on purpose.",
+  "It's marked [wrong.]",
+  "That [one entry] out of [32]",
+  "is why accuracy ended at [96.9%.]",
+  "So [read the number back]",
+  "before you press [Enter.]",
+  "You can practice",
+  [
+   2,
+   "at [10keytypingtest.com.]"
+  ]
+ ],
+ "scenes": [
+  0,
+  13,
+  24,
+  41,
+  53,
+  62
+ ],
+ "marks": {
+  "digits": 5,
+  "seven": 8,
+  "wrong": 12,
+  "each": 17,
+  "whole": 22,
+  "real": 26,
+  "nine": 29,
+  "eight": 34,
+  "purpose": 37,
+  "marked": 39,
+  "one": 42,
+  "n32": 46,
+  "acc": 49,
+  "drop": 52,
+  "read": 54,
+  "enter": 61,
+  "practice": 64,
+  "at": 65
+ },
+ "tail": 0.7,
+ "run": {
+  "mode": "Whole numbers",
+  "gap": 300,
+  "slips": [
+   1
+  ],
+  "frames": 10,
+  "finishClean": true
+ },
+ "pointer": null,
+ "sfx": [
+  [
+   "0.05",
+   "pop",
+   600
+  ],
+  [
+   "digits",
+   "clicks",
+   0.5
+  ],
+  [
+   "seven",
+   "pop",
+   300
+  ],
+  [
+   "wrong",
+   "pop",
+   300
+  ],
+  [
+   "S1-0.05",
+   "whoosh",
+   0.6
+  ],
+  [
+   "each",
+   "pop",
+   300
+  ],
+  [
+   "whole",
+   "pop",
+   800
+  ],
+  [
+   "S2-0.45",
+   "whoosh",
+   0.8
+  ],
+  [
+   "nine",
+   "clicks",
+   1.6
+  ],
+  [
+   "marked",
+   "pop",
+   300
+  ],
+  [
+   "S3-0.05",
+   "whoosh",
+   0.6
+  ],
+  [
+   "acc",
+   "pop",
+   850
+  ],
+  [
+   "S4",
+   "whoosh"
+  ],
+  [
+   "read",
+   "pop",
+   700
+  ],
+  [
+   "enter",
+   "clicks",
+   0.4
+  ],
+  [
+   "S5",
+   "pop",
+   600
+  ],
+  [
+   "at",
+   "clicks",
+   0.8
+  ]
+ ]
+}

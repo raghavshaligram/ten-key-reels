@@ -1,0 +1,174 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
+@font-face{font-family:Serif;font-style:italic;src:url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
+@font-face{font-family:Mono;font-weight:600;src:url(../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2)}
+:root{--paper:#F3F0EA;--ink:#191714;--grey:#CDC6BB;--red:#E0342C;--green:#2F7A4F;--muted:#8D867B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(1100px 900px at 50% 40%,#f8f6f1 0%,#f3f0ea 55%,#ece7df 100%)}
+#grain{position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;pointer-events:none}
+.el{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.lab{font:600 26px/1 Mono;letter-spacing:.04em;color:var(--muted);text-transform:lowercase}
+.ctr{font:600 26px/1 Mono;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;text-align:right}
+.ctr b{color:var(--red);font-weight:600}
+#cap{left:90px;top:290px;width:900px;font:600 78px/1.1 Inter;letter-spacing:-.025em}
+#cap span{display:inline-block;margin-right:.24em;transition:none}
+#cap .acc{font-family:Serif;font-style:italic;font-weight:400;color:var(--red);font-size:1.12em;letter-spacing:-.01em}
+.stk{background:#fff;border-radius:34px;padding:14px;box-shadow:0 34px 70px rgba(40,30,20,.16),0 8px 18px rgba(40,30,20,.10)}
+.win{background:#16181a;border-radius:24px;overflow:hidden}
+.bar{height:58px;display:flex;align-items:center;gap:12px;padding:0 22px;background:#202326;color:#9aa19c;font:600 24px Mono}
+.bar i{width:16px;height:16px;border-radius:50%;background:#3b3f43;display:inline-block}
+.bar .t{margin-left:14px}
+canvas{display:block}
+.badge{width:104px;height:104px;border-radius:24px;background:#111;color:#fff;font:800 66px/104px Inter;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25);border:5px solid #fff}
+.stamp{font:800 64px/1 Inter;letter-spacing:.06em;color:var(--red);border:8px solid var(--red);border-radius:18px;padding:14px 26px 12px;background:rgba(255,255,255,.88);text-transform:uppercase;white-space:nowrap}
+.key{width:250px;height:230px;border-radius:40px;background:linear-gradient(#fff,#ece8e1);box-shadow:0 14px 0 #cfc8bd,0 30px 50px rgba(40,30,20,.2);font:800 92px/210px Inter;text-align:center;color:#2a2622}
+.row{display:flex;align-items:center;gap:26px;font:600 50px/1 Inter;padding:30px 40px;border-radius:30px;background:#fff;box-shadow:0 24px 50px rgba(40,30,20,.14)}
+.row .v{margin-left:auto;font:800 84px/1 Inter;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.row .n{width:64px;height:64px;border-radius:50%;background:#111;color:#fff;font:800 36px/64px Inter;text-align:center}
+.ck{display:flex;align-items:center;gap:24px;font:600 56px/1 Inter;padding:20px 0}
+.ck .b{width:62px;height:62px;border-radius:16px;border:5px solid #2F7A4F;display:flex;align-items:center;justify-content:center;color:#fff;font:800 40px Inter}
+.ck .b.on{background:#2F7A4F}
+.chip{font:600 64px/1 Inter;padding:34px 46px;border-radius:30px;background:#fff;box-shadow:0 24px 50px rgba(40,30,20,.14);white-space:nowrap}
+svg.draw ellipse,svg.draw path{fill:none;stroke-linecap:round}
+#wipe{position:absolute;inset:0;pointer-events:none}
+</style></head><body>
+<div id="stage">
+  <svg id="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0"/></filter><rect width="1080" height="1920" filter="url(#n)"/></svg>
+
+  <div class="el lab" id="lab" style="left:90px;top:236px"></div>
+  <div class="el ctr" id="ctr" style="left:540px;top:236px;width:450px"></div>
+  <div class="el" id="cap"></div>
+
+  <!-- b0: entry 001 as it was typed in the real run (4972561 for 4872561): six digits right, one wrong, the entry wrong -->
+  <div class="el stk" id="p0" style="left:90px;top:600px;width:900px;padding:44px 36px">
+    <div class="lab" style="font-size:32px;margin-bottom:28px">entry 001 · as typed</div>
+    <div id="tiles" style="display:flex;gap:12px"></div></div>
+  <div class="el chip" id="h0" style="left:90px;top:1060px;font-size:58px;padding:26px 38px"><b style="color:var(--green)">6 of 7</b> digits right</div>
+  <div class="el stamp" id="s0" style="left:640px;top:1066px">wrong</div>
+
+  <!-- b1: what the test checks -->
+  <div class="el stk" id="p1" style="left:90px;top:620px;width:900px;padding:50px 60px">
+    <div class="lab" style="font-size:32px;margin-bottom:18px">what the test checks</div>
+    <div class="ck" id="ck0" style="font-size:84px;padding:44px 0"><span class="b" style="border-color:var(--red)">✗</span>each digit</div>
+    <div class="ck" id="ck1" style="font-size:84px;padding:44px 0"><span class="b">✓</span>the whole entry</div></div>
+
+  <!-- b2: the real slip being typed, circled, then the test's error flag -->
+  <div class="el stk" id="p3" style="left:90px;top:600px;width:900px"><div class="win"><div class="bar"><i style="background:#E0342C"></i><span class="t">entry 001 · live test</span></div><canvas id="k3" width="872" height="380"></canvas></div></div>
+  <svg class="el draw" id="c3" width="120" height="140" style="z-index:5"><ellipse cx="60" cy="70" rx="48" ry="58" stroke="#E0342C" stroke-width="9" pathLength="1" stroke-dasharray="1"/></svg>
+  <div class="el chip" id="h3" style="left:110px;top:1080px;font-size:56px;padding:24px 36px">a <b style="color:var(--red)">9</b> for the 8, on purpose</div>
+  <div class="el stamp" id="s3" style="left:560px;top:1080px">error</div>
+
+  <!-- b3: the real accuracy and count -->
+  <div class="el row" id="r3a" style="left:90px;top:880px;width:900px;padding:56px 40px;font-size:60px"><span class="n">%</span>Accuracy<span class="v" id="v3" style="font-size:150px;color:var(--red)">0%</span></div>
+  <div class="el row" id="r3b" style="left:90px;top:640px;width:900px;padding:40px 40px;font-size:60px"><span class="n">✓</span>Correct<span class="v" id="v3b" style="font-size:110px"></span></div>
+
+  <!-- b4: read it back before Enter -->
+  <div class="el stk" id="p4" style="left:90px;top:580px;width:900px;padding:0"><div class="win"><canvas id="k4" width="872" height="300"></canvas></div>
+    <div style="padding:16px 46px 18px">
+    <div class="ck" id="ck2" style="font-size:58px;padding:26px 0"><span class="b">✓</span>Read the number back</div>
+    <div class="ck" id="ck3" style="font-size:58px;padding:26px 0"><span class="b">✓</span>Then press Enter</div></div></div>
+
+  <!-- b5: the site -->
+  <div class="el stk" id="p7" style="left:90px;top:610px;width:900px"><div class="win" style="background:#fff">
+    <div class="bar" style="background:#efebe4;color:#3a3631;height:76px;font-size:30px"><i style="background:#e0a39e"></i><i style="background:#e8cf8c"></i><i style="background:#9fcfa8"></i>
+      <span class="t" style="flex:1;background:#fff;border-radius:16px;padding:10px 20px;margin-left:16px"><span id="url"></span><span id="caret" style="color:var(--red)">|</span></span></div>
+    <canvas id="k7" width="872" height="470"></canvas></div></div>
+  <div class="el badge" id="badge" style="left:900px;top:560px">1</div>
+  <svg class="el" id="tara" viewBox="0 0 1000 1000" width="1000" height="1000" style="left:40px;top:1100px"></svg>
+  <canvas id="wipe" width="1080" height="1920"></canvas>
+</div>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/character.js"></script>
+<script>
+const TL = __TIMELINE__, RUN = __RUN__; const S = TL.scenes, W = TL.words, END = TL.end, R = TL.result;
+const book = frameBook(RUN); const tara = Tara("tara"); const res = new Image(); res.src = "assets/result.jpg";
+const IDLEF = 1.40, TYPE0 = 1.55, TYPE1 = 3.81, ERRF = 4.05;   // frames: entry 001 (4872561) waiting; typed as 4972561 (run.slips [1]) from 1.55 s to 3.81 s; entry 002 with the test's "Error" flag at 4.05 s
+const CX = .352, CY = .475;   // the second digit of the input box, in frame units
+const TYPED = "4972561", TARGET = "4872561";   // entry 001 as read from those frames (f0020, f0053)
+const [RIGHT, TOTAL] = R.right.split("/").map((x) => +x.trim());
+const POSES = [[0, "point"], [W.digits - .2, "present"], [W.wrong - .1, "oops"], [S[1] + .1, "think"], [W.whole - .1, "point"],
+  [S[2] + .1, "present"], [W.nine - .1, "point"], [W.marked - .1, "oops"], [S[3] + .1, "think"], [W.acc - .1, "present"],
+  [S[4] + .1, "point"], [W.enter, "thumbs"], [S[5] + .1, "present"], [W.at - .1, "point"], [W.at + 1.0, "rest"]];
+const CH = [["// 01 · one entry", "digits right <b>6 / 7</b>"], ["// 02 · the rule", "counts <b>whole entries</b>"], ["// 03 · a real minute", "typed <b>1 digit off</b>"],
+  ["// 04 · the score", `correct <b>${RIGHT} / ${TOTAL}</b>`], ["// 05 · the fix", "read it <b>back</b>"], ["// 06 · practice", "mode <b>whole numbers</b>"]];
+const IDS = ["p0","h0","s0","p1","p3","c3","h3","s3","r3a","r3b","p4","p7","badge"];
+$("tiles").innerHTML = [...TYPED].map((d, i) => `<div id="t${i}" style="flex:1;height:270px;border-radius:24px;background:#e6e1d8;color:#fff;font:800 140px/270px Inter;text-align:center">${d}</div>`).join("");
+const CROP = [.02, .17, .72, .38];      // queue, target and input box of the live test
+const ZOOM = [.15, .17, .46, .38];      // closer: the target and the input
+const toCanvas = (cv, im, cr, u, v) => { const Wd = im.naturalWidth, Hd = im.naturalHeight, k = Math.min(cv.width / (Wd * cr[2]), cv.height / (Hd * cr[3]));
+  return [(cv.width - Wd * cr[2] * k) / 2 + (u - cr[0]) * Wd * k, (cv.height - Hd * cr[3] * k) / 2 + (v - cr[1]) * Hd * k]; };
+const draw = (id, t, t0, dur = .5) => { $(id).querySelectorAll("ellipse,path").forEach((p) => p.setAttribute("stroke-dashoffset", (1 - easeInOut((t - t0) / dur)).toFixed(3))); $(id).style.opacity = t >= t0 ? 1 : 0; $(id).style.transform = ""; };
+const fl = (t, k = 0) => Math.sin(t * 1.7 + k) * 6;                    // gentle float
+const W8 = (id, im, fx, fy, fw, fh, bg = "#16181a") => im && im.naturalWidth && drawCrop(id, im, fx, fy, fw, fh, bg);
+
+// caption: the sentence shows in grey, each word turns dark as it is spoken; [words] in red serif
+const PH = (() => { let k = 0; return TL.caps.map((c) => { k = Math.max(0, TL.wt.findIndex((w) => w[1] === c.t)); const toks = [];   // each phrase starts at its own word ("3%" is two spoken words)
+  let acc = false;
+  for (const raw of c.text.split(/\s+/)) { let w = raw; const open = w.startsWith("["), close = w.endsWith("]") || /\][.,?!]?$/.test(w);
+    if (open) acc = true; w = w.replace(/[\[\]]/g, ""); toks.push({ w, acc, t: TL.wt[k] ? TL.wt[k][1] : 0 }); k++; if (close) acc = false; }
+  return { t: c.t, toks }; }); })();
+let capKey = -1;
+function caption2(t) {
+  let i = 0; for (let k = 0; k < PH.length; k++) if (t >= PH[k].t - .05) i = k;
+  const el = $("cap"), ph = PH[i];
+  if (capKey !== i) { el.innerHTML = ph.toks.map((x) => `<span class="${x.acc ? "acc" : ""}">${x.w}</span>`).join(""); capKey = i; }
+  [...el.children].forEach((sp, j) => { const x = ph.toks[j], a = easeOut((t - x.t) / .18);
+    sp.style.color = t >= x.t - .02 ? (x.acc ? "var(--red)" : "var(--ink)") : "var(--grey)"; sp.style.transform = `translateY(${(1 - a) * 8}px)`; });
+  el.style.opacity = t > END - .25 ? 0 : 1;
+}
+function chapter(t) { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k] - .05) i = k;
+  if ($("lab").dataset.i != i) { $("lab").textContent = CH[i][0]; $("ctr").innerHTML = CH[i][1]; $("lab").dataset.i = i; }
+  const a = easeOut((t - S[i]) / .3); for (const id of ["lab", "ctr"]) { $(id).style.opacity = a; $(id).style.transform = `translateY(${(1 - a) * -10}px)`; } }
+function badge(t, n, t0, x, y) { if (t < t0) return; $("badge").textContent = n; $("badge").style.left = x + "px"; $("badge").style.top = y + "px"; slam("badge", t, t0, { r: -8 }); }
+function wipe(t, t0) {   // halftone dots sweep across and clear
+  const c = $("wipe"), g = c.getContext("2d"); g.clearRect(0, 0, 1080, 1920); const p = (t - t0) / .75; if (p <= 0 || p >= 1) return;
+  g.fillStyle = "#111"; for (let y = 0; y < 1920 + 40; y += 42) for (let x = (y / 42) % 2 ? 21 : 0; x < 1080 + 40; x += 42) {
+    const ph = p * 2.2 - (x / 1080) * .5 - (y / 1920) * .7, v = Math.sin(clamp(ph) * Math.PI); if (v > .02) { g.beginPath(); g.arc(x, y, v * 31, 0, 6.29); g.fill(); } } }
+
+
+window.render = function (t) {
+  for (const id of IDS) hide(id);
+  const crop = (id, ft, cr = CROP) => W8(id, book.at(ft), ...cr);
+  // b0: the typed entry as tiles; six go green, one red, then the whole entry red
+  if (t < S[1] - .05 + .3) { pop("p0", t, .05, { r: -1.5, y: fl(t) }); badge(t, 1, .3, 905, 545);
+    for (let i = 0; i < 7; i++) { const g = $("t" + i), on = t >= W.digits - .1 + i * .07, bad = (i === 1 && t >= W.seven) || t >= W.wrong;
+      g.style.background = !on ? "#e6e1d8" : (bad ? "var(--red)" : "var(--green)");
+      g.style.transform = i === 1 && t >= W.seven ? `scale(${1 + .3 * Math.exp(-(t - W.seven) * 4)})` : ""; }
+    pop("h0", t, W.digits, { r: -3, y: fl(t, 1) }); slam("s0", t, W.wrong, { r: -6 });
+    for (const id of ["p0", "h0", "s0", "badge"]) out(id, t, S[1] - .15); }
+  // b1: each digit, no; the whole entry, yes
+  if (inWin(t, S[1] - .05, S[2])) { pop("p1", t, S[1], { r: 1, y: fl(t, 5) }); badge(t, 2, S[1] + .2, 905, 585);
+    const x = $("ck0").firstChild; x.style.background = t >= W.each ? "var(--red)" : ""; $("ck0").style.color = t >= W.each ? "var(--muted)" : "";
+    $("ck0").style.textDecoration = t >= W.each + .3 ? "line-through" : ""; $("ck1").firstChild.className = t >= W.whole ? "b on" : "b";
+    for (const id of ["p1", "badge"]) out(id, t, S[2] - .15); }
+  // b2: the real slip being typed, circled, then the test's error flag
+  if (inWin(t, S[2] - .05, S[3])) { const ft = t < W.nine - .2 ? IDLEF : (t < W.marked - .1 ? Math.min(TYPE1, TYPE0 + (t - W.nine + .2) * 1.9) : ERRF);
+    crop("k3", ft, ZOOM); pop("p3", t, S[2], { r: -1.5, y: fl(t, 6) }); badge(t, 3, S[2] + .2, 905, 545);
+    const im = book.at(ft), cv = $("k3");
+    if (im.naturalWidth) { const [cx, cy] = toCanvas(cv, im, ZOOM, CX, CY); const c = $("c3"); c.style.left = (90 + 14 + cx - 60) + "px"; c.style.top = (600 + 14 + 58 + cy - 70) + "px"; }
+    draw("c3", t, W.eight + .15, .45); if (t >= W.marked - .1) hide("c3");
+    if (t < W.marked - .1) pop("h3", t, W.eight - .1, { r: -2, y: fl(t, 7) }); else slam("s3", t, W.marked, { r: -6 });
+    out("h3", t, W.marked - .2); for (const id of ["p3", "s3", "badge"]) out(id, t, S[3] - .15); }
+  // b3: the real accuracy and count
+  if (inWin(t, S[3] - .05, S[4])) { pop("r3b", t, S[3], { y: fl(t, 9) * .5 }); badge(t, 4, S[3] + .2, 905, 590);
+    $("v3").textContent = R.acc.toFixed(1) + "%";
+    slam("r3a", t, W.acc - .1, { y: fl(t, 8) * .5 }); $("v3b").textContent = R.right.replace(/\s/g, "");
+    for (const id of ["r3a", "r3b", "badge"]) out(id, t, S[4] - .15); }
+  // b4: the whole typed number against the target; read it back, then Enter
+  if (inWin(t, S[4] - .05, S[5])) { crop("k4", TYPE1, ZOOM); pop("p4", t, S[4] + .05, { r: 1, y: fl(t, 10) * .5 }); badge(t, 5, S[4] + .25, 905, 525);
+    const im4 = book.at(TYPE1), cv4 = $("k4"); if (im4.naturalWidth) { const [cx, cy] = toCanvas(cv4, im4, ZOOM, CX, CY); const c = $("c3"); c.style.left = (90 + 14 + cx - 60) + "px"; c.style.top = (580 + 14 + cy - 70) + "px"; }
+    draw("c3", t, W.read + .3, .45); out("c3", t, S[5] - .15);
+    $("ck2").firstChild.className = t >= W.read ? "b on" : "b"; $("ck3").firstChild.className = t >= W.enter ? "b on" : "b";
+    for (const id of ["p4", "badge"]) out(id, t, S[5] - .15); }
+  // b5: the site
+  if (t >= S[5] - .05) { W8("k7", book.at(.2), 0, 0, .75, .62, "#fff"); pop("p7", t, S[5], { r: -1, y: fl(t, 12) });
+    const u = "10keytypingtest.com", n = Math.round(clamp((t - W.at + .1) / .8) * u.length); $("url").textContent = u.slice(0, n);
+    $("caret").style.opacity = Math.sin(t * 8) > 0 ? 1 : 0; }
+  chapter(t); caption2(t); tara.render(t, POSES, TL.amp); wipe(t, S[2] - .45);
+};
+window.ready = Promise.all([...book.imgs, res].map((i) => i.decode().catch(() => {}))).then(() => document.fonts.ready);
+</script></body></html>
