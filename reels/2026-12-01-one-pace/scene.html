@@ -1,0 +1,170 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
+@font-face{font-family:Serif;font-style:italic;src:url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
+@font-face{font-family:Mono;font-weight:600;src:url(../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2)}
+:root{--paper:#F3F0EA;--ink:#191714;--grey:#CDC6BB;--red:#E0342C;--green:#2F7A4F;--muted:#8D867B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(1100px 900px at 50% 40%,#f8f6f1 0%,#f3f0ea 55%,#ece7df 100%)}
+#grain{position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;pointer-events:none}
+.el{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.lab{font:600 26px/1 Mono;letter-spacing:.04em;color:var(--muted);text-transform:lowercase}
+.ctr{font:600 26px/1 Mono;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;text-align:right}
+.ctr b{color:var(--red);font-weight:600}
+#cap{left:90px;top:290px;width:900px;font:600 78px/1.1 Inter;letter-spacing:-.025em}
+#cap span{display:inline-block;margin-right:.24em;transition:none}
+#cap .acc{font-family:Serif;font-style:italic;font-weight:400;color:var(--red);font-size:1.12em;letter-spacing:-.01em}
+.stk{background:#fff;border-radius:34px;padding:14px;box-shadow:0 34px 70px rgba(40,30,20,.16),0 8px 18px rgba(40,30,20,.10)}
+.win{background:#16181a;border-radius:24px;overflow:hidden}
+.bar{height:58px;display:flex;align-items:center;gap:12px;padding:0 22px;background:#202326;color:#9aa19c;font:600 24px Mono}
+.bar i{width:16px;height:16px;border-radius:50%;background:#3b3f43;display:inline-block}
+.bar .t{margin-left:14px}
+canvas{display:block}
+.badge{width:104px;height:104px;border-radius:24px;background:#111;color:#fff;font:800 66px/104px Inter;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25);border:5px solid #fff}
+.stamp{font:800 64px/1 Inter;letter-spacing:.06em;color:var(--red);border:8px solid var(--red);border-radius:18px;padding:14px 26px 12px;background:rgba(255,255,255,.88);text-transform:uppercase;white-space:nowrap}
+.key{width:250px;height:230px;border-radius:40px;background:linear-gradient(#fff,#ece8e1);box-shadow:0 14px 0 #cfc8bd,0 30px 50px rgba(40,30,20,.2);font:800 92px/210px Inter;text-align:center;color:#2a2622}
+.row{display:flex;align-items:center;gap:26px;font:600 50px/1 Inter;padding:30px 40px;border-radius:30px;background:#fff;box-shadow:0 24px 50px rgba(40,30,20,.14)}
+.row .v{margin-left:auto;font:800 84px/1 Inter;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.row .n{width:64px;height:64px;border-radius:50%;background:#111;color:#fff;font:800 36px/64px Inter;text-align:center}
+.ck{display:flex;align-items:center;gap:24px;font:600 56px/1 Inter;padding:20px 0}
+.ck .b{width:62px;height:62px;border-radius:16px;border:5px solid #2F7A4F;display:flex;align-items:center;justify-content:center;color:#fff;font:800 40px Inter}
+.ck .b.on{background:#2F7A4F}
+.chip{font:600 64px/1 Inter;padding:34px 46px;border-radius:30px;background:#fff;box-shadow:0 24px 50px rgba(40,30,20,.14);white-space:nowrap}
+svg.draw ellipse,svg.draw path{fill:none;stroke-linecap:round}
+#wipe{position:absolute;inset:0;pointer-events:none}
+</style></head><body>
+<div id="stage">
+  <svg id="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0"/></filter><rect width="1080" height="1920" filter="url(#n)"/></svg>
+
+  <div class="el lab" id="lab" style="left:90px;top:236px"></div>
+  <div class="el ctr" id="ctr" style="left:540px;top:236px;width:450px"></div>
+  <div class="el" id="cap"></div>
+
+  <!-- b0: entry 1 (a real 5-digit code) typed on the live test; rushing crossed out, one pace ticked -->
+  <div class="el stk" id="p0" style="left:90px;top:580px;width:900px"><div class="win"><div class="bar"><i style="background:#2F7A4F"></i><span class="t">zip codes · live test</span></div><canvas id="k0" width="872" height="300"></canvas></div></div>
+  <div class="el chip" id="h0a" style="left:110px;top:990px;font-size:60px;padding:26px 38px"><s style="text-decoration-color:var(--red);text-decoration-thickness:7px">rush the short ones</s></div>
+  <div class="el chip" id="h0b" style="left:500px;top:1100px;font-size:60px;padding:26px 38px">one pace <b style="color:var(--green)">✓</b></div>
+
+  <!-- b1: two real codes from the run, 5 digits and 9 with a dash -->
+  <div class="el stk" id="p1a" style="left:90px;top:570px;width:900px"><div class="win"><canvas id="k1a" width="872" height="190"></canvas></div></div>
+  <div class="el chip" id="h1a" style="left:610px;top:780px;font-size:52px;padding:20px 32px">5 digits</div>
+  <div class="el stk" id="p1b" style="left:90px;top:880px;width:900px"><div class="win"><canvas id="k1b" width="872" height="190"></canvas></div></div>
+  <div class="el chip" id="h1b" style="left:470px;top:1090px;font-size:52px;padding:20px 32px">9 digits <b style="color:var(--red)">+ dash</b></div>
+
+  <!-- b2: five digit tiles, one goes red, the whole code goes -->
+  <div class="el chip" id="h2" style="left:110px;top:580px;font-size:56px;padding:24px 36px">rushing saves <b style="font-family:Serif;font-style:italic;font-weight:400;color:var(--red);font-size:1.15em">almost nothing</b></div>
+  <div class="el stk" id="p2" style="left:90px;top:760px;width:900px;padding:40px 36px">
+    <div class="lab" style="font-size:32px;margin-bottom:26px">one short code · 5 digits</div>
+    <div id="tiles" style="display:flex;gap:16px;align-items:center"></div></div>
+  <div class="el stamp" id="s2" style="left:170px;top:1060px;font-size:60px">whole code lost</div>
+
+  <!-- b3: the real long code typed at an even pace, then the real count -->
+  <div class="el stk" id="p3" style="left:90px;top:580px;width:900px"><div class="win"><div class="bar"><i style="background:#2F7A4F"></i><span class="t">entry 002 · live</span></div><canvas id="k3" width="872" height="300"></canvas></div></div>
+  <div class="el chip" id="h3" style="left:110px;top:1000px;font-size:56px;padding:24px 36px">one steady pace</div>
+  <div class="el row" id="r3a" style="left:90px;top:620px;width:900px;padding:56px 40px;font-size:60px"><span class="n">✓</span>Correct<span class="v" id="v3" style="font-size:140px;color:var(--green)"></span></div>
+  <div class="el row" id="r3b" style="left:90px;top:910px;width:900px;padding:40px 40px;font-size:60px"><span class="n">%</span>Accuracy<span class="v" id="v3b" style="font-size:90px"></span></div>
+
+  <!-- b4: same pace per key, the long code just runs longer -->
+  <div class="el stk" id="p4" style="left:90px;top:590px;width:900px;padding:44px 40px">
+    <div class="lab" style="font-size:32px;margin-bottom:30px">same pace · key by key</div>
+    <div style="font:800 52px/1 Inter;margin-bottom:18px">5 digits</div>
+    <div style="height:84px;border-radius:20px;background:#e6e1d8;margin-bottom:40px;overflow:hidden"><div id="bar1" style="height:100%;width:0;background:var(--green);border-radius:20px"></div></div>
+    <div style="font:800 52px/1 Inter;margin-bottom:18px">9 digits + dash</div>
+    <div style="height:84px;border-radius:20px;background:#e6e1d8;overflow:hidden"><div id="bar2" style="height:100%;width:0;background:var(--green);border-radius:20px"></div></div></div>
+  <div class="el stamp" id="s4" style="left:430px;top:1070px;font-size:56px">a little longer</div>
+
+  <!-- b5: the site -->
+  <div class="el stk" id="p7" style="left:90px;top:610px;width:900px"><div class="win" style="background:#fff">
+    <div class="bar" style="background:#efebe4;color:#3a3631;height:76px;font-size:30px"><i style="background:#e0a39e"></i><i style="background:#e8cf8c"></i><i style="background:#9fcfa8"></i>
+      <span class="t" style="flex:1;background:#fff;border-radius:16px;padding:10px 20px;margin-left:16px"><span id="url"></span><span id="caret" style="color:var(--red)">|</span></span></div>
+    <canvas id="k7" width="872" height="470"></canvas></div></div>
+  <div class="el stamp" id="s7" style="left:470px;top:1030px">practice</div>
+  <div class="el badge" id="badge" style="left:900px;top:560px">1</div>
+  <svg class="el" id="tara" viewBox="0 0 1000 1000" width="1000" height="1000" style="left:40px;top:1100px"></svg>
+  <canvas id="wipe" width="1080" height="1920"></canvas>
+</div>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/character.js"></script>
+<script>
+const TL = __TIMELINE__, RUN = __RUN__; const S = TL.scenes, W = TL.words, END = TL.end, R = TL.result;
+const book = frameBook(RUN); const tara = Tara("tara"); const res = new Image(); res.src = "assets/result.jpg";
+// frames (read from the run): entry 1 = 75207 waiting 0.9, typed 1.6-2.7; entry 2 = 38926-5746 waiting 3.17, typed 3.5-6.7
+const E1A = .9, E1B = 2.7, E2A = 3.17, E2B = 6.7;
+const [RIGHT, TOTAL] = R.right.split("/").map((x) => +x.trim());
+const POSES = [[0, "wave"], [W.rushing - .1, "oops"], [W.pace - .2, "thumbs"], [S[1] + .1, "point"], [W.nine - .1, "present"],
+  [S[2] + .1, "think"], [W.nothing - .1, "present"], [W.wrong - .1, "oops"], [S[3] + .1, "point"], [W.right - .1, "cheer"],
+  [S[4] + .1, "think"], [W.longer - .1, "thumbs"], [S[5] + .1, "present"], [W.at - .1, "point"], [W.at + 1.0, "rest"]];
+const CH = [["// 01 · zip codes", "pace <b>one</b>"], ["// 02 · two lengths", "digits <b>5 or 9</b>"], ["// 03 · one digit", "lost <b>1 code</b>"],
+  ["// 04 · a real minute", `correct <b>${RIGHT} / ${TOTAL}</b>`], ["// 05 · the fix", "pace <b>the same</b>"], ["// 06 · practice", "mode <b>zip codes</b>"]];
+const IDS = ["p0","h0a","h0b","p1a","h1a","p1b","h1b","h2","p2","s2","p3","h3","r3a","r3b","p4","s4","p7","s7","badge"];
+$("tiles").innerHTML = Array.from({ length: 5 }, (_, i) => `<div id="t${i}" style="flex:1;height:210px;border-radius:22px;background:#e6e1d8"></div>`).join("");
+const CROP = [.02, .17, .72, .38];   // queue, target and input box of the live test
+const TGT = [.06, .22, .64, .19];    // the target number only
+const fl = (t, k = 0) => Math.sin(t * 1.7 + k) * 6;
+const W8 = (id, im, fx, fy, fw, fh, bg = "#16181a") => im && im.naturalWidth && drawCrop(id, im, fx, fy, fw, fh, bg);
+const lerp = (t, a, b, f0, f1) => f0 + (f1 - f0) * clamp((t - a) / (b - a));
+
+const PH = (() => { let k = 0; return TL.caps.map((c) => { k = Math.max(0, TL.wt.findIndex((w) => w[1] === c.t)); const toks = [];
+  let acc = false;
+  for (const raw of c.text.split(/\s+/)) { let w = raw; const open = w.startsWith("["), close = w.endsWith("]") || /\][.,?!]?$/.test(w);
+    if (open) acc = true; w = w.replace(/[\[\]]/g, ""); toks.push({ w, acc, t: TL.wt[k] ? TL.wt[k][1] : 0 }); k++; if (close) acc = false; }
+  return { t: c.t, toks }; }); })();
+let capKey = -1;
+function caption2(t) {
+  let i = 0; for (let k = 0; k < PH.length; k++) if (t >= PH[k].t - .05) i = k;
+  const el = $("cap"), ph = PH[i];
+  if (capKey !== i) { el.innerHTML = ph.toks.map((x) => `<span class="${x.acc ? "acc" : ""}">${x.w}</span>`).join(""); capKey = i; }
+  [...el.children].forEach((sp, j) => { const x = ph.toks[j], a = easeOut((t - x.t) / .18);
+    sp.style.color = t >= x.t - .02 ? (x.acc ? "var(--red)" : "var(--ink)") : "var(--grey)"; sp.style.transform = `translateY(${(1 - a) * 8}px)`; });
+  el.style.opacity = t > END - .25 ? 0 : 1;
+}
+function chapter(t) { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k] - .05) i = k;
+  if ($("lab").dataset.i != i) { $("lab").textContent = CH[i][0]; $("ctr").innerHTML = CH[i][1]; $("lab").dataset.i = i; }
+  const a = easeOut((t - S[i]) / .3); for (const id of ["lab", "ctr"]) { $(id).style.opacity = a; $(id).style.transform = `translateY(${(1 - a) * -10}px)`; } }
+function badge(t, n, t0, x, y) { if (t < t0) return; $("badge").textContent = n; $("badge").style.left = x + "px"; $("badge").style.top = y + "px"; slam("badge", t, t0, { r: -8 }); }
+function wipe(t, t0) {
+  const c = $("wipe"), g = c.getContext("2d"); g.clearRect(0, 0, 1080, 1920); const p = (t - t0) / .75; if (p <= 0 || p >= 1) return;
+  g.fillStyle = "#111"; for (let y = 0; y < 1920 + 40; y += 42) for (let x = (y / 42) % 2 ? 21 : 0; x < 1080 + 40; x += 42) {
+    const ph = p * 2.2 - (x / 1080) * .5 - (y / 1920) * .7, v = Math.sin(clamp(ph) * Math.PI); if (v > .02) { g.beginPath(); g.arc(x, y, v * 31, 0, 6.29); g.fill(); } } }
+
+window.render = function (t) {
+  for (const id of IDS) hide(id);
+  const crop = (id, ft) => W8(id, book.at(ft), ...CROP);
+  // b0: the real 5-digit code typed over the hook
+  if (t < S[1] - .05 + .3) { crop("k0", lerp(t, .3, W.pace, E1A, E1B)); pop("p0", t, .05, { r: -1.5, y: fl(t) }); badge(t, 1, .3, 905, 525);
+    pop("h0a", t, W.rushing - .1, { r: -3, y: fl(t, 1) }); pop("h0b", t, W.pace - .2, { r: 3, y: fl(t, 2) });
+    for (const id of ["p0", "h0a", "h0b", "badge"]) out(id, t, S[1] - .15); }
+  // b1: a 5-digit code and a 9-digit code, both real
+  if (inWin(t, S[1] - .05, S[2])) { W8("k1a", book.at(E1A), ...TGT); pop("p1a", t, S[1], { r: -1, y: fl(t, 3) }); badge(t, 2, S[1] + .2, 905, 515);
+    pop("h1a", t, W.five - .1, { r: 3, y: fl(t, 4) });
+    W8("k1b", book.at(E2A), ...TGT); pop("p1b", t, W.nine - .3, { r: 1, y: fl(t, 5) }); pop("h1b", t, W.dash - .1, { r: -3, y: fl(t, 6) });
+    for (const id of ["p1a", "h1a", "p1b", "h1b", "badge"]) out(id, t, S[2] - .15); }
+  // b2: rushing saves almost nothing; one digit wrong loses the code
+  if (inWin(t, S[2] - .05, S[3])) { pop("h2", t, W.saves - .1, { r: -2, y: fl(t, 7) }); pop("p2", t, S[2], { r: -1, y: fl(t, 8) }); badge(t, 3, S[2] + .2, 905, 715);
+    for (let i = 0; i < 5; i++) { const g = $("t" + i), bad = (i === 1 && t >= W.wrong - .1) || t >= W.whole;
+      g.style.background = t < S[2] + .1 + i * .06 ? "#e6e1d8" : (bad ? "var(--red)" : "var(--green)");
+      g.style.transform = i === 1 && t >= W.wrong - .1 ? `scale(${1 + .3 * Math.exp(-(t - W.wrong + .1) * 4)})` : ""; }
+    slam("s2", t, W.whole, { r: -5 }); for (const id of ["h2", "p2", "s2", "badge"]) out(id, t, S[3] - .15); }
+  // b3: the real 9-digit code typed at an even pace, then the real count
+  if (inWin(t, S[3] - .05, W.all - .05)) { crop("k3", lerp(t, S[3] + .1, W.all - .3, E2A, E2B)); pop("p3", t, S[3], { r: -1.5, y: fl(t, 9) }); badge(t, 4, S[3] + .2, 905, 525);
+    pop("h3", t, W.steady - .1, { r: -2, y: fl(t, 10) }); for (const id of ["p3", "h3"]) out(id, t, W.all - .3); }
+  if (inWin(t, W.all - .25, S[4])) { pop("r3a", t, W.all - .2, { y: fl(t, 11) * .5 }); badge(t, 4, S[3] + .2, 905, 570);
+    $("v3").textContent = `${t < W.all + .1 ? 0 : Math.round(RIGHT * easeOut((t - W.all - .1) / .7))} / ${TOTAL}`;
+    pop("r3b", t, W.right - .2, { y: fl(t, 12) * .5 }); $("v3b").textContent = R.acc + "%";
+    for (const id of ["r3a", "r3b", "badge"]) out(id, t, S[4] - .15); }
+  // b4: same pace per key: 5 keys + Enter vs 10 keys + Enter
+  if (inWin(t, S[4] - .05, S[5])) { pop("p4", t, S[4], { r: 1, y: fl(t, 13) * .5 }); badge(t, 5, S[4] + .2, 905, 535);
+    const rate = 1 / 11 / .12, p = Math.max(0, t - S[4] - .3) * rate;   // the same fill speed for both bars
+    $("bar1").style.width = (100 * Math.min(p, 6 / 11)) + "%"; $("bar2").style.width = (100 * Math.min(p, 1)) + "%";
+    slam("s4", t, W.longer, { r: -6 }); for (const id of ["p4", "s4", "badge"]) out(id, t, S[5] - .15); }
+  // b5: the site
+  if (t >= S[5] - .05) { W8("k7", book.at(.2), 0, 0, .75, .62, "#fff"); pop("p7", t, S[5], { r: -1, y: fl(t, 14) });
+    const u = "10keytypingtest.com", n = Math.round(clamp((t - W.at + .1) / .8) * u.length); $("url").textContent = u.slice(0, n);
+    $("caret").style.opacity = Math.sin(t * 8) > 0 ? 1 : 0; slam("s7", t, W.practice, { r: -8 }); }
+  chapter(t); caption2(t); tara.render(t, POSES, TL.amp); wipe(t, S[2] - .45);
+};
+window.ready = Promise.all([...book.imgs, res].map((i) => i.decode().catch(() => {}))).then(() => document.fonts.ready);
+</script></body></html>
