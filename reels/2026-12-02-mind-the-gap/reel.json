@@ -1,0 +1,207 @@
+{
+ "title": "Read the gap between gross and net (sticker)",
+ "voice": "af_heart",
+ "speed": 1.03,
+ "lines": [
+  [
+   "Stop reading one number on your ten-key result. Read the gap between the two.",
+   0.45
+  ],
+  [
+   "Gross counts every key you press. Net only counts the right ones, so the gap between them is what your wrong entries cost you.",
+   0.4
+  ],
+  [
+   "Here's a real minute. One entry's wrong, on purpose.",
+   0.4
+  ],
+  [
+   "Gross, ten thousand seven hundred forty. Net, ten thousand three hundred eighty.",
+   0.45
+  ],
+  [
+   "When the two match, you didn't miss a single entry.",
+   0.45
+  ],
+  [
+   "You can try it at ten key typing test dot com.",
+   0.2
+  ]
+ ],
+ "phrases": [
+  "Stop reading [one number]",
+  "on your 10-key result.",
+  "Read the [gap]",
+  "between the two.",
+  "Gross counts [every key]",
+  "you press.",
+  "Net only counts",
+  "the [right ones,]",
+  "so the gap between them",
+  "is what your [wrong entries]",
+  "[cost] you.",
+  "Here's a [real minute.]",
+  "One entry's [wrong,]",
+  "on purpose.",
+  "Gross, [10,740.]",
+  "Net, [10,380.]",
+  "When the two [match,]",
+  "you didn't miss",
+  "a [single entry.]",
+  "You can try it",
+  "at [10keytypingtest.com.]"
+ ],
+ "scenes": [
+  0,
+  14,
+  38,
+  47,
+  51,
+  61
+ ],
+ "marks": {
+  "one": 2,
+  "gap0": 10,
+  "two": 13,
+  "every": 16,
+  "netonly": 20,
+  "right": 24,
+  "gap1": 28,
+  "wrong": 34,
+  "cost": 36,
+  "real": 40,
+  "wrong2": 44,
+  "purpose": 46,
+  "g2": 48,
+  "n2": 49,
+  "nv": 50,
+  "match": 54,
+  "single": 59,
+  "try": 63,
+  "at": 65,
+  "last": 66
+ },
+ "tail": 0.4,
+ "run": {
+  "mode": "Mixed",
+  "gap": 300,
+  "slips": [
+   4
+  ],
+  "frames": 13,
+  "finishClean": true
+ },
+ "pointer": null,
+ "sfx": [
+  [
+   "0.05",
+   "pop",
+   600
+  ],
+  [
+   "one",
+   "pop",
+   900
+  ],
+  [
+   "gap0",
+   "pop",
+   500
+  ],
+  [
+   "two",
+   "pop",
+   300
+  ],
+  [
+   "S1-0.45",
+   "whoosh",
+   0.7
+  ],
+  [
+   "every",
+   "clicks",
+   0.9
+  ],
+  [
+   "netonly",
+   "pop",
+   600
+  ],
+  [
+   "right",
+   "pop",
+   800
+  ],
+  [
+   "wrong",
+   "pop",
+   300
+  ],
+  [
+   "cost",
+   "pop",
+   500
+  ],
+  [
+   "S2-0.45",
+   "whoosh",
+   0.8
+  ],
+  [
+   "real",
+   "clicks",
+   0.9
+  ],
+  [
+   "wrong2",
+   "pop",
+   300
+  ],
+  [
+   "S3",
+   "pop",
+   600
+  ],
+  [
+   "g2",
+   "pop",
+   900
+  ],
+  [
+   "nv",
+   "pop",
+   500
+  ],
+  [
+   "S4-0.3",
+   "whoosh",
+   0.7
+  ],
+  [
+   "match",
+   "pop",
+   300
+  ],
+  [
+   "single",
+   "pop",
+   800
+  ],
+  [
+   "S5",
+   "pop",
+   600
+  ],
+  [
+   "try",
+   "pop",
+   300
+  ],
+  [
+   "at",
+   "clicks",
+   0.8
+  ]
+ ]
+}
