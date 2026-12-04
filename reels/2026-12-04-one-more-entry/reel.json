@@ -1,0 +1,219 @@
+{
+ "title": "One more entry isn't worth a slip (sticker)",
+ "voice": "af_heart",
+ "speed": 1.07,
+ "lines": [
+  [
+   "One wrong entry can cost you three hundred sixty K P H on a ten-key test.",
+   0.45
+  ],
+  [
+   "Net only counts the right entries, so a slip takes a whole entry off your speed, and your accuracy drops too.",
+   0.4
+  ],
+  [
+   "Here's a real minute. One entry's wrong, on purpose.",
+   0.4
+  ],
+  [
+   "Gross, eleven thousand forty. Net, ten thousand six hundred eighty.",
+   0.35
+  ],
+  [
+   "Squeezing in one more entry only adds about four hundred. So it isn't worth a slip.",
+   0.45
+  ],
+  [
+   "You can try a minute at ten key typing test dot com.",
+   0.2
+  ]
+ ],
+ "phrases": [
+  "One wrong entry",
+  "can cost you",
+  [
+   2,
+   "[360 KPH]"
+  ],
+  "on a 10-key test.",
+  "Net only counts",
+  "the [right entries,]",
+  "so a [slip] takes",
+  "a [whole entry] off",
+  "your speed,",
+  "and your [accuracy]",
+  "drops too.",
+  "Here's a [real minute.]",
+  "One entry's [wrong,]",
+  "on purpose.",
+  "Gross, [11,040.]",
+  "Net, [10,680.]",
+  "Squeezing in",
+  "[one more entry]",
+  "only adds about [400,]",
+  "so it isn't worth",
+  "a [slip.]",
+  "You can try a minute",
+  "at [10keytypingtest.com.]"
+ ],
+ "scenes": [
+  0,
+  12,
+  33,
+  42,
+  46,
+  61
+ ],
+ "marks": {
+  "cost": 4,
+  "k360": 6,
+  "test": 10,
+  "netonly": 12,
+  "right": 16,
+  "slip": 20,
+  "whole": 23,
+  "acc": 30,
+  "real": 35,
+  "wrong": 39,
+  "purpose": 40,
+  "g": 43,
+  "n": 44,
+  "nv": 45,
+  "more": 48,
+  "adds": 52,
+  "four": 54,
+  "worth": 58,
+  "slipb": 60,
+  "try": 63,
+  "at": 66,
+  "last": 67
+ },
+ "tail": 0.4,
+ "run": {
+  "mode": "Mixed",
+  "gap": 300,
+  "slips": [
+   4
+  ],
+  "frames": 13,
+  "finishClean": true
+ },
+ "pointer": null,
+ "sfx": [
+  [
+   "0.05",
+   "pop",
+   600
+  ],
+  [
+   "cost",
+   "pop",
+   900
+  ],
+  [
+   "k360",
+   "pop",
+   300
+  ],
+  [
+   "test",
+   "pop",
+   500
+  ],
+  [
+   "S1-0.45",
+   "whoosh",
+   0.7
+  ],
+  [
+   "S1+0.2",
+   "clicks",
+   0.9
+  ],
+  [
+   "right",
+   "pop",
+   800
+  ],
+  [
+   "slip",
+   "pop",
+   300
+  ],
+  [
+   "whole",
+   "pop",
+   500
+  ],
+  [
+   "acc",
+   "pop",
+   300
+  ],
+  [
+   "S2-0.45",
+   "whoosh",
+   0.8
+  ],
+  [
+   "real",
+   "clicks",
+   0.9
+  ],
+  [
+   "wrong",
+   "pop",
+   300
+  ],
+  [
+   "S3",
+   "pop",
+   600
+  ],
+  [
+   "g",
+   "pop",
+   900
+  ],
+  [
+   "nv",
+   "pop",
+   500
+  ],
+  [
+   "S4-0.3",
+   "whoosh",
+   0.7
+  ],
+  [
+   "more",
+   "pop",
+   800
+  ],
+  [
+   "four",
+   "pop",
+   500
+  ],
+  [
+   "slipb",
+   "pop",
+   300
+  ],
+  [
+   "S5",
+   "pop",
+   600
+  ],
+  [
+   "try",
+   "pop",
+   300
+  ],
+  [
+   "at",
+   "clicks",
+   0.8
+  ]
+ ]
+}
