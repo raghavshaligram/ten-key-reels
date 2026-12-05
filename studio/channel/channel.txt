@@ -1,0 +1,21 @@
+CHANNEL KIT — 10-Key Typing Test (YouTube)
+
+Name: 10-Key Typing Test
+Handle: @10keytypingtest   (fallback if taken: @10keytest)
+Avatar: avatar.png (800x800, safe inside the circle crop)
+Banner: banner.jpg (2560x1440; all text inside the 1546x423 centre safe area, so it shows on phone, TV and desktop)
+
+Description (paste into Customise channel > Basic info):
+Practise for the 10-key test in your job interview. Short, plain videos on what employers test, how KPH and accuracy are scored, what score to aim for, and how to practise in the week before.
+Every number on screen comes from a real run on the free test at 10keytypingtest.com.
+New long video every Thursday, Shorts most days.
+
+Links (Customise channel > Basic info > Links):
+  1. Free 10-key test   https://10keytypingtest.com/?utm_source=youtube&utm_medium=channel&utm_campaign=channel
+  2. All links          https://10keytypingtest.com/links?utm_source=youtube&utm_medium=channel&utm_campaign=channel
+  Show "Link 1" on the banner: on.
+
+Contact email: hello@10keytypingtest.com
+Keywords (Settings > Channel): 10 key test, 10 key typing test, data entry test, KPH test, numeric keypad test, 10 key practice, typing test for job interview, data entry job test
+
+Home tab: Featured video for new visitors = video 1 once it's live. Sections: Videos, Shorts.

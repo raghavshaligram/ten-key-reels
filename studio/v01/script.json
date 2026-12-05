@@ -1,0 +1,247 @@
+{
+ "id": "v01",
+ "title": "10-Key Test for a Job Interview: What to Expect",
+ "thumb": "1 MINUTE",
+ "voice": "Will",
+ "chapters": [
+  {
+   "id": "hook",
+   "name": "Intro",
+   "lines": [
+    {
+     "say": "Here's exactly what the ten-key test in your job interview looks like, before you sit it.",
+     "show": "run:start"
+    },
+    {
+     "say": "A column of numbers. A timer. And one keypad.",
+     "show": "run:typing"
+    },
+    {
+     "say": "And at the end, two numbers decide whether you pass.",
+     "show": "result:two-numbers"
+    },
+    {
+     "say": "You'll see how they're counted, what to aim for, and how to practise for them this week.",
+     "show": "card:promise"
+    }
+   ],
+   "source": "the live test"
+  },
+  {
+   "id": "what",
+   "name": "What the test is",
+   "lines": [
+    {
+     "say": "Ten-key means typing numbers on the number pad on the right side of your keyboard, with one hand.",
+     "show": "keypad:highlight-all"
+    },
+    {
+     "say": "The name comes from its ten digit keys, zero to nine, laid out the way they were on old adding machines.",
+     "show": "keypad:digits"
+    },
+    {
+     "say": "In the test, numbers appear one at a time. You type each one, press Enter, and the next one comes up.",
+     "show": "run:typing"
+    },
+    {
+     "say": "This one runs for one minute. Some employer tests run for three. The job listing or the recruiter will tell you which.",
+     "show": "run:timer"
+    },
+    {
+     "say": "When a listing says ten-key by touch, it means typing without looking at the keypad. Your eyes stay on the numbers.",
+     "show": "card:by-touch"
+    }
+   ],
+   "source": "/blog/what-is-10-key, /blog/how-to-10-key"
+  },
+  {
+   "id": "scored",
+   "name": "How it's scored",
+   "lines": [
+    {
+     "say": "Speed is counted in keystrokes per hour. K P H.",
+     "show": "card:kph"
+    },
+    {
+     "say": "Every digit, every decimal point and every Enter is one keystroke. So twelve eighty-four fifty, plus Enter, is eight keystrokes.",
+     "show": "keys:1284.50"
+    },
+    {
+     "say": "Your score is how many keystrokes you'd press in an hour at that pace. A hundred and fifty keystrokes in one minute is nine thousand K P H.",
+     "show": "math:150x60"
+    },
+    {
+     "say": "You'll see two numbers. Gross counts everything you typed. Net counts only the entries you typed exactly right.",
+     "show": "result:gross-net"
+    },
+    {
+     "say": "Employers judge net. Along with your accuracy.",
+     "show": "result:net"
+    }
+   ],
+   "source": "/blog/keystrokes-per-hour, /blog/10-key-score-guide"
+  },
+  {
+   "id": "target",
+   "name": "The score to aim for",
+   "lines": [
+    {
+     "say": "So what's a passing score? Each employer sets its own.",
+     "show": "card:question"
+    },
+    {
+     "say": "Many data entry jobs ask for eight to ten thousand net K P H, with at least ninety-five percent accuracy.",
+     "show": "scale:8000-10000"
+    },
+    {
+     "say": "On numeric ten-key tests, ten thousand at ninety-five percent is a common pass mark.",
+     "show": "scale:10000"
+    },
+    {
+     "say": "Ten thousand an hour is about a hundred and sixty-seven keystrokes a minute. Roughly twenty-one seven-digit entries.",
+     "show": "math:167"
+    },
+    {
+     "say": "Under five thousand is normal when you're new to the keypad. Twelve thousand or more is expert level.",
+     "show": "scale:levels"
+    },
+    {
+     "say": "If the listing gives a number, that's your target. If it doesn't, aim for ten thousand at ninety-five percent.",
+     "show": "card:target"
+    }
+   ],
+   "source": "/blog/10-key-score-guide"
+  },
+  {
+   "id": "setup",
+   "name": "Before the test",
+   "lines": [
+    {
+     "say": "A few things to check before you start.",
+     "show": "card:checklist"
+    },
+    {
+     "say": "Turn Num Lock on. Employer test software usually needs it, and if it's off, the cursor jumps around mid-test.",
+     "show": "check:numlock"
+    },
+    {
+     "say": "No number pad on your laptop? A cheap USB keypad is the best thing you can buy before a data entry interview.",
+     "show": "check:usb"
+    },
+    {
+     "say": "Sit with your elbow at about ninety degrees and your wrist flat. A tense wrist gets sloppy by minute three.",
+     "show": "check:posture"
+    }
+   ],
+   "source": "/blog/how-to-10-key"
+  },
+  {
+   "id": "technique",
+   "name": "Finger placement",
+   "lines": [
+    {
+     "say": "Now the technique. Rest your index finger on four, middle finger on five, ring finger on six.",
+     "show": "keypad:home"
+    },
+    {
+     "say": "Five has a small bump, so you can find it without looking.",
+     "show": "keypad:bump"
+    },
+    {
+     "say": "The same fingers reach up for seven, eight and nine, and down for one, two and three.",
+     "show": "keypad:columns"
+    },
+    {
+     "say": "Your thumb takes zero. Your little finger takes Enter.",
+     "show": "keypad:thumb-enter"
+    },
+    {
+     "say": "Keep your eyes on the numbers, not your hands. Looking down means losing your place, and finding it again costs more time than any keystroke.",
+     "show": "run:eyes"
+    },
+    {
+     "say": "And keep a steady beat. Digit, digit, digit, Enter. The same pace on every number.",
+     "show": "run:rhythm"
+    }
+   ],
+   "source": "/blog/how-to-10-key"
+  },
+  {
+   "id": "week",
+   "name": "One week of practice",
+   "lines": [
+    {
+     "say": "If your test is next week, here's a simple plan.",
+     "show": "card:week"
+    },
+    {
+     "say": "Once a day, take one timed test and write down two numbers: net K P H and accuracy.",
+     "show": "plan:daily"
+    },
+    {
+     "say": "Practise from the home row, and drill dollar amounts and the decimal point.",
+     "show": "plan:drills"
+    },
+    {
+     "say": "Fix accuracy first. Net K P H rises fastest when your errors go down.",
+     "show": "plan:accuracy"
+    }
+   ],
+   "source": "/blog/how-to-10-key, /blog/10-key-score-guide"
+  },
+  {
+   "id": "accuracy",
+   "name": "Why accuracy fails people",
+   "lines": [
+    {
+     "say": "Remember those two numbers from the start? Speed and accuracy. This is the one that fails most people.",
+     "show": "result:two-numbers"
+    },
+    {
+     "say": "Most employers set a minimum accuracy, often ninety-five percent.",
+     "show": "card:95"
+    },
+    {
+     "say": "That's no more than one wrong entry in twenty.",
+     "show": "grid:1in20"
+    },
+    {
+     "say": "This one-minute run had twenty-three entries. So one slip cost more than four percent.",
+     "show": "run:slip"
+    },
+    {
+     "say": "Someone at eleven thousand K P H and ninety percent accuracy usually fails. Someone at nine and a half thousand and ninety-nine percent often passes.",
+     "show": "compare:11000-9500"
+    },
+    {
+     "say": "Fast with mistakes loses to steady and right.",
+     "show": "card:steady"
+    }
+   ],
+   "source": "/blog/10-key-score-guide, honesty rule: ~30 entries per minute"
+  },
+  {
+   "id": "close",
+   "name": "Take the test",
+   "lines": [
+    {
+     "say": "The quickest way to know where you stand is to take one now.",
+     "show": "site:home"
+    },
+    {
+     "say": "The one-minute ten-key test is free at ten key typing test dot com. No account needed. The link is in the description.",
+     "show": "end:cta"
+    },
+    {
+     "say": "Next week: how to type the whole number pad without looking down.",
+     "show": "end:next"
+    },
+    {
+     "say": "Take the test once today, and you'll know your number before the real one.",
+     "show": "end:cta"
+    }
+   ],
+   "source": "/blog/how-to-10-key (free tests, no account)"
+  }
+ ]
+}

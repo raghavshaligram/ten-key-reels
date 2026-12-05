@@ -1,0 +1,376 @@
+1
+00:00:00,308 --> 00:00:03,163
+Here's exactly what the 10-key test in your job interview
+
+2
+00:00:03,060 --> 00:00:05,021
+looks like, before you sit it.
+
+3
+00:00:05,662 --> 00:00:07,844
+A column of numbers. A timer.
+
+4
+00:00:07,973 --> 00:00:09,307
+And one keypad.
+
+5
+00:00:09,956 --> 00:00:13,299
+And at the end, two numbers decide whether you pass.
+
+6
+00:00:14,280 --> 00:00:15,754
+You'll see how they're counted,
+
+7
+00:00:15,778 --> 00:00:19,005
+what to aim for, and how to practise for them this week.
+
+8
+00:00:20,474 --> 00:00:23,817
+10-key means typing numbers on the number pad on the right
+
+9
+00:00:23,713 --> 00:00:24,966
+side of your keyboard,
+
+10
+00:00:25,025 --> 00:00:26,232
+with one hand.
+
+11
+00:00:27,247 --> 00:00:29,731
+The name comes from its ten digit keys,
+
+12
+00:00:29,790 --> 00:00:34,166
+0 to 9, laid out the way they were on old adding machines.
+
+13
+00:00:35,123 --> 00:00:38,280
+In the test, numbers appear one at a time.
+
+14
+00:00:38,571 --> 00:00:40,881
+You type each one, press Enter,
+
+15
+00:00:40,800 --> 00:00:42,448
+and the next one comes up.
+
+16
+00:00:43,150 --> 00:00:45,007
+This one runs for one minute.
+
+17
+00:00:45,368 --> 00:00:47,457
+Some employer tests run for three.
+
+18
+00:00:47,911 --> 00:00:50,696
+The job listing or the recruiter will tell you which.
+
+19
+00:00:51,679 --> 00:00:53,977
+When a listing says 10-key by touch,
+
+20
+00:00:53,943 --> 00:00:56,496
+it means typing without looking at the keypad.
+
+21
+00:00:56,730 --> 00:00:58,493
+Your eyes stay on the numbers.
+
+22
+00:00:59,911 --> 00:01:02,557
+Speed is counted in keystrokes per hour.
+
+23
+00:01:03,011 --> 00:01:04,380
+KPH.
+
+24
+00:01:04,989 --> 00:01:09,412
+Every digit, every decimal point and every Enter is one keystroke.
+
+25
+00:01:09,865 --> 00:01:13,022
+So 1,284.50, plus Enter,
+
+26
+00:01:12,988 --> 00:01:14,439
+is 8 keystrokes.
+
+27
+00:01:15,419 --> 00:01:17,949
+Your score is how many keystrokes you'd press in an hour
+
+28
+00:01:17,858 --> 00:01:23,069
+at that pace. 150 keystrokes in one minute is 9,000 KPH.
+
+29
+00:01:23,789 --> 00:01:25,112
+You'll see two numbers.
+
+30
+00:01:25,287 --> 00:01:27,260
+Gross counts everything you typed.
+
+31
+00:01:27,714 --> 00:01:30,859
+Net counts only the entries you typed exactly right.
+
+32
+00:01:31,706 --> 00:01:35,234
+Employers judge net. Along with your accuracy.
+
+33
+00:01:36,968 --> 00:01:38,616
+So what's a passing score?
+
+34
+00:01:38,791 --> 00:01:40,590
+Each employer sets its own.
+
+35
+00:01:41,497 --> 00:01:45,769
+Many data entry jobs ask for 8,000 to 10,000 net KPH,
+
+36
+00:01:45,944 --> 00:01:48,462
+with at least 95% accuracy.
+
+37
+00:01:49,449 --> 00:01:51,457
+On numeric 10-key tests,
+
+38
+00:01:51,481 --> 00:01:54,719
+10,000 at 95% is a common pass mark.
+
+39
+00:01:55,706 --> 00:01:59,595
+10,000 an hour is about 167 keystrokes a minute.
+
+40
+00:01:59,886 --> 00:02:02,149
+Roughly 21 7-digit entries.
+
+41
+00:02:02,844 --> 00:02:05,769
+Under 5,000 is normal when you're new to the keypad.
+
+42
+00:02:06,060 --> 00:02:08,486
+12,000 or more is expert level.
+
+43
+00:02:09,206 --> 00:02:10,726
+If the listing gives a number,
+
+44
+00:02:10,623 --> 00:02:13,025
+that's your target. If it doesn't,
+
+45
+00:02:13,119 --> 00:02:15,869
+aim for 10,000 at 95%.
+
+46
+00:02:17,489 --> 00:02:19,566
+A few things to check before you start.
+
+47
+00:02:20,187 --> 00:02:23,855
+Turn Num Lock on. Employer test software usually needs it,
+
+48
+00:02:23,728 --> 00:02:26,688
+and if it's off, the cursor jumps around mid-test.
+
+49
+00:02:27,590 --> 00:02:29,656
+No number pad on your laptop?
+
+50
+00:02:30,017 --> 00:02:33,545
+A cheap USB keypad is the best thing you can buy before a
+
+51
+00:02:33,465 --> 00:02:34,753
+data entry interview.
+
+52
+00:02:35,464 --> 00:02:38,865
+Sit with your elbow at about 90 degrees and your wrist flat.
+
+53
+00:02:39,412 --> 00:02:42,000
+A tense wrist gets sloppy by minute three.
+
+54
+00:02:43,564 --> 00:02:46,965
+Now the technique. Rest your index finger on four,
+
+55
+00:02:46,989 --> 00:02:48,405
+middle finger on five,
+
+56
+00:02:48,499 --> 00:02:49,984
+ring finger on six.
+
+57
+00:02:50,785 --> 00:02:52,329
+Five has a small bump,
+
+58
+00:02:52,213 --> 00:02:54,000
+so you can find it without looking.
+
+59
+00:02:54,739 --> 00:02:56,817
+The same fingers reach up for seven,
+
+60
+00:02:56,841 --> 00:02:59,429
+eight and nine, and down for one,
+
+61
+00:02:59,430 --> 00:03:00,880
+two and three.
+
+62
+00:03:01,594 --> 00:03:03,161
+Your thumb takes zero.
+
+63
+00:03:03,394 --> 00:03:05,285
+Your little finger takes Enter.
+
+64
+00:03:06,202 --> 00:03:07,989
+Keep your eyes on the numbers,
+
+65
+00:03:07,897 --> 00:03:11,728
+not your hands. Looking down means losing your place,
+
+66
+00:03:11,752 --> 00:03:15,188
+and finding it again costs more time than any keystroke.
+
+67
+00:03:15,930 --> 00:03:17,578
+And keep a steady beat.
+
+68
+00:03:18,032 --> 00:03:20,167
+Digit, digit, digit, Enter.
+
+69
+00:03:20,400 --> 00:03:22,466
+The same pace on every number.
+
+70
+00:03:23,796 --> 00:03:25,293
+If your test is next week,
+
+71
+00:03:25,213 --> 00:03:26,547
+here's a simple plan.
+
+72
+00:03:27,306 --> 00:03:30,847
+Once a day, take one timed test and write down two numbers:
+
+73
+00:03:31,207 --> 00:03:33,621
+net KPH and accuracy.
+
+74
+00:03:34,504 --> 00:03:36,024
+Practise from the home row,
+
+75
+00:03:35,897 --> 00:03:38,300
+and drill dollar amounts and the decimal point.
+
+76
+00:03:39,033 --> 00:03:43,943
+Fix accuracy first. Net KPH rises fastest when your errors
+
+77
+00:03:43,840 --> 00:03:44,698
+go down.
+
+78
+00:03:46,429 --> 00:03:48,483
+Remember those two numbers from the start?
+
+79
+00:03:48,774 --> 00:03:53,383
+Speed and accuracy. This is the one that fails most people.
+
+80
+00:03:54,508 --> 00:03:56,934
+Most employers set a minimum accuracy,
+
+81
+00:03:56,877 --> 00:03:58,536
+often 95%.
+
+82
+00:03:59,351 --> 00:04:01,638
+That's no more than 1 wrong entry in 20.
+
+83
+00:04:02,369 --> 00:04:05,143
+This 1-minute run had 23 entries.
+
+84
+00:04:05,434 --> 00:04:07,883
+So one slip cost more than 4%.
+
+85
+00:04:08,988 --> 00:04:13,887
+Someone at 11,000 KPH and 90% accuracy usually fails.
+
+86
+00:04:14,433 --> 00:04:18,484
+Someone at 9,500 and 99% often passes.
+
+87
+00:04:19,470 --> 00:04:22,314
+Fast with mistakes loses to steady and right.
+
+88
+00:04:23,862 --> 00:04:27,356
+The quickest way to know where you stand is to take one now.
+
+89
+00:04:28,104 --> 00:04:32,852
+The 1-minute 10-key test is free at 10keytypingtest.com.
+
+90
+00:04:32,946 --> 00:04:36,184
+No account needed. The link is in the description.
+
+91
+00:04:37,286 --> 00:04:40,339
+Next week: how to type the whole number pad without looking
+
+92
+00:04:40,247 --> 00:04:40,873
+down.
+
+93
+00:04:41,552 --> 00:04:43,165
+Take the test once today,
+
+94
+00:04:43,062 --> 00:04:45,336
+and you'll know your number before the real one.
+

@@ -1,0 +1,287 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Plex;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Plex;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Mono;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Mono;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2);font-weight:700}
+:root{--bg:#0f1512;--panel:#18201b;--line:#2a352e;--ink:#eef3ef;--muted:#9fb0a5;--green:#3ccb6e;--brand:#154a2a;--yellow:#f1d54a;--red:#ff6b5e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);color:var(--ink);font-family:Plex,sans-serif}
+#stage{position:absolute;inset:0;background:radial-gradient(1200px 700px at 50% 40%,#16211b 0%,var(--bg) 70%)}
+#grid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px}
+#brand{position:absolute;left:64px;top:44px;display:flex;align-items:center;gap:14px;font:700 28px Mono}
+#brand img{height:40px;background:#fff;border-radius:8px;padding:4px 6px}
+#chap{position:absolute;right:64px;top:50px;font:600 24px Plex;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+#chap b{color:var(--yellow);margin-right:12px;font-family:Mono}
+#main{position:absolute;left:0;right:0;top:120px;bottom:230px;display:flex;align-items:center;justify-content:center}
+#cap{position:absolute;left:160px;right:160px;bottom:58px;height:150px;display:flex;align-items:center;justify-content:center}
+#cap>div{text-align:center;font:600 50px/1.3 Plex;color:rgba(238,243,239,.45)}
+#cap .on{color:var(--ink)} #cap .now{color:var(--yellow)}
+#card{position:absolute;inset:0;background:var(--brand);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+#card .n{font:700 40px Mono;color:var(--yellow);letter-spacing:.1em} #card .t{font:700 92px Plex}
+.box{position:relative}
+.foot{border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);border:2px solid var(--line);position:relative;background:#111}
+.foot img{display:block}
+.hl{position:absolute;border:6px solid var(--yellow);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.tag{position:absolute;background:var(--yellow);color:#111;font:700 34px Plex;padding:10px 20px;border-radius:12px;white-space:nowrap}
+.big{font:700 150px/1.05 Plex;text-align:center} .mid{font:600 78px/1.2 Plex;text-align:center} .kick{font:700 36px Mono;color:var(--yellow);letter-spacing:.12em;text-align:center;margin-bottom:26px;text-transform:uppercase}
+.sub{font:400 48px/1.35 Plex;color:var(--muted);text-align:center;margin-top:26px}
+.y{color:var(--yellow)} .g{color:var(--green)} .r{color:var(--red)} .mono{font-family:Mono}
+.list{display:flex;flex-direction:column;gap:26px;min-width:1100px}
+.item{display:flex;align-items:center;gap:30px;font:600 58px Plex;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:26px 36px}
+.item .k{width:70px;height:70px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font:700 38px Mono;flex:none}
+.item.done .k{background:var(--green)}
+.keypad{display:grid;grid-template-columns:repeat(4,124px);grid-template-rows:repeat(5,124px);gap:16px}
+.key{border-radius:22px;background:#2b342e;border:3px solid #3b463f;display:flex;align-items:center;justify-content:center;font:600 56px Mono;color:var(--ink);position:relative}
+.key small{position:absolute;bottom:10px;font:600 18px Plex;color:#111;letter-spacing:.04em}
+.legend{display:flex;flex-direction:column;gap:22px;font:600 40px Plex;margin-left:90px}
+.legend div{display:flex;align-items:center;gap:20px} .legend i{width:36px;height:36px;border-radius:10px;display:inline-block}
+.scale{width:1500px;position:relative;height:420px}
+.bar{position:absolute;left:0;right:0;top:200px;height:22px;border-radius:11px;background:#2b342e}
+.band{position:absolute;top:186px;height:50px;border-radius:12px;background:rgba(60,203,110,.35);border:3px solid var(--green)}
+.tick{position:absolute;top:250px;font:500 30px Mono;color:var(--muted);transform:translateX(-50%)}
+.mark{position:absolute;top:120px;bottom:150px;width:6px;border-radius:3px;transform:translateX(-50%)}
+.mlab{position:absolute;font:700 36px Plex;transform:translateX(-50%);white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(10,110px);gap:18px}
+.cell{height:110px;border-radius:16px;background:var(--panel);border:3px solid var(--green)}
+.cell.bad{background:rgba(255,107,94,.25);border-color:var(--red)}
+.cmp{display:flex;gap:60px}
+.cbox{width:640px;border-radius:26px;padding:44px;background:var(--panel);border:4px solid var(--line);text-align:center}
+.cbox .v{font:700 96px Mono} .cbox .a{font:600 54px Plex;margin-top:10px} .cbox .o{font:700 46px Plex;margin-top:34px;padding:14px;border-radius:14px}
+.kc{display:flex;gap:18px} .kcap{width:120px;height:140px;border-radius:20px;background:#2b342e;border:3px solid #3b463f;display:flex;align-items:center;justify-content:center;font:700 72px Mono}
+.kcap.e{width:210px;font-size:40px;background:var(--yellow);color:#111}
+.count{font:700 54px Mono;color:var(--yellow);text-align:center;margin-top:50px}
+.url{font:700 110px Mono;color:var(--yellow);text-align:center}
+.btn{display:inline-block;margin-top:50px;background:var(--yellow);color:#111;font:700 52px Plex;padding:26px 56px;border-radius:20px}
+body.portrait #brand{left:60px;top:250px;font-size:30px}
+body.portrait #chap{display:none}
+body.portrait #main{top:300px;bottom:660px}
+body.portrait #cap{left:60px;right:240px;bottom:480px;height:200px}
+body.portrait #cap>div{font-size:60px}
+body.portrait .big{font-size:110px} body.portrait .mid{font-size:66px}
+body.portrait .list{min-width:0;width:880px} body.portrait .item{font-size:48px} body.portrait .item div:last-child{font-size:44px!important}
+body.portrait .cmp{flex-direction:column;gap:30px} body.portrait .cbox{width:760px;padding:30px} body.portrait .cbox .v{font-size:80px}
+body.portrait .url{font-size:66px} body.portrait .btn{font-size:44px}
+body.portrait .legend{margin-left:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 40px} body.portrait .keypad{grid-template-columns:repeat(4,120px);grid-template-rows:repeat(5,120px)}
+body.portrait .cells{grid-template-columns:repeat(5,130px)} body.portrait .cell{height:130px}
+</style></head>
+<body>
+<div id="stage"><div id="grid"></div></div>
+<div id="brand"><img id="logo"><span>10-Key Test</span></div>
+<div id="chap"></div>
+<div id="main"></div>
+<div id="cap"></div>
+<div id="card"><div class="n"></div><div class="t"></div></div>
+<script>
+const D = window.__DATA;                       // {timeline, footage:{frames,keys,dir}, assets:{logo,result,home}, W,H}
+document.documentElement.style.setProperty('--W', D.W + 'px');
+document.documentElement.style.setProperty('--H', D.H + 'px');
+document.getElementById('logo').src = D.assets.logo;
+const $ = (id) => document.getElementById(id);
+const P = D.H > D.W; if (P) document.body.classList.add('portrait');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const fade = (lt, d = 0.35) => ease(lt / d);
+const lines = []; D.timeline.chapters.forEach((c, ci) => c.lines.forEach((l, li) => lines.push({ ...l, ci, li, chapter: c })));
+lines.forEach((l, i) => l.next = lines[i + 1] ? lines[i + 1].start : D.timeline.duration);
+const F = D.footage.frames;
+function frameAt(ft) { let lo = 0, hi = F.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (F[m].t <= ft) lo = m; else hi = m - 1; } return D.footage.dir + '/' + F[lo].f; }
+
+// footage segments: where in the real run each "run:" beat plays from
+const RUN = { start: { from: 0.4 }, typing: { from: 4 }, timer: { from: 20, zoom: [0.66, 0.0, 0.34, 0.14] },
+  slip: { from: 26.6, zoom: [0.0, 0.1, 0.75, 0.55] }, eyes: { from: 34 }, rhythm: { from: 44 } };
+const SLIP_T = (D.footage.keys.find((k) => k.slip) || { t: 29.3 }).t;
+
+let imgs = [];
+function img(src, style = '') { const i = new Image(); i.src = src; i.style.cssText = style; imgs.push(i); return i; }
+
+function footage(kind, lt, line) {
+  const seg = RUN[kind] || RUN.typing; const ft = seg.from + lt;
+  const W0 = 1770, H0 = 936; const boxW = P ? 980 : 1340, boxH = boxW * H0 / W0;
+  const wrap = document.createElement('div'); wrap.className = 'foot'; wrap.style.width = boxW + 'px'; wrap.style.height = boxH + 'px';
+  let sc = 1, ox = 0, oy = 0;
+  if (seg.zoom) { const [x, y, w, h] = seg.zoom; const k = ease((lt - 0.6) / 1.0); sc = 1 + (Math.min(1 / w, 1 / h) * 0.85 - 1) * k; ox = -x * boxW * (sc - 1) / (1 - w) * (x > 0 ? 1 : 0) ; oy = -y * boxH * (sc - 1) / (1 - h) * (y > 0 ? 1 : 0); }
+  const im = img(frameAt(ft), `width:${boxW}px;height:${boxH}px;transform-origin:0 0;transform:translate(${ox}px,${oy}px) scale(${sc})`);
+  wrap.appendChild(im);
+  if (kind === 'slip' && ft > SLIP_T + 0.2) { const t = document.createElement('div'); t.className = 'tag'; t.style.cssText = `left:40px;top:40px;background:var(--red);color:#fff;opacity:${fade(ft - SLIP_T - 0.2)}`; t.textContent = 'One wrong digit'; wrap.appendChild(t); }
+  if (kind === 'eyes') { const t = document.createElement('div'); t.className = 'tag'; t.style.cssText = `left:${boxW * 0.36}px;top:${boxH * 0.06}px;opacity:${fade(lt - 0.8)}`; t.textContent = 'Eyes here, on the numbers'; wrap.appendChild(t); }
+  if (kind === 'rhythm') { const keys = D.footage.keys.filter((k) => k.t <= ft && k.t > ft - 0.25); const p = keys.length ? 1 : 0;
+    const t = document.createElement('div'); t.className = 'tag'; t.style.cssText = `right:40px;bottom:40px;transform:scale(${1 + 0.12 * p})`; t.textContent = 'digit · digit · digit · Enter'; wrap.appendChild(t); }
+  if (kind === 'timer') { const t = document.createElement('div'); t.className = 'tag'; t.style.cssText = `left:40px;bottom:40px;opacity:${fade(lt - 1.4)}`; t.textContent = 'This test: 1 minute'; wrap.appendChild(t); }
+  return wrap;
+}
+
+const RES = { W: 1772, top: 0, h: 620, net: [630, 95, 520, 150], gross: [270, 430, 200, 135], acc: [610, 430, 210, 135] };
+function result(kind, lt) {
+  const boxW = P ? 980 : 1400, s = boxW / RES.W, boxH = RES.h * s;
+  const wrap = document.createElement('div'); wrap.className = 'foot'; wrap.style.cssText = `width:${boxW}px;height:${boxH}px`;
+  wrap.appendChild(img(D.assets.result, `width:${boxW}px;height:${1706 * s}px`));
+  const marks = kind === 'two-numbers' ? [['net', 0.6], ['acc', 1.8]] : kind === 'gross-net' ? [['gross', 0.4], ['net', 3.2]] : [['net', 0.3]];
+  for (const [k, at] of marks) { if (lt < at) continue; const [x, y, w, h] = RES[k]; const d = document.createElement('div'); d.className = 'hl';
+    d.style.cssText = `left:${x * s}px;top:${y * s}px;width:${w * s}px;height:${h * s}px;opacity:${fade(lt - at)};box-shadow:none`; wrap.appendChild(d); }
+  return wrap;
+}
+
+const FING = { idx: ['#3ccb6e', 'Index'], mid: ['#4fa3ff', 'Middle'], ring: ['#c77dff', 'Ring'], thumb: ['#ff9f43', 'Thumb'], pinky: ['#f1d54a', 'Little'] };
+const KEYS = [['NumLk', 0, 0, null], ['/', 1, 0, null], ['*', 2, 0, null], ['-', 3, 0, null], ['7', 0, 1, 'idx'], ['8', 1, 1, 'mid'], ['9', 2, 1, 'ring'], ['+', 3, 1, null, 2],
+  ['4', 0, 2, 'idx'], ['5', 1, 2, 'mid'], ['6', 2, 2, 'ring'], ['1', 0, 3, 'idx'], ['2', 1, 3, 'mid'], ['3', 2, 3, 'ring'], ['Enter', 3, 3, 'pinky', 2], ['0', 0, 4, 'thumb', 1, 2], ['.', 2, 4, 'ring']];
+function keypad(kind, lt, dur) {
+  const row = document.createElement('div'); row.style.cssText = P ? 'display:flex;flex-direction:column;align-items:center;gap:40px' : 'display:flex;align-items:center';
+  const g = document.createElement('div'); g.className = 'keypad';
+  const digits = '0123456789';
+  KEYS.forEach(([k, c, r, f, rs = 1, cs = 1]) => {
+    const e = document.createElement('div'); e.className = 'key'; e.textContent = k; e.style.gridColumn = `${c + 1} / span ${cs}`; e.style.gridRow = `${r + 1} / span ${rs}`;
+    if (k.length > 1) e.style.fontSize = '34px';
+    let on = 0, col = FING[f] ? FING[f][0] : null;
+    if (kind === 'highlight-all') on = /[0-9.]|Enter/.test(k) ? fade(lt - 0.2 - 0.05 * (r * 4 + c)) : 0, col = '#f1d54a';
+    if (kind === 'digits') { const i = digits.indexOf(k); on = i >= 0 ? fade(lt - 0.3 - i * (dur * 0.6 / 10)) : 0; col = '#f1d54a'; }
+    if (kind === 'home') { const order = { '4': 0.4, '5': 1.6, '6': 2.8 }; on = k in order ? fade(lt - order[k]) : 0; }
+    if (kind === 'bump') { on = k === '5' ? 1 : 0; if (k === '5') { const ring = document.createElement('div'); const p = (lt % 1.2) / 1.2; ring.style.cssText = `position:absolute;inset:${-10 - 30 * p}px;border:5px solid #f1d54a;border-radius:30px;opacity:${1 - p}`; e.appendChild(ring); const dot = document.createElement('div'); dot.style.cssText = 'position:absolute;bottom:26px;width:34px;height:7px;border-radius:4px;background:#111'; e.appendChild(dot); } }
+    if (kind === 'columns') { const ord = { idx: 0.3, mid: 1.6, ring: 2.9 }; on = f in ord ? fade(lt - ord[f]) : 0; }
+    if (kind === 'thumb-enter') { const ord = { thumb: 0.3, pinky: 2.0, idx: 9, mid: 9, ring: 9 }; on = f in ord ? fade(lt - ord[f]) : (f ? 0.25 : 0); }
+    if (on > 0 && col) { e.style.background = mix('#2b342e', col, on); e.style.borderColor = col; e.style.color = on > 0.5 ? '#111' : '#eef3ef';
+      if (f && kind !== 'digits' && kind !== 'highlight-all') { const s = document.createElement('small'); s.textContent = FING[f][1]; s.style.opacity = on; e.appendChild(s); } }
+    g.appendChild(e);
+  });
+  row.appendChild(g);
+  if (['home', 'columns', 'thumb-enter'].includes(kind)) {
+    const L = document.createElement('div'); L.className = 'legend';
+    const show = kind === 'thumb-enter' ? ['idx', 'mid', 'ring', 'thumb', 'pinky'] : ['idx', 'mid', 'ring'];
+    const sets = { idx: '7 4 1', mid: '8 5 2', ring: '9 6 3 .', thumb: '0', pinky: 'Enter' };
+    show.forEach((f, i) => { const d = document.createElement('div'); d.innerHTML = `<i style="background:${FING[f][0]}"></i>${FING[f][1]} <span class="mono" style="color:var(--muted);margin-left:8px">${sets[f]}</span>`;
+      d.style.opacity = kind === 'thumb-enter' ? (i < 3 ? 0.45 : fade(lt - (i === 3 ? 0.3 : 2.0))) : fade(lt - (kind === 'home' ? 0.4 + 1.2 * i : 0.3 + 1.3 * i)); L.appendChild(d); });
+    row.appendChild(L);
+  }
+  return row;
+}
+function mix(a, b, k) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; }
+
+function el(html, style = '') { const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = style; return d; }
+function stack(parts, lt, gap = 0.5, start = 0.1) { const d = document.createElement('div'); parts.forEach((p, i) => { const e = el(p); e.style.opacity = fade(lt - start - i * gap); e.style.transform = `translateY(${(1 - fade(lt - start - i * gap)) * 30}px)`; d.appendChild(e.firstChild ? e : e); }); return d; }
+
+const CARDS = {
+  promise: (lt, dur) => listOf(['How it’s counted', 'What score to aim for', 'How to practise this week'], lt, dur * 0.75, '', 'What you’ll get'),
+  'by-touch': (lt) => stack(['<div class="kick">On a job listing</div>', '<div class="big">“10-key <span class="y">by touch</span>”</div>', '<div class="sub">= typing without looking at the keypad</div>'], lt, 0.8),
+  kph: (lt) => stack(['<div class="big"><span class="y">KPH</span></div>', '<div class="mid">keystrokes per hour</div>'], lt, 0.9),
+  question: (lt) => stack(['<div class="big">What’s a passing score?</div>', '<div class="sub">Each employer sets its own.</div>'], lt, 1.2),
+  target: (lt) => stack(['<div class="mid">Listing gives a number? <span class="y">That’s your target.</span></div>', '<div class="mid" style="margin-top:30px">No number? Aim for <span class="y">10,000 KPH at 95%</span>.</div>'], lt, 2.6),
+  95: (lt) => stack(['<div class="kick">Most employers set a minimum</div>', '<div class="big" style="font-size:220px"><span class="y">95%</span></div>', '<div class="mid">accuracy</div>'], lt, 0.6),
+  steady: (lt) => stack(['<div class="big">Steady and right</div>', '<div class="big" style="color:var(--muted);font-size:80px;margin-top:18px">beats fast with mistakes</div>'], lt, 0.9),
+  checklist: (lt) => listOf(['Num Lock on', 'A keypad (USB if your laptop has none)', 'Elbow at 90°, wrist flat'], lt, 9, '', 'Before the test', 0.5),
+  week: (lt) => stack(['<div class="kick">Test next week?</div>', '<div class="big">A simple plan</div>'], lt, 0.6),
+};
+function listOf(items, lt, span, cls = '', kick = '', start = 0.3) {
+  const w = document.createElement('div'); if (kick) w.appendChild(el(`<div class="kick">${kick}</div>`));
+  const L = document.createElement('div'); L.className = 'list';
+  items.forEach((t, i) => { const at = start + i * (span / items.length); const it = el(`<div class="k">${i + 1}</div><div>${t}</div>`); it.className = 'item'; it.style.opacity = fade(lt - at); it.style.transform = `translateX(${(1 - fade(lt - at)) * -40}px)`; L.appendChild(it); });
+  w.appendChild(L); return w;
+}
+// lists that build across several lines of one chapter
+const BUILD = { check: { items: ['Num Lock on', 'A keypad: USB if your laptop has none', 'Elbow at 90°, wrist flat'], keys: ['numlock', 'usb', 'posture'], kick: 'Before the test' },
+  plan: { items: ['One timed test a day: write down net KPH and accuracy', 'Practise from 4 5 6; drill dollar amounts and the decimal point', 'Fix accuracy first'], keys: ['daily', 'drills', 'accuracy'], kick: 'One week of practice' } };
+function build(kind, which, lt) {
+  const B = BUILD[kind], n = B.keys.indexOf(which);
+  const w = document.createElement('div'); w.appendChild(el(`<div class="kick">${B.kick}</div>`));
+  const L = document.createElement('div'); L.className = 'list';
+  B.items.forEach((t, i) => { if (i > n) return; const it = el(`<div class="k">${kind === 'check' && i < n ? '✓' : i + 1}</div><div style="font-size:46px">${t}</div>`); it.className = 'item' + (i < n ? ' done' : '');
+    const a = i === n ? fade(lt - 0.1) : 1; it.style.opacity = i < n ? 0.6 : a; it.style.transform = `translateX(${(1 - a) * -40}px)`; L.appendChild(it); });
+  w.appendChild(L); return w;
+}
+
+function keysAnim(lt, dur) {
+  const seq = ['1', '2', '8', '4', '.', '5', '0', 'Enter'];
+  const step = Math.min(0.55, (dur * 0.7) / seq.length), t0 = 1.6;
+  const n = clamp(Math.floor((lt - t0) / step) + 1, 0, seq.length);
+  const w = document.createElement('div');
+  w.appendChild(el(`<div class="kick">1,284.50 + Enter</div>`));
+  const row = document.createElement('div'); row.className = 'kc'; row.style.justifyContent = 'center';
+  seq.forEach((k, i) => { const c = el(k === 'Enter' ? 'Enter' : k); c.className = 'kcap' + (k === 'Enter' ? ' e' : ''); c.style.opacity = i < n ? 1 : 0.18; if (i === n - 1) c.style.transform = 'translateY(-10px)'; row.appendChild(c); });
+  w.appendChild(row); w.appendChild(el(`<div class="count">${n} ${n === 1 ? 'keystroke' : 'keystrokes'}</div>`)); return w;
+}
+function math(kind, lt) {
+  if (kind === '150x60') return stack(['<div class="mid"><span class="mono y">150</span> keystrokes in <span class="mono">1</span> minute</div>', '<div class="mid" style="margin-top:20px">× <span class="mono">60</span> minutes</div>', '<div class="big" style="margin-top:30px">= <span class="mono y">9,000</span> KPH</div>'], lt, 1.6, 2.5);
+  return stack(['<div class="mid"><span class="mono y">10,000</span> KPH</div>', '<div class="mid" style="margin-top:20px">≈ <span class="mono y">167</span> keystrokes a minute</div>', '<div class="mid" style="margin-top:20px">≈ <span class="mono y">21</span> seven-digit entries</div>'], lt, 1.6, 0.3);
+}
+function scale(kind, lt) {
+  const W = P ? 900 : 1500, max = 14000, x = (v) => (v / max) * W;
+  const s = document.createElement('div'); s.className = 'scale'; s.style.width = W + 'px';
+  s.appendChild(el('', '')).className = 'bar';
+  (P ? [0, 5000, 10000, 14000] : [0, 2000, 4000, 6000, 8000, 10000, 12000, 14000]).forEach((v) => { const t = el(v.toLocaleString('en-US')); t.className = 'tick'; t.style.left = x(v) + 'px'; s.appendChild(t); });
+  const band = el(''); band.className = 'band'; band.style.cssText = `left:${x(8000)}px;width:${x(2000)}px;opacity:${kind === '8000-10000' ? fade(lt - 1.5) : 0.6}`; s.appendChild(band);
+  const lab = el('8,000–10,000 net KPH · 95%+'); lab.className = 'mlab g'; lab.style.cssText = `left:${x(9000)}px;top:40px;opacity:${kind === '8000-10000' ? fade(lt - 2.2) : kind === 'levels' ? 0.35 : 0.5}`; s.appendChild(lab);
+  if (kind !== '8000-10000') { const m = el(''); m.className = 'mark'; m.style.cssText = `left:${x(10000)}px;background:var(--yellow);opacity:${kind === '10000' ? fade(lt - 1.2) : 1}`; s.appendChild(m);
+    const ml = el('Common pass mark: 10,000 at 95%'); ml.className = 'mlab y'; ml.style.cssText = `left:${x(10000)}px;top:330px;opacity:${kind === '10000' ? fade(lt - 1.6) : 1}`; s.appendChild(ml); }
+  if (kind === 'levels') {
+    const a = el('Under 5,000: new to the keypad'); a.className = 'mlab'; a.style.cssText = `left:${x(2500)}px;top:40px;color:var(--muted);opacity:${fade(lt - 0.3)}`; s.appendChild(a);
+    const b = el('12,000+: expert'); b.className = 'mlab'; b.style.cssText = `left:${x(13000)}px;top:40px;color:var(--muted);opacity:${fade(lt - 3.0)}`; s.appendChild(b);
+    const lo = el(''); lo.style.cssText = `position:absolute;left:0;width:${x(5000)}px;top:196px;height:30px;border-radius:12px;background:rgba(159,176,165,.25);opacity:${fade(lt - 0.3)}`; s.appendChild(lo);
+    const hi = el(''); hi.style.cssText = `position:absolute;left:${x(12000)}px;width:${x(2000)}px;top:196px;height:30px;border-radius:12px;background:rgba(241,213,74,.25);opacity:${fade(lt - 3.0)}`; s.appendChild(hi); }
+  const w = document.createElement('div'); w.appendChild(el('<div class="kick">Net keystrokes per hour</div>')); w.appendChild(s); return w;
+}
+function grid(lt, dur) { const w = document.createElement('div'); w.appendChild(el('<div class="kick">95% accuracy = 1 wrong in 20</div>'));
+  const g = document.createElement('div'); g.className = 'cells'; for (let i = 0; i < 20; i++) { const c = el(''); c.className = 'cell' + (i === 19 && lt > 1.2 ? ' bad' : ''); c.style.opacity = fade(lt - 0.05 * i, 0.2); g.appendChild(c); }
+  w.appendChild(g); return w; }
+function compare(lt) {
+  const box = (v, a, o, good, at) => { const d = el(`<div class="v">${v}</div><div class="a">${a} accuracy</div><div class="o" style="background:${good ? 'rgba(60,203,110,.18)' : 'rgba(255,107,94,.18)'};color:${good ? 'var(--green)' : 'var(--red)'}">${o}</div>`);
+    d.className = 'cbox'; d.style.borderColor = good ? 'var(--green)' : 'var(--red)'; d.style.opacity = fade(lt - at); d.style.transform = `translateY(${(1 - fade(lt - at)) * 40}px)`; return d; };
+  const w = document.createElement('div'); w.className = 'cmp'; w.appendChild(box('11,000', '90%', 'Usually fails', false, 0.3)); w.appendChild(box('9,500', '99%', 'Often passes', true, 5.0)); return w; }
+function site(lt) { const w = el(''); w.className = 'foot'; w.style.cssText = P ? 'width:980px;height:900px' : 'width:1300px;height:700px'; const s = 1 + 0.04 * clamp(lt / 6);
+  w.appendChild(img(D.assets.home, `width:${P ? 980 : 1300}px;transform-origin:50% 30%;transform:scale(${s})`)); return w; }
+function endCard(kind, lt) {
+  if (kind === 'next') return stack(['<div class="kick">Next video</div>', '<div class="big">Type the number pad<br>without looking down</div>'], lt, 0.5);
+  return stack(['<div class="kick">Free 1-minute 10-key test · no account</div>', '<div class="url">10keytypingtest.com</div>', '<div style="text-align:center"><span class="btn">Take the test →</span></div>'], lt, 0.5);
+}
+
+function visual(line, lt) {
+  const [kind, arg] = line.show.split(':'); const dur = line.next - line.start;
+  if (kind === 'run') return footage(arg, lt, line);
+  if (kind === 'result') return result(arg, lt);
+  if (kind === 'keypad') return keypad(arg, lt, dur);
+  if (kind === 'card') return CARDS[arg](lt, dur);
+  if (kind === 'keys') return keysAnim(lt, dur);
+  if (kind === 'math') return math(arg, lt);
+  if (kind === 'scale') return scale(arg, lt);
+  if (kind === 'grid') return grid(lt, dur);
+  if (kind === 'compare') return compare(lt);
+  if (kind === 'check') return build('check', arg, lt);
+  if (kind === 'plan') return build('plan', arg, lt);
+  if (kind === 'site') return site(lt);
+  if (kind === 'end') return endCard(arg, lt);
+  return el(line.show);
+}
+
+// captions: the line split into short phrases (at most ~60 characters); the phrase being spoken is shown
+function phrases(words) {
+  const out = []; let cur = [], len = 0;
+  words.forEach((w, i) => { cur.push(w); len += w.w.length + 1;
+    const brk = /[.,:?!]$/.test(w.w) && len > 22 || len > 56;
+    if (brk || i === words.length - 1) { out.push(cur); cur = []; len = 0; } });
+  return out;
+}
+function caption(line, t) {
+  if (!line || t > line.end + 0.3) return '';
+  line._ph = line._ph || phrases(line.words);
+  let ph = line._ph[0]; for (const p of line._ph) if (p[0].t0 - 0.05 <= t) ph = p;
+  return '<div>' + ph.map((w) => `<span class="${t >= w.t0 ? (t < w.t1 + 0.05 ? 'now on' : 'on') : ''}">${w.w}</span>`).join(' ') + '</div>';
+}
+
+window.render = async function (t) {
+  imgs = [];
+  let line = lines[0]; for (const l of lines) if (l.start - 0.15 <= t) line = l;
+  const ch = line.chapter, ci = line.ci;
+  const lt = t - line.start;
+  $('chap').innerHTML = ci ? `<b>${String(ci).padStart(2, '0')}</b>${ch.name}` : '';
+  const main = $('main'); main.innerHTML = '';
+  const v = visual(line, Math.max(0, lt)); v.style.opacity = (v.style.opacity || 1) * (line.li === 0 ? fade(t - line.start + 0.15, 0.3) : 1); main.appendChild(v);
+  $('cap').innerHTML = caption(line, t);
+  // chapter card while the chapter's opening pause plays
+  const card = $('card'); const ct = t - ch.start, cd = ci ? (ch.lines[0].start - ch.start) : 0;
+  if (ci && ct < cd) { card.style.display = 'flex'; const k = ct < 0.25 ? ease(ct / 0.25) : ct > cd - 0.25 ? ease((cd - ct) / 0.25) : 1;
+    card.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`; card.querySelector('.n').textContent = String(ci).padStart(2, '0'); card.querySelector('.t').textContent = ch.name; }
+  else card.style.display = 'none';
+  await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+  await document.fonts.ready;
+};
+</script></body></html>

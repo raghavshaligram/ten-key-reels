@@ -1,0 +1,41 @@
+{
+ "id": "v01s3",
+ "title": "One week before your 10-key test",
+ "voice": "Will",
+ "footage": "../v01/footage",
+ "tail": 1.5,
+ "parent": "v01",
+ "hook": "One week before your 10-key test, practise exactly this.",
+ "chapters": [
+  {
+   "id": "short",
+   "name": "One week before your 10-key test",
+   "lines": [
+    {
+     "say": "One week before your ten-key test, practise exactly this.",
+     "show": "card:week"
+    },
+    {
+     "say": "Once a day, take one timed test and write down two numbers: net K P H and accuracy.",
+     "show": "plan:daily"
+    },
+    {
+     "say": "Practise from the home row, and drill dollar amounts and the decimal point.",
+     "show": "plan:drills"
+    },
+    {
+     "say": "The home row is your index finger on four, middle finger on five, ring finger on six.",
+     "show": "keypad:home"
+    },
+    {
+     "say": "Fix accuracy first. Net K P H rises fastest when your errors go down.",
+     "show": "plan:accuracy"
+    },
+    {
+     "say": "Your first timed test is free at ten key typing test dot com.",
+     "show": "end:cta"
+    }
+   ]
+  }
+ ]
+}

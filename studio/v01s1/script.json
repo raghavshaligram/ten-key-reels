@@ -1,0 +1,37 @@
+{
+ "id": "v01s1",
+ "title": "The 10-key test, before your interview",
+ "voice": "Will",
+ "footage": "../v01/footage",
+ "tail": 1.5,
+ "parent": "v01",
+ "hook": "Nobody shows you the 10-key test before your interview. Here it is.",
+ "chapters": [
+  {
+   "id": "short",
+   "name": "The 10-key test, before your interview",
+   "lines": [
+    {
+     "say": "Nobody shows you the ten-key test before your interview. Here it is.",
+     "show": "run:start"
+    },
+    {
+     "say": "A column of numbers. A timer. And one keypad.",
+     "show": "run:typing"
+    },
+    {
+     "say": "This one runs for one minute. Some employer tests run for three. The job listing or the recruiter will tell you which.",
+     "show": "run:timer"
+    },
+    {
+     "say": "And at the end, two numbers decide whether you pass.",
+     "show": "result:two-numbers"
+    },
+    {
+     "say": "The full walkthrough is on this channel. The test itself is free at ten key typing test dot com.",
+     "show": "end:cta"
+    }
+   ]
+  }
+ ]
+}

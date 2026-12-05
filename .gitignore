@@ -12,3 +12,10 @@ examples/*/*
 !examples/*/scene.html
 !examples/*/caption.txt
 library/pointer/history.json.bak
+# studio (YouTube): keep scripts, timings, voice clips and packaging; renders and raw frames are rebuilt
+studio/node_modules/
+studio/*/parts_*/
+studio/*/stills/
+studio/*/*.mp4
+studio/*/*.wav
+studio/*/footage/frames/

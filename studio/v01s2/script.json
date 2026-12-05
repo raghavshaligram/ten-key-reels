@@ -1,0 +1,41 @@
+{
+ "id": "v01s2",
+ "title": "The 10-key pass mark",
+ "voice": "Will",
+ "footage": "../v01/footage",
+ "tail": 1.5,
+ "parent": "v01",
+ "hook": "Most employer 10-key tests want 10,000 KPH. Miss the pass mark and you fail.",
+ "chapters": [
+  {
+   "id": "short",
+   "name": "The 10-key pass mark",
+   "lines": [
+    {
+     "say": "Most employer ten-key tests want ten thousand K P H. Miss the pass mark and you fail.",
+     "show": "scale:10000"
+    },
+    {
+     "say": "Ten thousand an hour is about a hundred and sixty-seven keystrokes a minute. Roughly twenty-one seven-digit entries.",
+     "show": "math:167"
+    },
+    {
+     "say": "Most employers set a minimum accuracy, often ninety-five percent.",
+     "show": "card:95"
+    },
+    {
+     "say": "That's no more than one wrong entry in twenty.",
+     "show": "grid:1in20"
+    },
+    {
+     "say": "Someone at eleven thousand K P H and ninety percent accuracy usually fails. Someone at nine and a half thousand and ninety-nine percent often passes.",
+     "show": "compare:11000-9500"
+    },
+    {
+     "say": "Take the free one-minute test at ten key typing test dot com, and you'll know where you stand.",
+     "show": "end:cta"
+    }
+   ]
+  }
+ ]
+}
