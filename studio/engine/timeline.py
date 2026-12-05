@@ -4,6 +4,7 @@ import hashlib, json, os, re, subprocess, sys
 
 # Captions use normal spelling (10-key, 95%, 10,000) while the voice reads the spelled-out script.
 CAPTION = [
+    ("nine thousand five hundred forty", "9,540"), ("ninety-five point seven percent", "95.7%"),
     ("ten key typing test dot com", "10keytypingtest.com"), ("eight to ten thousand", "8,000 to 10,000"),
     ("nine and a half thousand", "9,500"), ("a hundred and sixty-seven", "167"), ("a hundred and fifty", "150"),
     ("twelve eighty-four fifty", "1,284.50"), ("ninety-five percent", "95%"), ("ninety-nine percent", "99%"),
@@ -35,20 +36,23 @@ GAP_CHAPTER = 1.1    # pause when a chapter starts (the chapter card plays here)
 LEAD_IN = 0.25       # narration starts almost at once: something must land in the first half-second
 TAIL = 3.0           # end card holds after the last word
 
+from voice import line_key
+
+
 def main(d):
     s = json.load(open(os.path.join(d, "script.json")))
     timing = json.load(open(os.path.join(d, "voice", "timing.json")))
     t, chapters, inputs = LEAD_IN, [], []
     for ci, c in enumerate(s["chapters"]):
-        if ci: t += GAP_CHAPTER
-        ch = {"id": c["id"], "name": c["name"], "start": round(t - (GAP_CHAPTER if ci else LEAD_IN), 3), "lines": []}
+        if ci: t += s.get("gap_chapter", GAP_CHAPTER)
+        ch = {"id": c["id"], "name": c["name"], "start": round(t - (s.get("gap_chapter", GAP_CHAPTER) if ci else LEAD_IN), 3), "lines": []}
         for li, l in enumerate(c["lines"]):
-            if li: t += GAP_LINE
-            v = timing[hashlib.sha1(l["say"].encode()).hexdigest()[:12]]
-            ch["lines"].append({"say": l["say"], "show": l["show"], "start": round(t, 3), "end": round(t + v["dur"], 3),
+            if li: t += l.get("gap", s.get("gap", GAP_LINE))
+            v = timing[line_key(l, s)]
+            ch["lines"].append({"say": l["say"], "show": l.get("show", ""), "who": l.get("who", ""), "start": round(t, 3), "end": round(t + (min(v["dur"], v["words"][-1]["t1"] + 0.12) if s.get("tight") else v["dur"]), 3),
                                 "words": caption_words([{"w": w["w"], "t0": round(t + w["t0"], 3), "t1": round(t + w["t1"], 3)} for w in v["words"]])})
             inputs.append((os.path.join(d, "voice", v["file"]), t))
-            t += v["dur"]
+            t += min(v["dur"], v["words"][-1]["t1"] + 0.12) if s.get("tight") else v["dur"]   # dialogue: next line starts after the last word, not after the clip's silence
         chapters.append(ch)
     total = round(t + s.get("tail", TAIL), 3)
     for i, ch in enumerate(chapters):

@@ -7,7 +7,17 @@ The key comes from ELEVENLABS_API_KEY or the env file named in ELEVENLABS_ENV_FI
 """
 import base64, glob, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
 
-VOICE = {"Will": "bIHbv24MWmeRgasZH58o"}
+VOICE = {"Will": "bIHbv24MWmeRgasZH58o", "Jessica": "cgSgspJ2msm6clMCkdW9"}
+# a light robot colour for a cast member with "fx": "robot" (pitch up a touch, short chorus; length unchanged)
+FX = {"robot": "asetrate=44100*1.07,aresample=44100,atempo=0.9346,chorus=0.6:0.8:22:0.35:0.25:2,aecho=0.8:0.6:18:0.18"}
+
+
+def line_key(l, s):
+    """Clips are keyed by text; a line said by someone other than the main voice also keys by who says it."""
+    who = l.get("who"); cast = s.get("cast", {})
+    if not who or cast.get(who, {}).get("voice", s.get("voice", "Will")) == s.get("voice", "Will") and not cast.get(who, {}).get("fx"):
+        return hashlib.sha1(l["say"].encode()).hexdigest()[:12]
+    return hashlib.sha1((who + "|" + l["say"]).encode()).hexdigest()[:12]
 SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True}
 MODEL = "eleven_multilingual_v2"
 
@@ -41,15 +51,15 @@ def duration(path):
 
 def main(d):
     s = json.load(open(os.path.join(d, "script.json")))
-    vid = VOICE[s.get("voice", "Will")]
     os.makedirs(os.path.join(d, "voice"), exist_ok=True)
     tpath = os.path.join(d, "voice", "timing.json")
     old = json.load(open(tpath)) if os.path.exists(tpath) else {}
-    lines = [l["say"] for c in s["chapters"] for l in c["lines"]]
+    L = [l for c in s["chapters"] for l in c["lines"]]; lines = [l["say"] for l in L]
     api_key = None
     out, spent = {}, 0
     for i, text in enumerate(lines):
-        h = hashlib.sha1(text.encode()).hexdigest()[:12]
+        h = line_key(L[i], s); who = s.get("cast", {}).get(L[i].get("who"), {})
+        vid = VOICE[who.get("voice", s.get("voice", "Will"))]
         mp3 = os.path.join(d, "voice", f"{h}.mp3")
         if h in old and os.path.exists(mp3):
             out[h] = old[h]
@@ -64,6 +74,8 @@ def main(d):
         api_key = api_key or key()
         r = tts(text, " ".join(lines[max(0, i - 2):i]), " ".join(lines[i + 1:i + 3]), vid, api_key)
         open(mp3, "wb").write(base64.b64decode(r["audio_base64"]))
+        if who.get("fx"):
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp3, "-af", FX[who["fx"]], "-b:a", "128k", mp3 + ".fx.mp3"], check=True); os.replace(mp3 + ".fx.mp3", mp3)
         a = r.get("normalized_alignment") or r["alignment"]
         # word timings from character timings
         words, cur, start = [], "", None

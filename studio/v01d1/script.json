@@ -1,0 +1,136 @@
+{
+ "id": "v01d1",
+ "title": "The 10-key test, before your interview",
+ "voice": "Will",
+ "footage": "../v01/footage",
+ "tail": 2.5,
+ "gap": 0.18,
+ "gap_chapter": 0.3,
+ "cast": {
+  "Dev": {
+   "voice": "Will"
+  },
+  "Kip": {
+   "voice": "Jessica",
+   "fx": "robot"
+  }
+ },
+ "hook": "Kip, my data entry interview has a ten-key test. What even is that?",
+ "chapters": [
+  {
+   "id": "intro",
+   "name": "",
+   "lines": [
+    {
+     "who": "Dev",
+     "say": "Kip! My data entry interview has a ten-key test. What even is that?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "Want to see it before they show you?",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "You can do that?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "Three steps. Watch.",
+     "show": ""
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "name": "Open the test",
+   "lines": [
+    {
+     "who": "Kip",
+     "say": "Step one. Open ten key typing test dot com. It's free, and there's no sign-up.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "That's it?",
+     "show": ""
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "Type for one minute",
+   "lines": [
+    {
+     "who": "Kip",
+     "say": "Step two. A number comes up. You type it on the number pad and press Enter. Then the next one.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "For how long?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "One minute. Some employers use three. The listing will say.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "One minute? Easy.",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "Watch this slip. One wrong entry cost this run more than four percent.",
+     "show": ""
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "Read two numbers",
+   "lines": [
+    {
+     "who": "Kip",
+     "say": "Step three. Two numbers decide it. Net K P H, and accuracy.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "And this run?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "Nine thousand five hundred forty. Ninety-five point seven percent.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "Is that a pass?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "A common pass mark is ten thousand at ninety-five percent. So, close.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "say": "Then I'm practising tonight.",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "say": "Take one timed test a day. Your interview's on Friday.",
+     "show": ""
+    }
+   ]
+  }
+ ],
+ "tight": true
+}

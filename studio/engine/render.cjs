@@ -21,7 +21,7 @@ async function page(b) {
 
 async function stills(ts) {
   const out = path.join(DIR, "stills"); fs.mkdirSync(out, { recursive: true });
-  const b = await chromium.launch(); const p = await page(b); const files = [];
+  const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }); const p = await page(b); const files = [];
   for (const t of ts) { await p.evaluate((t) => window.render(t), t); const f = path.join(out, `s_${String(t).padStart(6, "0")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); files.push(f); }
   await b.close();
   // contact sheet, 3 across
@@ -47,7 +47,7 @@ async function full() {
   // split on chapter starts so each file starts on a cut (no crossfades between files)
   const cuts = timeline.chapters.map((c) => c.start).concat([timeline.duration]);
   const segs = cuts.slice(0, -1).map((t, i) => ({ i, t0: t, t1: cuts[i + 1], file: path.join(parts, `c${String(i).padStart(2, "0")}.mp4`) })).filter((s) => !fs.existsSync(s.file));
-  const b = await chromium.launch(); let next = 0;
+  const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }); let next = 0;
   await Promise.all(Array.from({ length: JOBS }, async () => { while (next < segs.length) { const s = segs[next++]; await segment(b, s.i, s.t0, s.t1, s.file); console.log("done chapter", s.i); } }));
   await b.close();
   const list = path.join(parts, "list.txt"); fs.writeFileSync(list, cuts.slice(0, -1).map((_, i) => `file 'c${String(i).padStart(2, "0")}.mp4'`).join("\n"));
