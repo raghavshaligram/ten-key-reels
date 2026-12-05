@@ -13,6 +13,8 @@
     return { n: ents.length, right: ents.length - bad, secs: Math.max(0, 60 - Math.floor(rt - K0)), last, slipNow: last && last.slip }; };
   const pill = (id, cls, txt) => `<span class="pill ${cls}" id="${id}">${txt}</span>`;
   window.FILM = {
+    subSlots: (t) => (t < C1 - 0.2 || t >= END ? [1640, 1560, 1720, 900] : [1062, 1640, 1720, 1560]),
+    keywords: ['10-key', 'three', 'steps', '10keytypingtest.com', 'free', 'sign-up', 'enter', 'minute', 'three.', 'slip', '4%', 'mistake', 'numbers', 'net', 'kph', 'accuracy', '9,540', '95.7%', 'pass', '10,000', '95%', 'tonight', 'timed', 'friday'],
     cy: (t) => (t < C1 - 0.4 ? 1240 : t >= END ? 1480 : lerp(1240, 1480, sm((t - (C1 - 0.4)) / 0.6))),
     shots: [[0, 'two'], [W(0, 'what') - 0.1, 'dev'], [st(1), 'kip'], [st(2), 'dev'], [st(3), 'two'], [st(5), 'dev'], [st(6), 'two'], [st(7), 'dev'], [st(8), 'kip'],
       [st(9), 'dev'], [st(10), 'two'], [st(11), 'dev'], [st(12), 'two'], [st(13), 'dev'], [st(14), 'kip'], [st(15), 'dev'], [st(16), 'kip'], [st(17), 'dev'], [st(18), 'two']],
@@ -33,7 +35,6 @@
       for (const id of ['ca', 'cb']) $(id).style.opacity = 0;
       if (intro) { pop('ca', t, W(1, 'see'), { r: -4 }); pop('cb', t, W(1, 'show'), { r: 3 }); for (const id of ['ca', 'cb']) out(id, t, C1 - 0.45);
         await crop('cv1', book.at(K0 + 8), 0.2, 0, 0.8, 0.62); await crop('cv2', IMG.result, 0.1, 0, 0.8, 620 / 1706); }
-      $('sub').style.top = (t < C1 - 0.2 ? 1640 : 1062) + 'px';
       // the step panel
       const P = $('panel');
       if (t < C1 - 0.2 || t >= END) P.style.opacity = 0; else { const k = easeOut((t - (C1 - 0.2)) / 0.4); P.style.opacity = k; P.style.transform = `translateY(${(1 - k) * -60}px)`; }
