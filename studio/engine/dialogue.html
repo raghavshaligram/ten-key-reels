@@ -37,6 +37,12 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#120d0b;font-fam
 #end .ic{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#4a352c,#2a1f1b);display:flex;align-items:center;justify-content:center}
 #end h2{font:700 70px/1.2 Lora;color:#f6efe6;margin-top:60px;width:900px}
 #end p{font:800 44px Inter;color:#f3c35b;margin-top:40px}#end small{font:600 34px Inter;color:#a59a90;margin-top:22px;display:block}
+/* landscape (long form): characters on the left third, the step panel on the right */
+body.land,body.land #gl{width:1920px;height:1080px} html.land{width:1920px;height:1080px}
+body.land #panel{left:820px;top:70px;width:1060px;height:auto;max-height:880px}
+body.land #sub{left:0;width:1920px;font-size:58px}
+body.land #end{width:1920px;height:1080px;padding-top:180px}
+body.land #cards{width:1920px;height:1080px}
 </style></head><body>
 <canvas id="gl" width="1080" height="1920"></canvas>
 <div class="el" id="strip"></div>
@@ -59,10 +65,11 @@ window.ring = (id, t, t0, t1 = 1e9) => { const e = $(id); if (!e) return; if (t 
 const AMP = D.amp || {}; const ampOf = (who, t) => { const a = AMP[who]; if (!a) return 0; return a[Math.min(a.length - 1, Math.max(0, Math.floor(t * 30)))] || 0; };
 const speaking = (t) => { const l = LINES.find((l) => t >= l.start - .05 && t <= l.end + .1); return l ? l.who : null; };
 // ── three.js set ─────────────────────────────────────────────
+const LW = D.W || 1080, LH = D.H || 1920, LAND = LW > LH; if (LAND) { document.body.classList.add('land'); document.documentElement.classList.add('land'); $('gl').width = LW; $('gl').height = LH; $('grain').style.width = LW + 'px'; $('grain').style.height = LH + 'px'; }
 const T = THREE, R = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
-R.setPixelRatio(1); R.setSize(1080, 1920, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = T.SRGBColorSpace;
+R.setPixelRatio(1); R.setSize(LW, LH, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = T.SRGBColorSpace;
 const scene = new T.Scene(); scene.background = new T.Color('#050505'); scene.fog = new T.Fog('#050505', 9, 18);
-const cam = new T.PerspectiveCamera(30, 1080 / 1920, 0.1, 50);
+const cam = new T.PerspectiveCamera(30, LW / LH, 0.1, 50);
 const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85, metalness: 0, flatShading: true }, o));
 const mesh = (g, m, p = [0, 0, 0], parent = scene, sh = true) => { const x = new T.Mesh(g, m); x.position.set(...p); x.castShadow = sh; x.receiveShadow = true; parent.add(x); return x; };
 const grp = (p = [0, 0, 0], parent = scene) => { const g = new T.Group(); g.position.set(...p); parent.add(g); return g; };
@@ -166,16 +173,18 @@ const SHOTS = {
   dev: [[-0.3, 1.35, 5.6], [-0.35, 1.0, .2]], kip: [[0.35, 1.4, 5.8], [0.4, 1.1, 0]],
   low: [[0.4, .8, 6], [0, 1.0, 0]],
 };
+const LAND_SHOTS = { two: [[0.0, 1.3, 6.6], [0.05, .95, 0]], wide: [[0, 1.45, 7.6], [0, 1.0, 0]], dev: [[-0.3, 1.3, 4.8], [-0.4, 1.0, .2]], kip: [[0.35, 1.35, 4.9], [0.45, 1.1, 0]], low: [[0.4, .8, 5.6], [0, 1.0, 0]] };
 function camera(t) {
-  const i = keyAt(F.shots, t); const s = SHOTS[F.shots[i][1]], lt = t - F.shots[i][0];
+  const i = keyAt(F.shots, t); const s = (LAND ? LAND_SHOTS : SHOTS)[F.shots[i][1]], lt = t - F.shots[i][0];
   const drift = lt * .035; const p = s[0], g = s[1];
   cam.position.set(p[0] + Math.sin(t * .3) * .05, p[1], p[2] - drift); cam.lookAt(g[0], g[1], g[2]);
   const cy = F.cy ? F.cy(t) : 1300;   // where the target sits on screen (the panel takes the top)
-  cam.setViewOffset(1080, 1920, 0, -(cy - 960), 1080, 1920);
+  const cx = F.cx ? F.cx(t) : LW / 2;   // where the target sits across the screen (landscape: the left third)
+  cam.setViewOffset(LW, LH, LW / 2 - cx, LH / 2 - cy, LW, LH);
 }
 const _v = new T.Vector3();
 function faceBand(obj, r) { obj.getWorldPosition(_v); const c = _v.clone(); const top = c.clone().add(new T.Vector3(0, r, 0)).project(cam), bot = c.clone().add(new T.Vector3(0, -r, 0)).project(cam), mid = c.clone().project(cam);
-  return { y0: (1 - top.y) / 2 * 1920, y1: (1 - bot.y) / 2 * 1920, x: (mid.x + 1) / 2 * 1080, on: mid.z < 1 && Math.abs(mid.x) < 1.15 }; }
+  return { y0: (1 - top.y) / 2 * LH, y1: (1 - bot.y) / 2 * LH, x: (mid.x + 1) / 2 * LW, on: mid.z < 1 && Math.abs(mid.x) < 1.15 }; }
 function subtitle(t) {
   const L = LINES.find((l) => t >= l.start - .05 && t <= l.end + .25); if (!L) { $('sub').innerHTML = ''; return; }
   const ph = []; let cur = []; L.words.forEach((w, i) => { cur.push(w); if (/[.,:?!]$/.test(w.w) || cur.length >= 4 || i === L.words.length - 1) { ph.push(cur); cur = []; } });

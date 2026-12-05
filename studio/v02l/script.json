@@ -1,0 +1,84 @@
+{
+ "id": "v02l",
+ "title": "10 Key Typing Tutorial: Learn the Number Pad by Touch (30 s sample)",
+ "model": "eleven_v3",
+ "voice": "Liam",
+ "cast": {
+  "Dev": {
+   "voice": "Liam",
+   "stability": 0.0
+  },
+  "Kip": {
+   "voice": "Laura",
+   "stability": 0.5,
+   "tempo": 1.05
+  }
+ },
+ "tight": true,
+ "gap": 0.2,
+ "gap_chapter": 1.2,
+ "tail": 1.6,
+ "footage": "../v01/footage",
+ "captions": [
+  [
+   "ten key typing test dot com",
+   "10keytypingtest.com"
+  ]
+ ],
+ "chapters": [
+  {
+   "id": "open",
+   "name": "",
+   "lines": [
+    {
+     "who": "Dev",
+     "tag": "frustrated",
+     "say": "I look down at the keypad on EVERY number. How do people type without looking?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "tag": "warm",
+     "say": "They start from home.",
+     "show": ""
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "name": "The home row",
+   "lines": [
+    {
+     "who": "Kip",
+     "tag": "calm",
+     "say": "Rest your index finger on four, your middle finger on five, and your ring finger on six.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "tag": "surprised",
+     "say": "Wait. Five has a BUMP?",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "tag": "amused",
+     "say": "Feel for it. That bump is how your hand finds home without looking.",
+     "show": ""
+    },
+    {
+     "who": "Dev",
+     "tag": "determined",
+     "say": "Okay. Eyes UP.",
+     "show": ""
+    },
+    {
+     "who": "Kip",
+     "tag": "warm",
+     "say": "Next, the same three fingers reach up for seven, eight and nine, and down for one, two and three.",
+     "show": ""
+    }
+   ]
+  }
+ ]
+}
