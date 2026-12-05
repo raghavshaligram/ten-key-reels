@@ -1,0 +1,207 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Dialogue Shorts: a low-poly 3D studio (three.js, drawn in code) with two characters talking: Dev (a job seeker, Will's voice)
+     and Kip (an original orange robot, a second voice). A step panel on top shows the real site. Choreography: <dir>/film.js. -->
+<style>
+@font-face{font-family:Lora;font-weight:600;src:url(../node_modules/@fontsource/lora/files/lora-latin-600-normal.woff2)}
+@font-face{font-family:Lora;font-weight:700;src:url(../node_modules/@fontsource/lora/files/lora-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
+@font-face{font-family:Mono;font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#120d0b;font-family:Inter}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.el{position:absolute;left:0;top:0;transform-origin:50% 50%}
+#panel{left:36px;top:96px;width:1008px;height:930px;border-radius:40px;background:rgba(26,22,21,.97);border:3px solid #3a302c;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:30px 32px;overflow:hidden}
+#ph{display:flex;align-items:center;gap:16px}
+#pstep{background:#e0673d;color:#1a1210;border-radius:30px;padding:10px 24px;font:800 30px Inter;letter-spacing:.04em}
+#pbars{flex:1;display:flex;gap:14px}#pbars i{flex:1;height:22px;border-radius:11px;background:#3b3230;overflow:hidden;position:relative;border:2px solid transparent}#pbars i.on{border-color:#e9b44c}#pbars i u{position:absolute;inset:0;background:#e0673d;transform-origin:0 50%}
+#ptitle{font:700 72px/1.1 Lora;color:#f6efe6;margin-top:18px}
+#pbody{position:relative;margin-top:22px}
+.brw{border-radius:24px;overflow:hidden;background:#fff}
+.brw .bar{height:64px;background:#e9e3d8;display:flex;align-items:center;gap:12px;padding:0 22px}.brw .bar i{width:18px;height:18px;border-radius:50%}
+.brw .bar span{flex:1;text-align:center;font:600 30px Inter;color:#4a4440;margin-right:60px}
+.pills{display:flex;gap:16px;margin-top:22px;flex-wrap:wrap}
+.pill{border-radius:40px;padding:14px 30px;font:800 42px Inter;background:#2b2523;color:#f6efe6}.pill.g{background:#2a9d55;color:#fff}.pill.o{background:#e0673d;color:#1a1210}.pill.r{background:#d7263d;color:#fff}
+.term{margin-top:22px;border-radius:20px;background:#100d0c;border:2px solid #302826;padding:22px 26px;font:500 34px/1.45 Mono;color:#e9e1d6}
+.term .k{color:#7d746c;font-size:24px;letter-spacing:.08em}.term .ok{color:#5fd38d}.term .bad{color:#ff6b5e}.term .y{color:#f3c35b}
+.ring{position:absolute;border:7px solid #f3c35b;border-radius:18px;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+.ff{position:absolute;right:20px;top:20px;background:#100d0c;color:#f3c35b;border-radius:14px;padding:8px 18px;font:700 36px Mono}
+#sub{left:40px;width:1000px;text-align:center;font:700 62px/1.2 Lora;letter-spacing:-.005em;text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 3px rgba(0,0,0,.9)}
+#cards{left:0;top:0;width:1080px;height:900px}
+.cardi{position:absolute;border-radius:26px;overflow:hidden;background:#fff;border:5px solid #f3c35b;box-shadow:0 26px 60px rgba(0,0,0,.55)}
+.cardi b{position:absolute;left:18px;bottom:18px;background:rgba(16,13,12,.88);color:#fff;border-radius:16px;padding:8px 18px;font:800 30px Inter;letter-spacing:.03em}
+#strip{left:0;top:60px;width:1080px;height:70px;background:repeating-linear-gradient(90deg,#0e0a09 0 26px,transparent 26px 44px),#1d1614;border-top:8px solid #0e0a09;border-bottom:8px solid #0e0a09;opacity:.9}
+#end{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(circle at 50% 36%,#3a2a24 0,#1b1513 46%,#120d0b 100%);display:flex;flex-direction:column;align-items:center;padding-top:520px;text-align:center}
+#end .ic{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#4a352c,#2a1f1b);display:flex;align-items:center;justify-content:center}
+#end h2{font:700 70px/1.2 Lora;color:#f6efe6;margin-top:60px;width:900px}
+#end p{font:800 44px Inter;color:#f3c35b;margin-top:40px}#end small{font:600 34px Inter;color:#a59a90;margin-top:22px;display:block}
+</style></head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div class="el" id="strip"></div>
+<div class="el" id="cards"></div>
+<div class="el" id="panel"><div id="ph"><span id="pstep">STEP 1/3</span><div id="pbars"><i><u></u></i><i><u></u></i><i><u></u></i></div></div><div id="ptitle"></div><div id="pbody"></div></div>
+<div class="el" id="sub"></div>
+<canvas class="el" id="grain" width="270" height="480" style="width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay;pointer-events:none"></canvas>
+<div class="el" id="end"></div>
+<script src="three.iife.js"></script>
+<script src="lib.js"></script>
+<script>
+const D = window.__DATA; const LINES = D.timeline.chapters.flatMap((c) => c.lines);
+window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word + ' in line ' + li); return ws[n].t0; };
+window.LINE = (i) => LINES[i];
+window.K0 = D.footage.keys.length ? D.footage.keys[0].t : 0;   // first keystroke of a recorded run, if the recording has keys
+window.book = frameBook({ frames: D.footage.frames }, D.footage.dir + '/');   // book.at(seconds) -> the recorded frame at that time
+window.IMG = {}; for (const k in D.assets) { IMG[k] = new Image(); IMG[k].src = D.assets[k]; }   // every image in <dir>/assets
+window.crop = async (id, im, fx, fy, fw, fh, bg = '#0f1512') => { if (!im) return; try { await im.decode(); } catch (e) {} if (im.naturalWidth) drawCrop(id, im, fx, fy, fw, fh, bg); };
+window.ring = (id, t, t0, t1 = 1e9) => { const e = $(id); if (!e) return; if (t < t0 || t > t1 + .25) { e.style.opacity = 0; return; } const a = spring((t - t0) / .5), o = t > t1 ? 1 - (t - t1) / .25 : 1; e.style.opacity = o; e.style.transform = `scale(${1.25 - .25 * a})`; };
+const AMP = D.amp || {}; const ampOf = (who, t) => { const a = AMP[who]; if (!a) return 0; return a[Math.min(a.length - 1, Math.max(0, Math.floor(t * 30)))] || 0; };
+const speaking = (t) => { const l = LINES.find((l) => t >= l.start - .05 && t <= l.end + .1); return l ? l.who : null; };
+// ── three.js set ─────────────────────────────────────────────
+const T = THREE, R = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(1080, 1920, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = T.SRGBColorSpace;
+const scene = new T.Scene(); scene.background = new T.Color('#050505'); scene.fog = new T.Fog('#050505', 9, 18);
+const cam = new T.PerspectiveCamera(30, 1080 / 1920, 0.1, 50);
+const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85, metalness: 0, flatShading: true }, o));
+const mesh = (g, m, p = [0, 0, 0], parent = scene, sh = true) => { const x = new T.Mesh(g, m); x.position.set(...p); x.castShadow = sh; x.receiveShadow = true; parent.add(x); return x; };
+const grp = (p = [0, 0, 0], parent = scene) => { const g = new T.Group(); g.position.set(...p); parent.add(g); return g; };
+// room
+mesh(new T.PlaneGeometry(30, 30), M('#2a2420'), [0, 0, 0], scene, false).rotation.x = -Math.PI / 2;
+const wall = mesh(new T.PlaneGeometry(30, 4.6), M('#3a2a20'), [0, 2.3, -2.8], scene, false);
+for (let x = -6; x <= 6; x += .55) mesh(new T.BoxGeometry(.34, .07, .02), new T.MeshBasicMaterial({ color: '#1c6b68' }), [x, .5, -2.78], scene, false);
+for (let x = -6; x <= 6; x += .55) mesh(new T.BoxGeometry(.34, .05, .34), new T.MeshBasicMaterial({ color: '#155955' }), [x, .01, 1.9], scene, false);
+// a projector on a table, back left
+const pj = grp([-2.1, 0, -1.4]); mesh(new T.BoxGeometry(.7, .06, .5), M('#4a3020'), [0, .9, 0], pj); for (const x of [-.3, .3]) mesh(new T.BoxGeometry(.05, .9, .05), M('#3a2618'), [x, .45, 0], pj);
+mesh(new T.BoxGeometry(.4, .25, .3), M('#2a2422'), [0, 1.06, 0], pj); for (const x of [-.12, .16]) { const r = mesh(new T.CylinderGeometry(.16, .16, .04, 12), M('#3a3330'), [x, 1.34, 0], pj); r.rotation.x = Math.PI / 2; }
+// framed screens on the wall (the real site)
+const texOf = (img) => { const tx = new T.Texture(img); tx.colorSpace = T.SRGBColorSpace; return tx; };
+const frames = [];
+function wallFrame(img, p, w, h, rz) { const g = grp(p); g.rotation.z = rz; mesh(new T.BoxGeometry(w + .08, h + .08, .04), M('#d9a441'), [0, 0, -.03], g, false); const m = new T.MeshBasicMaterial({ color: '#999' }); const s = mesh(new T.PlaneGeometry(w, h), m, [0, 0, 0], g, false); frames.push({ m, img }); return g; }
+// (images loaded from file:// can't become WebGL textures, so the wall holds plain film reels instead)
+for (const [x, y, r] of [[-1.6, 2.6, .45], [1.7, 2.9, .38]]) { const g = grp([x, y, -2.74]); mesh(new T.CylinderGeometry(r, r, .05, 14), M('#2a1a12'), [0, 0, 0], g, false).rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; mesh(new T.CylinderGeometry(r * .22, r * .22, .06, 8), M('#5a3a26'), [Math.cos(a) * r * .55, Math.sin(a) * r * .55, .01], g, false).rotation.x = Math.PI / 2; } }
+// light
+scene.add(new T.HemisphereLight('#ffd6b5', '#120c09', .55));
+const key = new T.SpotLight('#ffc9a3', 68, 0, .42, .55, 1.3); key.position.set(1.2, 4.2, 3.2); key.target.position.set(0, 1, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0005; scene.add(key, key.target);
+const back = new T.SpotLight('#ffa060', 45, 0, .42, .75, 1.1); back.position.set(-1.5, 4.5, -1.5); back.target.position.set(.2, 2.2, -2.8); scene.add(back, back.target);
+const rim = new T.DirectionalLight('#9fc4ff', 1.0); const fill = new T.DirectionalLight('#ffe9d6', 1.1); fill.position.set(2, 2.5, 5); fill.intensity = .55; scene.add(fill); rim.position.set(-3, 3, -2); scene.add(rim);
+// ── Dev: a low-poly man in a director's chair ─────────────────
+const skin = M('#8a5040'), hoodie = M('#24474f'), pants = M('#151417'), dark = M('#120c0a'), shoe = M('#f2efe9'), wood = M('#4a2e1c'), canvas = M('#171414');
+const dev = grp([-.5, 0, .25]); dev.rotation.y = .38;
+// chair
+for (const x of [-.32, .32]) { mesh(new T.BoxGeometry(.05, .55, .05), wood, [x, .27, .22], dev); mesh(new T.BoxGeometry(.05, 1.05, .05), wood, [x, .52, -.22], dev); mesh(new T.BoxGeometry(.05, .05, .5), wood, [x, .72, 0], dev); }
+mesh(new T.BoxGeometry(.66, .04, .46), canvas, [0, .5, 0], dev); mesh(new T.BoxGeometry(.66, .22, .03), canvas, [0, .92, -.23], dev);
+// legs, sitting
+for (const x of [-.12, .12]) { mesh(new T.BoxGeometry(.17, .16, .5), pants, [x, .6, .17], dev); mesh(new T.BoxGeometry(.15, .5, .16), pants, [x, .31, .42], dev); mesh(new T.BoxGeometry(.16, .1, .3), shoe, [x, .05, .48], dev); }
+const torso = grp([0, .6, 0], dev);
+const tg = new T.CylinderGeometry(.25, .21, .62, 7); const tm = mesh(tg, hoodie, [0, .31, 0], torso); tm.scale.z = .72;
+mesh(new T.BoxGeometry(.01, .2, .01), M('#d8c9a6'), [-.05, .32, .16], torso); mesh(new T.BoxGeometry(.01, .2, .01), M('#d8c9a6'), [.05, .32, .16], torso);   // drawstrings
+mesh(new T.TorusGeometry(.13, .05, 5, 8), hoodie, [0, .62, -.01], torso).rotation.x = Math.PI / 2;   // collar
+mesh(new T.CylinderGeometry(.06, .07, .12, 6), skin, [0, .66, 0], torso);
+const head = grp([0, .72, 0], torso);
+const hg = new T.IcosahedronGeometry(.19, 1); const hm = mesh(hg, skin, [0, .19, 0], head); hm.scale.set(.95, 1.12, .98);
+const hair = mesh(new T.SphereGeometry(.2, 7, 5, 0, Math.PI * 2, 0, Math.PI * .42), dark, [0, .23, -.01], head); hair.scale.set(.98, 1.12, 1.02);
+mesh(new T.BoxGeometry(.24, .07, .22), dark, [0, .375, -.03], head);   // hair top
+const beard = mesh(new T.SphereGeometry(.198, 7, 5, 0, Math.PI * 2, Math.PI * .58, Math.PI * .42), dark, [0, .19, .005], head); beard.scale.set(.98, 1.14, 1.03);
+for (const x of [-.188, .188]) mesh(new T.BoxGeometry(.04, .07, .05), skin, [x, .2, 0], head);
+const eyes = []; for (const x of [-.065, .065]) { const e = mesh(new T.BoxGeometry(.05, .032, .01), M('#f4efe6', { flatShading: false }), [x, .225, .178], head, false); const p = mesh(new T.BoxGeometry(.022, .026, .01), M('#140f0d'), [x, .225, .184], head, false); eyes.push(e, p); }
+const brows = [-.068, .068].map((x) => mesh(new T.BoxGeometry(.07, .018, .02), dark, [x, .27, .18], head, false));
+const nose = mesh(new T.ConeGeometry(.028, .07, 4), M('#a76a45'), [0, .18, .2], head, false); nose.rotation.x = Math.PI / 2;
+const mouth = mesh(new T.BoxGeometry(.07, .02, .015), M('#3a1612'), [0, .115, .19], head, false); const teeth = mesh(new T.BoxGeometry(.055, .012, .012), M('#f4efe6'), [0, .123, .193], head, false);
+// arms: shoulder -> elbow -> hand, pivots
+function arm(side) { const s = grp([side * .25, .53, 0], torso); s.rotation.order = 'ZXY'; mesh(new T.CylinderGeometry(.065, .06, .3, 6), hoodie, [0, -.15, 0], s);
+  const e = grp([0, -.3, 0], s); e.rotation.order = 'ZXY'; mesh(new T.CylinderGeometry(.058, .05, .27, 6), hoodie, [0, -.135, 0], e); const h = mesh(new T.BoxGeometry(.075, .1, .045), skin, [0, -.32, 0], e); return { s, e, h, side }; }
+const AL = arm(-1), AR = arm(1);
+// poses: [shoulder x, shoulder out, elbow x, shoulder twist] per arm
+const POSE = {
+  rest: { L: [-.5, .1, -1.05, 0], R: [-.5, .1, -1.05, 0], lean: 0 },
+  talk: { L: [-.75, .28, -1.55, .3], R: [-.85, .22, -1.7, -.3], lean: .06, wave: 1 },
+  shrug: { L: [-.55, .78, -1.55, .5], R: [-.55, .78, -1.55, -.5], lean: -.02, tilt: .12 },
+  point: { L: [-.5, .1, -1.05, 0], R: [-1.45, .55, -.15, 0], lean: .1 },
+  wow: { L: [-1.0, .55, -1.9, .4], R: [-1.0, .55, -1.9, -.4], lean: -.08 },
+  chin: { L: [-.6, .15, -1.25, 0], R: [-.95, -.05, -2.45, -.2], lean: .05 },
+  fist: { L: [-.5, .1, -1.05, 0], R: [-1.1, .2, -2.2, -.2], lean: .08, tilt: -.05 },
+};
+// ── Kip: the robot ───────────────────────────────────────────
+const kip = grp([.6, 1.38, .05]); kip.scale.setScalar(.8); const kb = grp([0, 0, 0], kip);
+const orange = M('#e8643c'), orangeD = M('#b5482c');
+mesh(new T.IcosahedronGeometry(.42, 1), orange, [0, 0, 0], kb);
+const face = grp([0, 0, .34], kb); mesh(new T.CylinderGeometry(.29, .29, .16, 12), M('#0d0b0b', { roughness: .4 }), [0, 0, .02], face).rotation.x = Math.PI / 2;
+mesh(new T.TorusGeometry(.295, .035, 5, 14), orangeD, [0, 0, .1], face);
+const glow = new T.MeshBasicMaterial({ color: '#ffd88a' });
+const keyes = [-.095, .095].map((x) => mesh(new T.BoxGeometry(.07, .1, .01), glow, [x, .04, .105], face, false));
+const bars = Array.from({ length: 7 }, (_, i) => mesh(new T.BoxGeometry(.018, .02, .01), glow, [-.075 + i * .025, -.1, .105], face, false));
+for (const x of [-.43, .43]) { const e = mesh(new T.CylinderGeometry(.08, .08, .06, 8), orangeD, [x, 0, 0], kb); e.rotation.z = Math.PI / 2; }
+mesh(new T.CylinderGeometry(.01, .01, .2, 5), M('#8a3a1f'), [0, .5, 0], kb); mesh(new T.SphereGeometry(.035, 8, 6), new T.MeshBasicMaterial({ color: '#f6d36a' }), [0, .62, 0], kb, false);
+const ringG = grp([0, 0, 0], kip); ringG.rotation.set(1.3, 0, .22); mesh(new T.TorusGeometry(.7, .007, 4, 64), new T.MeshBasicMaterial({ color: '#efe3cf' }), [0, 0, 0], ringG, false);
+// ── helpers ──────────────────────────────────────────────────
+const lerp = (a, b, k) => a + (b - a) * k, cl = (x) => Math.max(0, Math.min(1, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+function keyAt(list, t) { let i = 0; for (let k = 0; k < list.length; k++) if (t >= list[k][0]) i = k; return i; }
+function poseAt(list, t) { const i = keyAt(list, t), cur = POSE[list[i][1]], prev = POSE[list[Math.max(0, i - 1)][1]]; return { cur, prev, k: i ? sm((t - list[i][0]) / .35) : 1, lt: t - list[i][0] }; }
+let F; const DEVP = new T.Vector3(), KIPP = new T.Vector3();
+function poseDev(t) {
+  const { cur, prev, k, lt } = poseAt(F.dev, t);
+  for (const [A, sd] of [[AL, 'L'], [AR, 'R']]) { const a = prev[sd], b = cur[sd]; const w = (cur.wave && speaking(t) === 'Dev') ? Math.sin(t * 6 + (sd === 'L' ? 0 : 1.7)) : 0;
+    A.s.rotation.x = lerp(a[0], b[0], k) + w * .12; A.s.rotation.z = A.side * lerp(a[1], b[1], k); A.s.rotation.y = lerp(a[3], b[3], k); A.e.rotation.x = lerp(a[2], b[2], k) + w * .18; }
+  torso.rotation.x = lerp(prev.lean || 0, cur.lean || 0, k) + Math.sin(t * 2) * .01;
+  // head: looks at Kip while Kip talks or listens, at the camera when making a point
+  const spk = speaking(t); const lookK = spk === 'Kip' ? 1 : spk === 'Dev' ? .45 : .8;
+  head.rotation.y = lerp(-.25, .55, lookK) + Math.sin(t * .9) * .04; head.rotation.z = lerp(prev.tilt || 0, cur.tilt || 0, k) + Math.sin(t * 1.3) * .015; head.rotation.x = -.04 + Math.sin(t * 2.1) * .015;
+  const a = ampOf("Dev", t); mouth.scale.y = 1 + a * 5.5; mouth.scale.x = 1 - a * .15; mouth.position.y = .115 - a * .03; teeth.visible = a > .2;
+  const bk = (t + .4) % 3.7 < .12; for (let i = 0; i < 4; i++) eyes[i].scale.y = bk ? .15 : 1;
+  for (const b of brows) b.position.y = .27 + (spk === 'Dev' ? a * .015 : 0) + ((F.brow || []).some((x) => t >= x[0] && t < x[1]) ? .02 : 0);
+}
+function poseKip(t) {
+  kip.position.y = 1.38 + Math.sin(t * 1.7) * .05; kip.position.x = .6 + Math.sin(t * .8) * .02;
+  const spk = speaking(t); const toDev = spk === 'Dev' ? 1 : spk === 'Kip' ? .25 : .5;
+  kb.rotation.y = lerp(-.2, -.75, toDev) + Math.sin(t * 1.1) * .05; kb.rotation.x = Math.sin(t * 1.3) * .04 + (spk === 'Kip' ? -ampOf('Kip', t) * .05 : 0); kb.rotation.z = Math.sin(t * .9) * .05;
+  ringG.rotation.y = t * .5;
+  const a = ampOf('Kip', t); bars.forEach((b, i) => { const h = spk === 'Kip' ? (.4 + Math.abs(Math.sin(t * 17 + i * 1.9))) * a * 3.2 : 0; b.scale.y = 1 + h * 2.4; });
+  const ex = (F.kipEyes || []).find((x) => t >= x[0] && t < x[1]); const happy = ex && ex[2] === 'happy';
+  const bk = (t + 1.3) % 4.1 < .12; keyes.forEach((e) => { e.scale.y = bk ? .12 : happy ? .35 : 1; e.position.y = happy ? .06 : .04; });
+}
+// camera shots: name -> [camera position, target, screen y of the target]
+const SHOTS = {
+  two: [[-0.05, 1.35, 7.4], [-0.05, .95, 0]], wide: [[0, 1.5, 8.4], [0, 1.0, 0]],
+  dev: [[-0.3, 1.35, 5.6], [-0.35, 1.0, .2]], kip: [[0.35, 1.4, 5.8], [0.4, 1.1, 0]],
+  low: [[0.4, .8, 6], [0, 1.0, 0]],
+};
+function camera(t) {
+  const i = keyAt(F.shots, t); const s = SHOTS[F.shots[i][1]], lt = t - F.shots[i][0];
+  const drift = lt * .035; const p = s[0], g = s[1];
+  cam.position.set(p[0] + Math.sin(t * .3) * .05, p[1], p[2] - drift); cam.lookAt(g[0], g[1], g[2]);
+  const cy = F.cy ? F.cy(t) : 1300;   // where the target sits on screen (the panel takes the top)
+  cam.setViewOffset(1080, 1920, 0, -(cy - 960), 1080, 1920);
+}
+const _v = new T.Vector3();
+function faceBand(obj, r) { obj.getWorldPosition(_v); const c = _v.clone(); const top = c.clone().add(new T.Vector3(0, r, 0)).project(cam), bot = c.clone().add(new T.Vector3(0, -r, 0)).project(cam), mid = c.clone().project(cam);
+  return { y0: (1 - top.y) / 2 * 1920, y1: (1 - bot.y) / 2 * 1920, x: (mid.x + 1) / 2 * 1080, on: mid.z < 1 && Math.abs(mid.x) < 1.15 }; }
+function subtitle(t) {
+  const L = LINES.find((l) => t >= l.start - .05 && t <= l.end + .25); if (!L) { $('sub').innerHTML = ''; return; }
+  const ph = []; let cur = []; L.words.forEach((w, i) => { cur.push(w); if (/[.,:?!]$/.test(w.w) || cur.length >= 4 || i === L.words.length - 1) { ph.push(cur); cur = []; } });
+  let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q;
+  // white words; the key words (and the ones said in capitals) in gold
+  const KW = F.keywords || [];
+  const key = (w) => { const n = w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, ''); return KW.includes(n) || (/^[A-Z]{2,}[?!.,]*$/.test(w) && !/^KPH/.test(w)); };
+  $('sub').innerHTML = p.map((w) => key(w.w) ? `<span style="color:#f3c35b">${w.w}</span>` : w.w).join(' '); $('sub').style.color = '#ffffff';
+  // place it where no face is: try below the panel, then lower down over the bodies
+  const h = $('sub').offsetHeight, faces = [faceBand(head, .3), faceBand(kb, .5 * kip.scale.x)].filter((f) => f.on);
+  const free = (y) => faces.every((f) => y + h < f.y0 - 10 || y > f.y1 + 10);
+  const cands = (F.subSlots ? F.subSlots(t) : [1062, 1600, 1700, 1500]); let y = cands.find(free); if (y === undefined) y = cands[cands.length - 1];
+  $('sub').style.top = y + 'px';
+  const k = easeOut((t - p[0].t0 + .05) / .15), pk = spring((t - p[0].t0 + .05) / .4); $('sub').style.opacity = k; $('sub').style.transform = `translateY(${(1 - k) * 12}px) scale(${.92 + .08 * pk})`;
+}
+window.render = null;
+const sc = document.createElement('script'); sc.src = D.film; sc.onload = async () => { F = window.FILM;
+  await Promise.all(Object.values(IMG).map((i) => i.decode().catch(() => {}))); 
+  if (F.setup) F.setup();
+  window.render = async function (t) {
+    poseDev(t); poseKip(t); camera(t);
+    await F.update(t);
+    R.render(scene, cam); subtitle(t);
+    { const g = $('grain').getContext('2d'), im = g.createImageData(270, 480); let x = (Math.floor(t * 30) * 2654435761) >>> 0;   // film grain, the same for the same frame
+      for (let i = 0; i < im.data.length; i += 4) { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; const v = x & 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); await document.fonts.ready;
+  }; };
+document.head.appendChild(sc);
+</script></body></html>

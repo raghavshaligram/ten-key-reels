@@ -52,7 +52,7 @@ def main(d):
             tight = s.get("tight")
             lead = max(0.0, v["words"][0]["t0"] - 0.06) if tight else 0.0      # dialogue: skip the clip's silence before the first word
             st = t - lead; end = st + (min(v["dur"], v["words"][-1]["t1"] + 0.12) if tight else v["dur"])
-            ch["lines"].append({"say": l["say"], "show": l.get("show", ""), "who": l.get("who", ""), "start": round(t, 3), "end": round(end, 3),
+            ch["lines"].append({"say": l["say"], "show": l.get("show", ""), "who": l.get("who", ""), "tag": l.get("tag", ""), "start": round(t, 3), "end": round(end, 3),
                                 "words": caption_words([{"w": w["w"], "t0": round(st + w["t0"], 3), "t1": round(st + w["t1"], 3)} for w in v["words"]])})
             inputs.append((os.path.join(d, "voice", v["file"]), st, lead))
             t = end
