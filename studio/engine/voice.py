@@ -7,7 +7,7 @@ The key comes from ELEVENLABS_API_KEY or the env file named in ELEVENLABS_ENV_FI
 """
 import base64, glob, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
 
-VOICE = {"Will": "bIHbv24MWmeRgasZH58o", "Jessica": "cgSgspJ2msm6clMCkdW9", "Liam": "TX3LPaxmHKxFdv7VOQHJ", "Eric": "cjVigY5qzO86Huf0OWal", "Brian": "nPczCjzI2devNBz1zQrb", "Roger": "CwhRBWXzGAHq8TQ4Fs17"}
+VOICE = {"Will": "bIHbv24MWmeRgasZH58o", "Jessica": "cgSgspJ2msm6clMCkdW9", "Liam": "TX3LPaxmHKxFdv7VOQHJ", "Eric": "cjVigY5qzO86Huf0OWal", "Brian": "nPczCjzI2devNBz1zQrb", "Roger": "CwhRBWXzGAHq8TQ4Fs17", "Laura": "FGY2WhTYpPnrIDTdsKH5"}
 # a light robot colour for a cast member with "fx": "robot" (pitch up a touch, short chorus; length unchanged)
 FX = {"robot": "asetrate=44100*1.07,aresample=44100,atempo=0.9346,chorus=0.6:0.8:22:0.35:0.25:2,aecho=0.8:0.6:18:0.18",
       "bot": "chorus=0.7:0.85:14:0.25:0.3:2,aecho=0.8:0.5:12:0.12,highpass=f=90"}
@@ -17,7 +17,7 @@ def line_key(l, s):
     """Clips are keyed by text; a line said by someone other than the main voice also keys by who says it."""
     who = l.get("who"); cast = s.get("cast", {})
     if s.get("model") == "eleven_v3":   # v3 (emotion tags): key by voice, tag and text
-        c = cast.get(who, {}); return hashlib.sha1(("v3|" + c.get("voice", "") + "|" + c.get("fx", "") + "|" + l.get("tag", "") + "|" + l["say"]).encode()).hexdigest()[:12]
+        c = cast.get(who, {}); return hashlib.sha1(("v3|" + c.get("voice", "") + "|" + c.get("fx", "") + "|" + str(c.get("tempo", "")) + "|" + l.get("tag", "") + "|" + l["say"]).encode()).hexdigest()[:12]
     if not who or cast.get(who, {}).get("voice", s.get("voice", "Will")) == s.get("voice", "Will") and not cast.get(who, {}).get("fx"):
         return hashlib.sha1(l["say"].encode()).hexdigest()[:12]
     return hashlib.sha1((who + "|" + l["say"]).encode()).hexdigest()[:12]

@@ -147,7 +147,7 @@ function poseDev(t) {
   // head: looks at Kip while Kip talks or listens, at the camera when making a point
   const spk = speaking(t); const lookK = spk === 'Kip' ? 1 : spk === 'Dev' ? .45 : .8;
   head.rotation.y = lerp(-.25, .55, lookK) + Math.sin(t * .9) * .04; head.rotation.z = lerp(prev.tilt || 0, cur.tilt || 0, k) + Math.sin(t * 1.3) * .015; head.rotation.x = -.04 + Math.sin(t * 2.1) * .015;
-  const a = ampOf('Dev', t); mouth.scale.y = 1 + a * 3.5; mouth.position.y = .115 - a * .02; teeth.visible = a > .25;
+  const a = ampOf("Dev", t); mouth.scale.y = 1 + a * 5.5; mouth.scale.x = 1 - a * .15; mouth.position.y = .115 - a * .03; teeth.visible = a > .2;
   const bk = (t + .4) % 3.7 < .12; for (let i = 0; i < 4; i++) eyes[i].scale.y = bk ? .15 : 1;
   for (const b of brows) b.position.y = .27 + (spk === 'Dev' ? a * .015 : 0) + ((F.brow || []).some((x) => t >= x[0] && t < x[1]) ? .02 : 0);
 }

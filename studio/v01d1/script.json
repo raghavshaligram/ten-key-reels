@@ -12,10 +12,9 @@
    "stability": 0.0
   },
   "Kip": {
-   "voice": "Eric",
+   "voice": "Laura",
    "stability": 0.5,
-   "fx": "bot",
-   "tempo": 1.12
+   "tempo": 1.05
   }
  },
  "hook": "Kip, my data entry interview has a ten-key test. What even is that?",

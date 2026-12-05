@@ -64,7 +64,12 @@ def main(d):
     # one narration track: each clip delayed to its start
     args = ["ffmpeg", "-y", "-v", "error"]
     for f, _, _ in inputs: args += ["-i", f]
-    parts = [f"[{i}:a]aresample=48000,atrim=start={ld:.3f},asetpts=PTS-STARTPTS,adelay={int((st+ld)*1000)}|{int((st+ld)*1000)}[a{i}]" for i, (_, st, ld) in enumerate(inputs)]
+    def gain(f):   # every clip at the same loudness, so neither speaker sounds quieter
+        import numpy as np
+        a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
+        a = a[np.abs(a) > 0.02]; rms = float(np.sqrt(np.mean(a ** 2))) if len(a) else 0.1
+        return min(4.0, 0.16 / max(rms, 1e-4))
+    parts = [f"[{i}:a]aresample=48000,atrim=start={ld:.3f},asetpts=PTS-STARTPTS,volume={gain(f):.3f},adelay={int((st+ld)*1000)}|{int((st+ld)*1000)}[a{i}]" for i, (f, st, ld) in enumerate(inputs)]
     mix = "".join(f"[a{i}]" for i in range(len(inputs))) + f"amix=inputs={len(inputs)}:normalize=0,apad=whole_dur={total}[out]"
     args += ["-filter_complex", ";".join(parts) + ";" + mix, "-map", "[out]", "-ac", "2", "-ar", "48000", os.path.join(d, "narration.wav")]
     subprocess.run(args, check=True)
