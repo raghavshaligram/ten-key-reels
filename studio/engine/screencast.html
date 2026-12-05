@@ -1,0 +1,308 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Mascot Screencast engine (portrait Shorts). The site's real screens redrawn in HTML; an original pixel mascot ("Kip")
+     acts out what the voice says. Choreography lives in <video dir>/film.js (window.FILM). render(t) is a pure function of t. -->
+<style>
+@font-face{font-family:Plex;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Plex;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Mono;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Mono;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Plex;color:#14201a}
+#wall{position:absolute;inset:0;background:linear-gradient(160deg,#dff3e6 0%,#f6f1df 55%,#f9e3c8 100%);overflow:hidden}
+#wall i{position:absolute;border-radius:50%}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#win{position:absolute;left:60px;top:300px;width:960px;border-radius:30px;background:#fff;box-shadow:0 40px 90px rgba(30,50,40,.28),0 0 0 1px rgba(0,0,0,.06)}
+.bar{height:76px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:1px solid #e6e8e3}
+.dot{width:20px;height:20px;border-radius:50%}
+#url{margin-left:30px;flex:1;height:46px;border-radius:23px;background:#f1f3ef;display:flex;align-items:center;padding:0 24px;font:500 24px Mono;color:#47524b;white-space:nowrap;overflow:hidden}
+#url b{color:#14201a;font-weight:700}
+#vp{position:relative;height:1180px;overflow:hidden;border-radius:0 0 30px 30px}
+.view{position:absolute;inset:0;background:#fbfaf6;visibility:hidden}
+.view.on{visibility:visible}
+.site{display:flex;align-items:center;justify-content:space-between;height:78px;padding:0 30px;border-bottom:1px solid #e6e8e3;background:#fff}
+.logo{display:flex;align-items:center;gap:12px;font:700 26px Mono}.logo img{height:40px}
+.logo small{display:block;font:600 11px Plex;letter-spacing:.14em;color:#6b776f}
+.pp{background:#f1d54a;border-radius:10px;padding:10px 18px;font:700 20px Plex}
+.crumb{padding:18px 30px 6px;font:600 20px Plex;color:#6b776f}.crumb b{color:#14201a;font-size:26px;margin-left:8px}
+.seg{display:flex;align-items:center;gap:10px;padding:10px 30px 16px;font:600 20px Plex}
+.seg span.l{margin-right:6px}.sb{border:1px solid #d9dccf;border-radius:10px;padding:10px 18px;background:#fff;font:600 20px Plex}.sb.on{background:#1a7f45;color:#fff;border-color:#1a7f45}
+/* the test panel (dark stage, as on the site) */
+.panel{margin:0 30px;border-radius:18px;background:#0f1512;color:#eef3ef;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;border-bottom:1px solid #243028}
+.st{font:700 20px Plex;letter-spacing:.1em;display:flex;align-items:center;gap:12px}.st i{width:14px;height:14px;border-radius:50%;background:#3ccb6e}
+.clock{font:700 56px Mono}.clock small{font:600 16px Plex;color:#9fb0a5;letter-spacing:.14em;margin-right:12px;vertical-align:middle}
+.pb{display:flex}
+.pl{flex:1;padding:22px 26px;border-right:1px solid #243028}
+.erow{display:flex;justify-content:space-between;font:500 18px Mono;color:#7f9187;letter-spacing:.1em;height:24px}.erow .ok{font:600 18px Plex;color:#3ccb6e;letter-spacing:0}
+.queue{display:flex;gap:28px;justify-content:center;margin-top:12px;height:34px;font:500 24px Mono;color:#7f9187}
+.num{text-align:center;font:700 88px Mono;margin-top:4px;height:110px}
+.inp{height:84px;border:2px solid #3ccb6e;border-radius:12px;display:flex;align-items:center;justify-content:center;font:500 44px Mono;margin-top:8px}
+.inp.empty{color:#56645b;border-color:#2f3d34}
+.hint{font:400 19px Plex;color:#7f9187;margin-top:12px}
+.pr{width:316px;padding:20px 22px}
+.pr .lb{font:600 16px Plex;letter-spacing:.14em;color:#7f9187}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:12px;margin-top:14px}
+.k{height:80px;border-radius:12px;background:#232c26;border:2px solid #34413a;display:flex;align-items:center;justify-content:center;font:600 34px Mono;position:relative}
+.k.on{background:#3ccb6e;border-color:#3ccb6e;color:#0f1512}.k.ent{background:#f1d54a;border-color:#f1d54a;color:#111}
+.k small{position:absolute;bottom:4px;font:700 12px Plex;color:#0f1512;letter-spacing:.04em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 30px 0}
+.sc{background:#fff;border:1px solid #e3e6e0;border-radius:14px;padding:14px 16px}.sc div:first-child{font:600 17px Plex;color:#6b776f}.sc div:last-child{font:700 34px Mono;margin-top:2px}
+.promo{margin:22px 30px 0;border-radius:18px;background:#0f1512;color:#eef3ef;padding:26px 28px}.promo h4{font:700 28px Plex}.promo p{font:400 20px Plex;color:#b5c3ba;margin-top:8px;line-height:1.5}.promo .pp{display:inline-block;margin-top:16px;color:#111}
+/* result */
+.res{margin:22px 30px 0;border-radius:18px;background:#0f1512;color:#eef3ef;padding:36px 30px 34px;text-align:center}
+.yr{font:600 18px Plex;letter-spacing:.16em;color:#9fb0a5}
+.big{display:inline-flex;align-items:baseline;gap:14px;margin-top:6px}.big b{font:700 132px Plex;letter-spacing:-.02em}.big span{font:400 30px Plex;color:#9fb0a5}
+.chip{display:inline-block;margin-top:10px;background:#183a26;color:#bff0cf;border-radius:30px;padding:12px 26px;font:700 22px Plex;letter-spacing:.1em}
+.prog{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;font:400 20px Plex;color:#9fb0a5}.prog i{display:block;width:280px;height:12px;border-radius:6px;background:#2a352e;position:relative}.prog i:after{content:'';position:absolute;left:0;top:0;bottom:0;width:77%;border-radius:6px;background:#3ccb6e}
+.rs{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:26px}
+.rs div{padding:16px 0}.rs b{display:block;font:700 54px Plex}.rs span{font:400 22px Plex;color:#9fb0a5}
+.game{font:400 20px Plex;color:#9fb0a5;margin-top:14px}
+.msg{font:400 27px/1.5 Plex;margin:18px auto 0;width:760px}
+.btns{display:flex;justify-content:center;gap:14px;margin-top:26px}.btn{border-radius:12px;padding:16px 24px;font:700 22px Plex}.btn.y{background:#f1d54a;color:#111}.btn.d{background:#2b342e;color:#eef3ef}
+/* guide article */
+.art{padding:26px 44px 0}
+.art .cr{font:600 20px Plex;color:#6b776f}
+.art h1{font:700 52px/1.15 Plex;margin-top:14px}
+.art .dek{font:400 26px/1.45 Plex;color:#47524b;margin-top:12px}
+.art h2{font:700 38px/1.2 Plex;margin-top:40px}
+.art p,.art li{font:400 29px/1.55 Plex;margin-top:16px}
+.art ul,.art ol{padding-left:36px}
+.art strong{font-weight:700}
+.qa{margin-top:24px;border:2px solid #cfe9d8;background:#effaf3;border-radius:16px;padding:22px 26px}.qa h3{font:700 24px Plex;color:#16803f}
+table.lv{width:100%;border-collapse:collapse;margin-top:18px;font:400 24px Plex;border:1px solid #e3e6e0}
+table.lv th{background:#f1f3ef;text-align:left;padding:12px 14px;font:600 22px Plex;color:#6b776f}table.lv td{padding:12px 14px;border-top:1px solid #e3e6e0}
+mark{background:linear-gradient(transparent 0%,transparent 100%);color:inherit;border-radius:6px;padding:0 2px}
+/* overlays */
+#mascot{position:absolute;left:0;top:0;width:84px;height:84px;transform-origin:50% 100%}
+#prop{position:absolute;left:0;top:0;width:42px;height:42px}
+#hud{position:absolute;right:240px;top:1250px;display:flex;gap:8px}
+.kc{min-width:62px;height:62px;padding:0 14px;border-radius:16px;background:rgba(20,32,26,.78);color:#fff;font:700 30px Mono;display:flex;align-items:center;justify-content:center}
+#pill{position:absolute;left:60px;right:230px;top:1340px;display:flex;justify-content:center}
+#pill div{background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.06);box-shadow:0 14px 40px rgba(30,50,40,.15);border-radius:36px;padding:20px 32px;font:600 46px/1.25 Plex;text-align:center}
+#pill .now{color:#16803f}
+#chapter{position:absolute;left:60px;top:236px;background:rgba(255,255,255,.9);border-radius:30px;padding:12px 26px;font:700 26px Plex;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+#chapter b{color:#16803f;font-family:Mono;margin-right:10px}
+#tag{position:absolute;right:240px;top:236px;background:#14201a;color:#f1d54a;border-radius:30px;padding:12px 24px;font:700 28px Mono}
+#spot{position:absolute;inset:0;pointer-events:none}
+#wipe{position:absolute;left:0;top:0;pointer-events:none}
+</style></head><body>
+<div id="wall"><i style="width:900px;height:900px;left:-300px;top:160px;background:radial-gradient(circle,#c6ecd4 0%,transparent 65%)"></i><i style="width:800px;height:800px;right:-320px;bottom:320px;background:radial-gradient(circle,#ffd9a8 0%,transparent 65%)"></i></div>
+<div id="cam"><div id="win">
+  <div class="bar"><span class="dot" style="background:#ff6058"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#28c840"></span><div id="url"></div></div>
+  <div id="vp">
+    <!-- TEST -->
+    <div class="view" id="v-test">
+      <div class="site"><div class="logo"><img id="logo1"><div>10-Key Test<small>KEYPAD ARCADE</small></div></div><span class="pp">Prep Pass</span></div>
+      <div class="crumb">Tests › <b>10-Key Typing Test</b></div>
+      <div class="seg"><span class="l">Test duration</span><span class="sb on" id="d1">1 min</span><span class="sb" id="d3">3 min</span><span class="sb" id="d5">5 min</span></div>
+      <div class="panel">
+        <div class="hd"><div class="st"><i></i><span id="state"></span></div><div class="clock" id="clock"><small>TIME</small><span></span></div></div>
+        <div class="pb">
+          <div class="pl"><div class="erow"><span id="entry"></span><span class="ok" id="ok"></span></div><div class="queue" id="queue"></div><div class="num" id="num"></div><div class="inp" id="inp"></div><div class="hint" id="hint"></div></div>
+          <div class="pr"><div class="lb">NUMERIC KEYPAD</div><div class="pad" id="pad"></div></div>
+        </div>
+      </div>
+      <div class="stats"><div class="sc"><div>Net KPH</div><div id="sn">0</div></div><div class="sc"><div>Gross KPH</div><div id="sg">0</div></div><div class="sc"><div>Accuracy</div><div id="sa">100%</div></div><div class="sc"><div>Correct entries</div><div id="se">0 / 0</div></div></div>
+      <div class="promo"><h4>Test coming up? Get the Prep Pass</h4><p>Spreadsheet, form and lookup tests · All 14 lessons, step by step · Your weak keys and score history</p><span class="pp">See the Prep Pass</span></div>
+    </div>
+    <!-- RESULT (the real run's result screen) -->
+    <div class="view" id="v-result">
+      <div class="site"><div class="logo"><img id="logo2"><div>10-Key Test<small>KEYPAD ARCADE</small></div></div><span class="pp">Prep Pass</span></div>
+      <div class="res">
+        <div class="yr">YOUR RESULT</div>
+        <div class="big"><b id="rnet">9,540</b><span>net KPH</span></div><br>
+        <div class="chip">JOB-READY · LEVEL 3</div>
+        <div class="prog"><i></i>460 more to reach Level 4</div>
+        <div class="rs"><div><b id="rgross">9,960</b><span>Gross KPH</span></div><div><b id="racc">95.7%</b><span>Accuracy</span></div><div><b id="rce">22 / 23</b><span>Correct entries</span></div><div><b>32</b><span>About WPM</span></div></div>
+        <div class="game">Game: 400 points · Best streak 11</div>
+        <div class="msg" id="rmsg">Meets many entry-level requirements. <span id="rwant">Most employer 10-key tests want 10,000 KPH.</span> Keep going.</div>
+        <div class="btns"><span class="btn y">Sign in to download image</span><span class="btn d" id="again">Take the test again →</span></div>
+      </div>
+    </div>
+    <!-- GUIDE: /blog/10-key-score-guide, text as on the site -->
+    <div class="view" id="v-guide"><div id="gs">
+      <div class="site"><div class="logo"><img id="logo3"><div>10-Key Test<small>KEYPAD ARCADE</small></div></div><span class="pp">Prep Pass</span></div>
+      <div class="art">
+        <div class="cr">Home › Guides › 10-key score guide</div>
+        <h1>What Is a Good 10-Key Score?</h1>
+        <div class="dek">Net KPH levels from beginner to expert, what employers ask for, and why accuracy decides most results.</div>
+        <div class="qa"><h3>What is a good 10-key score?</h3><p>A good 10-key score is <strong>8,000–10,000 net keystrokes per hour (KPH) with at least 95% accuracy</strong>. That meets the requirement for many data entry jobs.</p></div>
+        <h2>10-key score levels</h2>
+        <table class="lv"><tr><th>Net KPH</th><th>Level</th></tr><tr><td>Under 5,000</td><td>Beginner</td></tr><tr><td>5,000 – 7,999</td><td><b>Building speed</b></td></tr><tr><td>8,000 – 9,999</td><td><b>Job-ready</b></td></tr><tr><td>10,000 – 11,999</td><td><b>Strong</b></td></tr><tr><td>12,000+</td><td><b>Expert</b></td></tr></table>
+        <h2 id="g-minute">What each speed looks like</h2>
+        <ul><li><strong>8,000 KPH:</strong> about 133 keystrokes a minute, roughly seventeen entries.</li>
+          <li id="g-10k"><strong>10,000 KPH:</strong> <mark id="m-167">about 167 keystrokes a minute</mark>, <mark id="m-21">roughly twenty-one entries</mark>.</li>
+          <li><strong>12,000 KPH:</strong> 200 keystrokes a minute, twenty-five entries.</li></ul>
+        <h2 id="g-acc">Accuracy: the number that fails most people</h2>
+        <p id="g-accp"><mark id="m-min">Most employers set a minimum accuracy, often 95%.</mark> <mark id="m-20">That means no more than 1 wrong entry in 20.</mark> <mark id="m-11k">A typist at 11,000 KPH and 90% accuracy usually fails,</mark> <mark id="m-95">while one at 9,500 KPH and 99% often passes.</mark></p>
+        <h2 id="g-raise">How to raise your score</h2>
+        <ol><li id="g-r1"><mark id="m-r1">Touch type from the home row, 4 5 6.</mark> Start with the practice drills.</li>
+          <li id="g-r2">Keep your eyes on the numbers, never the keypad.</li>
+          <li id="g-r3"><mark id="m-r3">Drill dollar amounts. The decimal point is the most missed key.</mark></li>
+          <li id="g-r4"><mark id="m-r4">Take one timed test a day and track net KPH and accuracy.</mark></li></ol>
+        <div style="height:900px"></div>
+      </div>
+    </div></div>
+    <canvas id="wipe" width="960" height="1180"></canvas>
+  </div>
+</div>
+<svg id="mascot" viewBox="0 0 12 12" shape-rendering="crispEdges"></svg><svg id="prop" viewBox="0 0 6 6" shape-rendering="crispEdges"></svg></div>
+<canvas id="spot" width="1080" height="1920"></canvas>
+<div id="chapter"></div><div id="tag"></div>
+<div id="hud"></div>
+<div id="pill"></div>
+<script>
+const D = window.__DATA, $ = (id) => document.getElementById(id), Q = (s) => document.querySelector(s);
+['logo1', 'logo2', 'logo3'].forEach((i) => ($(i).src = D.assets.logo));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const LINES = D.timeline.chapters.flatMap((c) => c.lines);
+// W(line, word[, n]): when a word is spoken (n-th occurrence), from the voice's own timings
+window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,-]/g, '').replace(/,$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word); return ws[n].t0; };
+window.LINE = (li) => LINES[li];
+// ── the real run ─────────────────────────────────────────────
+const KEYS = D.footage.keys, K0 = KEYS[0].t, KEND = K0 + 60;
+const ENT = []; KEYS.forEach((k) => { if (k.k !== 'Enter') (ENT[k.entry - 1] = ENT[k.entry - 1] || []).push(k); });
+const NUM = ENT.map((e) => e.map((k) => k.k).join('')), SLIP = new Set(KEYS.filter((k) => k.slip).map((k) => k.entry));
+function runState(rt) { // everything the test screen shows at run time rt (stats computed as the site does)
+  const done = KEYS.filter((k) => k.t <= rt), enters = done.filter((k) => k.k === 'Enter');
+  const n = enters.length, el = Math.max(0.001, Math.min(rt, KEND) - K0);
+  const ks = (e) => ENT[e - 1].length + 1; const ents = enters.map((k) => k.entry);
+  const gross = n ? Math.round(ents.reduce((a, e) => a + ks(e), 0) / el * 3600) : 0, net = n ? Math.round(ents.filter((e) => !SLIP.has(e)).reduce((a, e) => a + ks(e), 0) / el * 3600) : 0;
+  const right = ents.filter((e) => !SLIP.has(e)).length; const cur = Math.min(n, NUM.length - 1);
+  const typed = done.filter((k) => k.k !== 'Enter' && k.entry === n + 1).map((k) => k.k).join('');
+  const last = done[done.length - 1]; const lastOk = n ? !SLIP.has(ents[n - 1]) : null;
+  return { n, cur, typed, gross, net, right, acc: n ? Math.round(right / n * 100) : 100, secs: Math.max(0, 60 - Math.floor(rt - K0)), last, lastOk, done };
+}
+// ── keypad ───────────────────────────────────────────────────
+const PADK = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.', 'Enter'], keyEl = {};
+PADK.forEach((k) => { const e = document.createElement('div'); e.className = 'k' + (k === 'Enter' ? ' ent' : ''); e.textContent = k === 'Enter' ? '→' : k; e.id = 'key-' + (k === '.' ? 'dot' : k); $('pad').appendChild(e); keyEl[k] = e; });
+// ── mascot "Kip": an original 12x12 pixel character, orange (no UI element uses orange) ──
+const O = '#ff7a1a', OD = '#c9520a', INK = '#1b1b1b', WH = '#fff';
+function sprite(pose, look, blink) {
+  let r = ''; const px = (x, y, c, w = 1, h = 1) => r += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const top = pose === 'crouch' ? 3 : pose === 'jump' ? 0 : pose === 'sleep' ? 2 : 1;
+  px(2, top, O, 8, 10 - top - (pose === 'jump' ? 1 : 0)); px(1, top + 1, O, 10, 7 - (pose === 'crouch' ? 1 : 0)); px(2, top, OD, 8, 1);
+  px(3, top + 6, '#ffe0c2', 6, 2); px(4, top + 6, OD); px(6, top + 6, OD); px(8, top + 6, OD);       // belly: 4 5 6
+  const ex = look === 'left' ? -1 : look === 'right' ? 1 : 0, ey = look === 'up' ? -1 : look === 'down' ? 1 : 0;
+  if (blink || pose === 'sleep') { px(3, top + 3, INK, 2, 1); px(7, top + 3, INK, 2, 1); }
+  else if (pose === 'happy') { px(3, top + 2, INK); px(4, top + 3, INK); px(8, top + 2, INK); px(7, top + 3, INK); }
+  else { px(3, top + 2, WH, 2, 2); px(7, top + 2, WH, 2, 2); px(3 + (ex > 0 ? 1 : 0), top + 2 + (ey > 0 ? 1 : 0) + (ey < 0 ? 0 : 0), INK); px(7 + (ex > 0 ? 1 : 0), top + 2 + (ey > 0 ? 1 : 0), INK); }
+  if (pose === 'worried') px(4, top + 5, INK, 4, 1);
+  if (pose === 'cheer') { px(0, top - 1, O, 1, 3); px(11, top - 1, O, 1, 3); } else { px(0, top + 4, O, 1, 2); px(11, top + 4, O, 1, 2); }
+  if (pose === 'point') { px(11, top + 3, O, 1, 1); px(12 - 1, top + 2, O); }
+  if (pose === 'jump') { px(3, 10, O, 2, 1); px(7, 10, O, 2, 1); } else { px(3, 11, OD, 2, 1); px(7, 11, OD, 2, 1); }
+  return r;
+}
+const PROPS = { '!': [[2, 0, 2, 4], [2, 5, 2, 1]], 'z': [[0, 0, 4, 1], [2, 1, 1, 1], [1, 2, 1, 1], [0, 3, 4, 1]], 'heart': [[0, 1, 2, 2], [3, 1, 2, 2], [1, 3, 3, 1], [2, 4, 1, 1], [0, 1, 5, 2]], 'spark': [[2, 0, 1, 5], [0, 2, 5, 1]] };
+const PROPC = { '!': '#e4232b', z: '#47524b', heart: '#e8475f', spark: '#f1d54a' };
+// ── helpers ──────────────────────────────────────────────────
+const SEL = (s) => (typeof s === 'string' ? Q(s) : s);
+function box(sel) { const e = SEL(sel); if (!e) throw new Error('no element ' + sel); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+function anchor(sel, fx = 0.5) { const b = box(sel); return [b.x + b.w * fx, b.y]; }
+function keyframes(list, t) { let i = 0; while (i < list.length - 1 && t >= list[i + 1][0]) i++; return [list[i], list[Math.min(i + 1, list.length - 1)], i]; }
+function fmt(n) { return n.toLocaleString('en-US'); }
+// ── per-frame ────────────────────────────────────────────────
+let F = null;
+function views(t) {
+  const [a, , i] = keyframes(F.view, t); const name = a[1];
+  // pixel wipe around each switch: blocks cover, the view swaps at the middle, blocks clear
+  const sw = F.view.map((v) => v[0]).find((s) => s > 0 && Math.abs(t - s) < 0.25);
+  const cur = sw !== undefined && t < sw ? keyframes(F.view, sw - 0.001)[0][1] : name;
+  ['test', 'result', 'guide'].forEach((v) => $('v-' + v).classList.toggle('on', v === cur));
+  const g = $('wipe').getContext('2d'); g.clearRect(0, 0, 960, 1180);
+  if (sw !== undefined) { const k = 1 - Math.abs(t - sw) / 0.25; const n = 24, cw = 960 / 12, ch = 1180 / 15;
+    for (let y = 0; y < 15; y++) for (let x = 0; x < 12; x++) { const h = ((x * 7 + y * 13) % 17) / 17; if (h < k * 1.1) { g.fillStyle = (x + y) % 3 ? '#ff7a1a' : '#ffb27a'; g.fillRect(x * cw, y * ch, cw + 1, ch + 1); } } }
+  $('url').innerHTML = cur === 'guide' ? '10keytypingtest.com<b>/blog/10-key-score-guide</b>' : '<b>10keytypingtest.com</b>';
+  return cur;
+}
+function testScreen(t) {
+  const rt = F.runAt(t); const ready = rt === null || rt < K0;
+  const s = ready ? runState(K0 - 1) : runState(rt);
+  const finished = !ready && rt >= KEND;
+  $('state').textContent = ready ? 'READY WHEN YOU ARE' : finished ? 'TIME’S UP' : '10-KEY TEST · RUNNING';
+  const secs = ready ? 60 : s.secs; $('clock').querySelector('span').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  $('entry').textContent = 'ENTRY ' + String(s.cur + 1).padStart(3, '0'); $('ok').textContent = s.lastOk === null || ready ? '' : s.lastOk ? '✓ Correct' : '✕ Error'; $('ok').style.color = s.lastOk === false ? '#ff6b5e' : '#3ccb6e';
+  $('queue').innerHTML = NUM.slice(s.cur + 1, s.cur + 4).map((n) => `<span>${n}</span>`).join('');
+  $('num').textContent = NUM[s.cur]; $('inp').textContent = s.typed || 'Type here'; $('inp').className = 'inp' + (s.typed || !ready ? '' : ' empty'); if (!s.typed) $('inp').classList.add('empty');
+  $('hint').textContent = ready ? 'Your first keystroke starts the clock.' : 'Eyes on the numbers, not the keys.';
+  $('sn').textContent = fmt(s.net); $('sg').textContent = fmt(s.gross); $('sa').textContent = s.acc + '%'; $('se').textContent = `${s.right} / ${s.n}`;
+  Object.values(keyEl).forEach((e) => { e.classList.remove('on'); const sm = e.querySelector('small'); if (sm) sm.remove(); });
+  if (!ready && s.last && rt - s.last.t < 0.14 && keyEl[s.last.k] && s.last.k !== 'Enter') keyEl[s.last.k].classList.add('on');
+  (F.fingers || []).forEach(([at, k, label]) => { if (t >= at) { keyEl[k].classList.add('on'); keyEl[k].style.background = label === 'Index' ? '#3ccb6e' : label === 'Middle' ? '#4fa3ff' : '#c77dff'; keyEl[k].style.borderColor = keyEl[k].style.background; const sm = document.createElement('small'); sm.textContent = label; keyEl[k].appendChild(sm); } else keyEl[k].style.background = keyEl[k].style.borderColor = ''; });
+  // key HUD: what was just typed
+  $('hud').innerHTML = ready || finished ? '' : s.done.slice(-5).map((k) => `<div class="kc" style="opacity:${clamp(1 - (rt - k.t - 1.0) / 0.4)}">${k.k === 'Enter' ? '⏎' : k.k}</div>`).join('');
+  (F.seg || []).forEach(([at, id]) => ['d1', 'd3', 'd5'].forEach((d) => $(d).classList.toggle('on', t >= at ? d === id : d === 'd1')));
+  return { ready, finished };
+}
+function guide(t) {
+  const list = F.scroll || [[0, 0]]; const [a, b] = keyframes(list, t);
+  const top = (v) => (typeof v === "number" ? v : Q(v).offsetTop - 140);
+  const k = ease((t - a[0]) / 0.7); const y = a === b ? top(a[1]) : top(a[1]) + (top(b[1]) - top(a[1])) * (t >= b[0] - 0.7 ? ease((t - (b[0] - 0.7)) / 0.7) : 0);
+  $('gs').style.transform = `translateY(${-y}px)`;
+  document.querySelectorAll('mark').forEach((m) => { const at = (F.marks || []).find((x) => x[1] === m.id); const p = at ? clamp((t - at[0]) / 0.45) : 0;
+    m.style.background = `linear-gradient(90deg,rgba(241,213,74,.85) ${p * 100}%,transparent ${p * 100}%)`; });
+}
+function mascotAt(t) {
+  // stops: [t, selector, fx, pose, look, move]; move 'jump' (0.55 s arc ending at t) or 'walk' (along the whole gap since the last stop)
+  const S = F.mascot, start = (i) => (i === 0 ? -1 : S[i][5] === 'walk' ? S[i - 1][0] + 0.15 : S[i][0] - 0.55);
+  let i = 0; while (i < S.length - 1 && t >= start(i + 1)) i++;
+  const cur = S[i], prev = S[i - 1]; let pose = cur[3] || 'idle', look = cur[4] || 'down', sx = 1, sy = 1, flip = 1;
+  let [x, y] = anchor(cur[1], cur[2]);
+  if (prev && t < cur[0]) { const A = anchor(prev[1], prev[2]), B = [x, y];
+    if (cur[5] === 'walk') { const k = ease((t - start(i)) / (cur[0] - start(i))); x = A[0] + (B[0] - A[0]) * k; y = A[1] + (B[1] - A[1]) * k - Math.abs(Math.sin(t * 13)) * 8; flip = B[0] < A[0] ? -1 : 1; pose = 'idle'; }
+    else { const k = (t - start(i)) / 0.55, c = 0.22; x = A[0]; y = A[1];
+      if (k < c) { pose = 'crouch'; sy = 1 - 0.25 * Math.sin(Math.PI * k / c); sx = 1 + 0.2 * Math.sin(Math.PI * k / c); look = B[1] > A[1] ? 'down' : 'up'; }
+      else { const u = (k - c) / (1 - c); x = A[0] + (B[0] - A[0]) * u; y = A[1] + (B[1] - A[1]) * u - Math.sin(Math.PI * u) * (110 + Math.abs(B[0] - A[0]) * 0.12 + Math.max(0, A[1] - B[1]) * 0.35); pose = 'jump'; sy = 1.14; sx = 0.88; look = B[1] > A[1] ? 'down' : 'up'; flip = B[0] < A[0] ? -1 : 1; } } }
+  else { const since = t - cur[0];
+    if (since >= 0 && since < 0.4 && i > 0) { const d = Math.exp(-since * 9) * Math.cos(since * 34); sy = 1 - 0.3 * d; sx = 1 + 0.25 * d; }
+    else if (pose === 'stomp') { const ph = (since % 0.34) / 0.34; sy = 1 - 0.2 * Math.max(0, Math.sin(ph * Math.PI)); }
+    else if (pose === 'sleep') { sy = 1 + 0.04 * Math.sin(t * 2.2); }
+    else { const b = Math.sin(t * 2 * Math.PI * 1.2); sy = 1 + 0.03 * b; sx = 1 - 0.02 * b; }
+    if (pose === 'stomp') pose = 'idle'; }
+  const blink = (pose === 'idle' || pose === 'point') && ((t * 1.7 + 0.3) % 3.3) < 0.12;
+  const m = $('mascot'); m.innerHTML = sprite(pose, look, blink);
+  const g = 84 / 12, qx = Math.round(x / (g / 2)) * g / 2, qy = Math.round(y / (g / 2)) * g / 2;   // stepped to half-pixels of the sprite grid
+  m.style.transform = `translate(${qx - 42}px,${qy - 84}px) scale(${sx * flip},${sy})`;
+  // a pixel prop above the head ("!", "z", heart, sparkle)
+  const P = (F.props || []).find((p) => t >= p[0] && t < p[1]); const pe = $('prop');
+  if (P) { const c = PROPC[P[2]]; pe.innerHTML = PROPS[P[2]].map(([a, b, w, h]) => `<rect x="${a}" y="${b}" width="${w}" height="${h}" fill="${c}"/>`).join(''); const bob = Math.round(Math.sin((t - P[0]) * 6) * 2) * 3;
+    pe.style.transform = `translate(${qx + 18}px,${qy - 84 - 48 + bob}px)`; pe.style.display = ''; } else pe.style.display = 'none';
+}
+function camAt(t) {
+  const [a, b] = keyframes(F.cam, t); const fp = (c) => { if (!c[2]) return [540, 928, c[1]]; const bx = box(c[2]); return [bx.x + bx.w / 2 + (c[4] || 0), bx.y + bx.h / 2 + (c[3] || 0), c[1]]; };
+  const A = fp(a), B = fp(b); const dur = Math.min(0.6, Math.max(0.01, b[0] - a[0])), k = a === b ? 0 : ease((t - (b[0] - dur)) / dur);
+  const s = Math.exp(Math.log(A[2]) + (Math.log(B[2]) - Math.log(A[2])) * k), fx = A[0] + (B[0] - A[0]) * k, fy = A[1] + (B[1] - A[1]) * k;
+  return { s, fx, fy, speed: Math.hypot(B[0] - A[0], B[1] - A[1]) / dur * Math.sin(Math.PI * clamp(k)) };
+}
+function spotlight(t, cam) {
+  const g = $('spot').getContext('2d'); g.clearRect(0, 0, 1080, 1920);
+  const S = (F.spot || []).find((s) => t >= s[0] - 0.3 && t < s[1] + 0.3); if (!S) return;
+  const k = clamp(Math.min(t - (S[0] - 0.3), S[1] + 0.3 - t) / 0.3); const b = box(S[2]); const pad = 16;
+  const x = b.x - pad * cam.s, y = b.y - pad * cam.s, w = b.w + 2 * pad * cam.s, h = b.h + 2 * pad * cam.s;
+  g.fillStyle = `rgba(20,32,26,${0.42 * k})`; g.beginPath(); g.rect(0, 0, 1080, 1920); g.roundRect(x, y, w, h, 20); g.fill('evenodd');
+  g.strokeStyle = `rgba(241,213,74,${k})`; g.lineWidth = 6; g.beginPath(); g.roundRect(x, y, w, h, 20); g.stroke();
+}
+function caption(t) {
+  const L = LINES.find((l) => t >= l.start - 0.1 && t <= l.end + 0.5); if (!L) return '';
+  const ph = []; let c = [], len = 0; L.words.forEach((w, i) => { c.push(w); len += w.w.length + 1; if ((/[.,:]$/.test(w.w) && len > 12) || len > 34 || i === L.words.length - 1) { ph.push(c); c = []; len = 0; } });
+  let p = ph[0]; for (const q of ph) if (q[0].t0 - 0.05 <= t) p = q;
+  return '<div>' + p.map((w) => `<span class="${t >= w.t0 && t < w.t1 + 0.05 ? 'now' : ''}">${w.w}</span>`).join(' ') + '</div>';
+}
+window.render = null;
+const s = document.createElement('script'); s.src = D.film; s.onload = () => { F = window.FILM;
+  window.render = async function (t) {
+    const cam = $('cam'); cam.style.transform = 'none';
+    const v = views(t); if (v === 'test') testScreen(t); if (v === 'guide') guide(t); else $('hud').innerHTML = v === 'test' ? $('hud').innerHTML : '';
+    mascotAt(t);
+    const c = camAt(t); const tx = 540 - c.fx * c.s, ty = 820 - c.fy * c.s; c.tx = tx; c.ty = ty;
+    cam.style.transform = `translate(${tx}px,${ty}px) scale(${c.s})`;
+    $('chapter').innerHTML = F.chapter ? F.chapter(t) : ''; $('chapter').style.opacity = clamp((0.95 - c.s) / 0.12);
+    const tg = (F.tag || []).find((x) => t >= x[0] && t < x[1]); $('tag').textContent = tg ? tg[2] : ''; $('tag').style.display = tg ? '' : 'none'; if (tg) $('tag').style.opacity = (t * 2) % 1 < 0.7 ? 1 : 0.55;
+    spotlight(t, c);
+    $('pill').innerHTML = caption(t);
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); await document.fonts.ready;
+  }; };
+document.head.appendChild(s);
+</script></body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "Playbook" Shorts: headline on top, one sticker prop per beat (real test crops), the spoken line, a notes card that
+     fills up per chapter, chapter progress, and Tara (engine/character.js) presenting bottom-right. Choreography: <dir>/film.js -->
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
+@font-face{font-family:Mono;font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2)}
+:root{--paper:#f1eee7;--ink:#141414;--grey:#b9b2a6;--red:#d7263d;--green:#1f9d55;--muted:#6f685e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(circle,rgba(20,20,20,.07) 1.6px,transparent 1.8px);background-size:26px 26px}
+.el{position:absolute;left:0;top:0;transform-origin:50% 50%}
+#issue{left:70px;top:168px;font:500 34px Mono;letter-spacing:.12em}
+#brand{left:560px;top:168px;width:450px;text-align:right;font:500 32px Mono;letter-spacing:.02em}
+#chap{left:70px;top:232px;font:500 26px Mono;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+#head{left:66px;top:270px;width:950px;font:800 76px/1.08 Inter;letter-spacing:-.035em}
+#head r,.r{color:var(--red)} #head g,.g{color:var(--green)}
+#line{left:40px;top:1100px;width:1000px;text-align:center;font:800 62px/1.15 Inter;letter-spacing:-.03em;white-space:nowrap}
+#line span{display:inline-block;margin:0 .14em}
+#notes{left:50px;top:1240px;width:480px;min-height:250px;border:4px dashed #9c958a;border-radius:30px;background:rgba(255,255,255,.55);padding:26px 26px 22px}
+#notes .t{font:500 26px Mono;letter-spacing:.1em;color:var(--muted)}
+#notes .i{display:flex;align-items:center;gap:14px;font:800 30px/1.15 Inter;letter-spacing:-.02em;margin-top:16px;white-space:nowrap}
+#notes .i b{flex:none;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font:800 26px/40px Inter;text-align:center}
+#notes .i.no b{background:var(--red)} #notes .i.no{color:var(--red)}
+#prog{left:50px;top:1540px;width:480px}
+#prog .l{font:500 26px Mono;letter-spacing:.1em}
+#prog .bars{display:flex;gap:12px;margin-top:14px}#prog .bars i{flex:1;height:14px;border-radius:7px;background:#ddd7cc;overflow:hidden;position:relative}#prog .bars i u{position:absolute;inset:0;background:var(--green);transform-origin:0 50%}
+#dots{left:470px;top:1290px;width:520px;height:640px;background-image:radial-gradient(circle,rgba(20,20,20,.55) 2.4px,transparent 2.8px);background-size:13px 13px;-webkit-mask-image:radial-gradient(ellipse 55% 60% at 40% 45%,#000 30%,transparent 72%);opacity:.55}
+/* stickers */
+.stk{background:#fff;border:5px solid var(--ink);border-radius:30px;box-shadow:14px 14px 0 var(--ink);overflow:hidden}
+.stk.y{background:#ffd23f}.stk.g{background:var(--green);color:#fff}
+.win{background:#0f1512;border-radius:20px;overflow:hidden}
+.cap{font:500 22px Mono;letter-spacing:.08em;color:var(--muted);padding:14px 22px 10px;text-transform:uppercase}
+.stamp{font:800 58px/1 Inter;letter-spacing:.04em;color:var(--red);border:7px solid var(--red);border-radius:16px;padding:12px 22px 10px;background:rgba(255,255,255,.92);text-transform:uppercase;white-space:nowrap}
+.stamp.g{color:var(--green);border-color:var(--green)}
+.chipr{font:800 52px/1 Inter;padding:22px 30px;border-radius:22px;background:#fff;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);white-space:nowrap}
+.chipr.on{background:var(--green);color:#fff}
+.ring{position:absolute;border:7px solid var(--green);border-radius:18px;box-shadow:0 0 0 4px #fff}
+.ring.r{border-color:var(--red)}
+canvas{display:block}
+.tagk{font:800 40px/1 Mono;background:var(--ink);color:#ffd23f;border-radius:16px;padding:12px 20px}
+</style></head><body>
+<div id="stage">
+  <div class="el" id="issue"></div><div class="el" id="brand"></div>
+  <div class="el" id="chap"></div><div class="el" id="head"></div>
+  <div id="props"></div>
+  <div class="el" id="line"></div>
+  <div class="el" id="notes"><div class="t" id="nt"></div><div id="ni"></div></div>
+  <div class="el" id="prog"><div class="l" id="pl"></div><div class="bars" id="pb"></div></div>
+  <div class="el" id="dots"></div>
+  <svg class="el" id="tara" viewBox="0 0 1000 1000" width="760" height="760" style="left:360px;top:1170px"></svg>
+</div>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/character.js"></script>
+<script>
+const D = window.__DATA; const LINES = D.timeline.chapters.flatMap((c) => c.lines);
+window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.-]/g, '').replace(/[,.]$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word); return ws[n].t0; };
+const KEYS = D.footage.keys; window.K0 = KEYS[0].t;
+window.book = frameBook({ frames: D.footage.frames }, D.footage.dir + '/');
+window.IMG = {}; for (const k of ['result', 'home']) { IMG[k] = new Image(); IMG[k].src = D.assets[k]; }
+window.crop = async (id, im, fx, fy, fw, fh, bg = '#0f1512') => { if (!im) return; try { await im.decode(); } catch (e) {} if (im.naturalWidth) drawCrop(id, im, fx, fy, fw, fh, bg); };
+window.ring = (id, t, t0, t1 = 1e9) => { const e = $(id); if (t < t0 || t > t1 + .25) { e.style.opacity = 0; return; } const a = spring((t - t0) / .5), o = t > t1 ? 1 - (t - t1) / .25 : 1; e.style.opacity = o; e.style.transform = `scale(${1.25 - .25 * a})`; };
+let F, tara;
+const s = document.createElement('script'); s.src = D.film; s.onload = () => { F = window.FILM; $('props').innerHTML = F.stage; tara = Tara('tara');
+  $('issue').textContent = F.issue; $('brand').textContent = F.brand || '10keytypingtest.com';
+  $('pb').innerHTML = F.chapters.map(() => '<i><u></u></i>').join('');
+  window.render = async function (t) {
+    // chapter, headline
+    let ci = 0; F.chapters.forEach((c, i) => { if (t >= c[0] - .05) ci = i; });
+    const c0 = F.chapters[ci][0], c1 = (F.chapters[ci + 1] || [D.timeline.duration])[0];
+    $('chap').textContent = F.chapters[ci][1];
+    let h = F.heads[0]; for (const x of F.heads) if (t >= x[0] - .05) h = x;
+    if ($('head').dataset.h !== h[1]) { $('head').innerHTML = h[1]; $('head').dataset.h = h[1]; }
+    const ha = easeOut((t - h[0]) / .22); $('head').style.opacity = ha; $('head').style.transform = `translateY(${(1 - ha) * 16}px)`;
+    // the spoken line: 2-4 words at a time, spoken words dark, accent words coloured
+    const L = LINES.find((l) => t >= l.start - .1 && t <= l.end + .4); let html = '';
+    if (L) { const ph = []; let cur = []; L.words.forEach((w, i) => { cur.push(w); if (/[.,:?]$/.test(w.w) || cur.length >= 4 || i === L.words.length - 1) { ph.push(cur); cur = []; } });
+      let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q;
+      html = p.map((w) => { const key = w.w.toLowerCase().replace(/[^a-z0-9%,.-]/g, '').replace(/[,.]$/, ''); const acc = (F.accents || {})[key]; const on = t >= w.t0 - .02;
+        return `<span style="color:${on ? (acc === 'r' ? 'var(--red)' : acc === 'g' ? 'var(--green)' : 'var(--ink)') : 'var(--grey)'}">${w.w}</span>`; }).join(''); }
+    $('line').innerHTML = html; const lw = $('line').scrollWidth; $('line').style.transform = `scale(${Math.min(1, 1000 / Math.max(1, lw))})`;
+    // notes card for this chapter
+    const items = F.notes.filter((n) => n[0] >= c0 - .05 && n[0] < c1 && t >= n[0]);
+    $('nt').textContent = F.chapters[ci][1];
+    $('ni').innerHTML = items.map((n) => `<div class="i ${n[2] === 'no' ? 'no' : ''}" style="opacity:${easeOut((t - n[0]) / .2)};transform:translateX(${(1 - easeOut((t - n[0]) / .25)) * -20}px)"><b>${n[2] === 'no' ? '×' : '✓'}</b><span>${n[1]}</span></div>`).join('');
+    $('prog').style.top = Math.max(1540, 1240 + $('notes').offsetHeight + 26) + 'px';
+    $('pl').textContent = `${ci + 1}/${F.chapters.length} · ${F.chapters[ci][1]}`;
+    [...$('pb').children].forEach((b, i) => { b.firstChild.style.transform = `scaleX(${i < ci ? 1 : i > ci ? 0 : clamp((t - c0) / (c1 - c0))})`; });
+    // props (the film's own stage), presenter
+    await F.update(t);
+    tara.render(t, F.poses, D.amp);
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); await document.fonts.ready;
+  }; };
+document.head.appendChild(s);
+</script></body></html>

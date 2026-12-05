@@ -1,0 +1,28 @@
+// Short 2: "The 10-key pass mark". The real result screen, then the site's score guide.
+window.FILM = {
+  chapter: () => '<b>02</b>The pass mark',
+  view: [[0, 'result'], [6.75, 'guide'], [32.2, 'test']],
+  runAt: () => null,
+  scroll: [[0, '#g-minute'], [13.9, '#g-acc']],
+  marks: [[W(1, '167'), 'm-167'], [W(1, '21'), 'm-21'], [W(2, 'minimum'), 'm-min'], [W(3, '1wrongentryin20'), 'm-20'], [W(4, '11,000'), 'm-11k'], [W(4, '9,500'), 'm-95']],
+  mascot: [
+    [0, '#rwant', 0.02, 'idle', 'right'],
+    [W(0, 'kph'), '#rwant', 0.98, 'idle', 'down', 'walk'],
+    [W(0, 'pass'), '#rnet', 0.12, 'worried', 'down'],
+    [7.3, '#g-10k', 0.05, 'idle', 'down'],
+    [W(1, 'minute'), '#m-167', 0.95, 'idle', 'down', 'walk'],
+    [W(1, '21'), '#m-21', 0.6, 'idle', 'down'],
+    [W(2, 'set'), '#g-accp', 0.05, 'idle', 'down'],
+    [W(2, '95%'), '#g-accp', 0.55, 'idle', 'down', 'walk'],
+    [W(3, 'no'), '#m-20', 0.5, 'point', 'down'],
+    [W(4, 'kph'), '#m-11k', 0.5, 'worried', 'down'],
+    [W(4, '9,500'), '#m-95', 0.5, 'happy', 'down'],
+    [W(5, '1-minute'), '#d1', 0.5, 'point', 'down'],
+    [W(5, '10keytypingtestcom'), '#url', 0.55, 'idle', 'down'],
+    [W(5, 'stand') + 0.5, '#url', 0.55, 'sleep', 'down'],
+  ],
+  props: [[W(0, 'pass') + 0.2, 6.6, '!'], [W(4, 'fails') - 0.2, 27.2, '!'], [W(4, 'passes') - 0.3, 32.1, 'heart'], [W(5, 'stand') + 0.7, 50, 'z']],
+  spot: [[0.3, 3.7, '#rwant'], [W(0, 'pass'), 6.4, '#rnet'], [W(5, '1-minute') - 0.1, W(5, '10keytypingtestcom') - 0.2, '#d1'], [W(5, '10keytypingtestcom'), W(5, 'stand') + 0.6, '#url']],
+  cam: [[0, 1.2, '.msg', -60], [3.6, 1.2, '.msg', -60], [W(0, 'pass') - 0.1, 1.25, '.big', 60], [6.4, 1.25, '.big', 60], [7.0, 0.85], [7.6, 1.15, '#g-10k', 60], [13.6, 1.15, '#g-10k', 60],
+    [14.4, 1.12, '#g-accp', 0], [31.6, 1.12, '#g-accp', 0], [32.5, 0.8], [W(5, '1-minute') - 0.4, 0.8], [W(5, '1-minute') + 0.1, 1.25, '#d3', 240, 100], [W(5, '10keytypingtestcom') - 0.4, 1.25, '#d3', 240, 100], [W(5, '10keytypingtestcom') + 0.1, 0.8], [60, 0.8]],
+};

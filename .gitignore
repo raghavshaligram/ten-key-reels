@@ -24,3 +24,4 @@ studio/styletest/*/*.wav
 studio/styletest/*/s*.jpg
 studio/styletest/*/err.txt
 studio/styletest/vo.wav
+studio/*/amp.json

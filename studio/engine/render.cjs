@@ -4,18 +4,18 @@
 const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path"); const { spawn, execFileSync } = require("child_process");
 const DIR = path.resolve(process.argv[2]); const MODE = process.argv[3]; const ARG = process.argv[4] || "";
 const opt = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
-const [W, H] = opt("size", "1920x1080").split("x").map(Number); const JOBS = +opt("jobs", 3); const FPS = 30;
+const SCENE = opt("scene", "scene"); const [W, H] = opt("size", "1920x1080").split("x").map(Number); const JOBS = +opt("jobs", 3); const FPS = 30;
 const ENGINE = __dirname; const rel = (p) => path.relative(ENGINE, p).split(path.sep).join("/");
 const timeline = JSON.parse(fs.readFileSync(path.join(DIR, "timeline.json")));
 const SCRIPT = JSON.parse(fs.readFileSync(path.join(DIR, "script.json"))); const FOOT = path.resolve(DIR, SCRIPT.footage || "footage");
 const run = JSON.parse(fs.readFileSync(path.join(FOOT, "run.json")));
 const DATA = { W, H, timeline, footage: { frames: run.frames, keys: run.keys, dir: rel(FOOT) },
-  assets: { logo: rel(path.join(ENGINE, "..", "brand", "logo.png")), result: rel(path.join(FOOT, "result.jpg")), home: rel(path.join(FOOT, "home.jpg")) } };
+  film: rel(path.join(DIR, "film.js")), amp: fs.existsSync(path.join(DIR, "amp.json")) ? JSON.parse(fs.readFileSync(path.join(DIR, "amp.json"))) : [], assets: { logo: rel(path.join(ENGINE, "..", "brand", "logo.png")), result: rel(path.join(FOOT, "result.jpg")), home: rel(path.join(FOOT, "home.jpg")) } };
 
 async function page(b) {
   const p = await b.newPage({ viewport: { width: W, height: H } });
   await p.addInitScript((d) => { window.__DATA = d; }, DATA);
-  await p.goto("file://" + path.join(ENGINE, "scene.html")); await p.waitForFunction(() => window.render);
+  await p.goto("file://" + path.join(ENGINE, SCENE + ".html")); await p.waitForFunction(() => window.render);
   p.on("pageerror", (e) => console.error("PAGE", e.message)); return p;
 }
 
