@@ -41,3 +41,13 @@ Everything below lives in `kit/engine/dialogue.html` (set, characters, camera, c
 - Tight dialogue: 0.18 s between lines, each clip's silence trimmed, every clip levelled to the same loudness.
 - Music bed made in code (92 bpm soft keys, bass, light kick and hats), ducked under speech, a whoosh into each step.
   Final mix loudness-normalised to -14 LUFS.
+
+## Long form (1920x1080)
+- `body.land`: panel at left 820, top 70, 1060 wide, height fits its content (max 880). Captions full width at y 962,
+  58 px. Characters' target at screen (400, 610).
+- Landscape camera: two-shot (0, 1.3, 6.6) -> (0.05, .95, 0); wide (0, 1.45, 7.6); Dev close (-0.3, 1.3, 4.8);
+  Kip close (0.35, 1.35, 4.9).
+- Chapter card: dark veil `rgba(10,7,6,.72)` over the whole frame, "CHAPTER n" in Inter 800 34 px orange `#e0673d`,
+  the chapter name in Lora 700 130 px `#f6efe6`, eases in and out over the chapter gap.
+- Drawn keypad panel (example): white keys 150 px with a dark bottom edge, finger colours Index `#3ccb6e`,
+  Middle `#4fa3ff`, Ring `#c77dff`, the bump on 5 glowing gold when named.

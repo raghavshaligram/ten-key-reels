@@ -1,10 +1,11 @@
 // Draws a video from its timeline, frame by frame, in a real browser, and encodes it.
 // Usage: node render.cjs <video dir> stills 1.5,20,60 --size 1080x1920 --scene dialogue   -> <dir>/stills/*.jpg + sheet.jpg
-//        node render.cjs <video dir> full --size 1080x1920 --scene dialogue --jobs 2          -> <dir>/out_1080x1920.mp4
+//        node render.cjs <video dir> full --jobs 2   -> <dir>/out_1080x1920.mp4 (Short) or out_1920x1080.mp4 ("format": "long")
 const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path"); const { spawn, execFileSync } = require("child_process");
 const DIR = path.resolve(process.argv[2]); const MODE = process.argv[3]; const ARG = process.argv[4] || "";
 const opt = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
-const SCENE = opt("scene", "dialogue"); const [W, H] = opt("size", "1080x1920").split("x").map(Number); const JOBS = +opt("jobs", 3); const FPS = 30;
+const SCENE = opt("scene", "dialogue"); const _S = JSON.parse(fs.readFileSync(path.join(path.resolve(process.argv[2]), "script.json")));
+const [W, H] = opt("size", _S.format === "long" ? "1920x1080" : "1080x1920").split("x").map(Number);   // "format": "long" in script.json = landscape const JOBS = +opt("jobs", 3); const FPS = 30;
 const ENGINE = __dirname; const rel = (p) => path.relative(ENGINE, p).split(path.sep).join("/");
 const timeline = JSON.parse(fs.readFileSync(path.join(DIR, "timeline.json")));
 const SCRIPT = JSON.parse(fs.readFileSync(path.join(DIR, "script.json"))); const FOOT = path.resolve(DIR, SCRIPT.footage || "footage");
