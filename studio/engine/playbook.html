@@ -63,7 +63,7 @@ window.IMG = {}; for (const k of ['result', 'home']) { IMG[k] = new Image(); IMG
 window.crop = async (id, im, fx, fy, fw, fh, bg = '#0f1512') => { if (!im) return; try { await im.decode(); } catch (e) {} if (im.naturalWidth) drawCrop(id, im, fx, fy, fw, fh, bg); };
 window.ring = (id, t, t0, t1 = 1e9) => { const e = $(id); if (t < t0 || t > t1 + .25) { e.style.opacity = 0; return; } const a = spring((t - t0) / .5), o = t > t1 ? 1 - (t - t1) / .25 : 1; e.style.opacity = o; e.style.transform = `scale(${1.25 - .25 * a})`; };
 let F, tara;
-const s = document.createElement('script'); s.src = D.film; s.onload = () => { F = window.FILM; $('props').innerHTML = F.stage; tara = Tara('tara');
+const s = document.createElement('script'); s.src = D.film; s.onload = () => { F = window.FILM; $('props').innerHTML = F.stage; tara = Tara('tara', F.presenter || {});
   $('issue').textContent = F.issue; $('brand').textContent = F.brand || '10keytypingtest.com';
   $('pb').innerHTML = F.chapters.map(() => '<i><u></u></i>').join('');
   window.render = async function (t) {

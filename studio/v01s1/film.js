@@ -8,6 +8,8 @@
   const lock = `<svg width="150" height="170" viewBox="0 0 150 170"><path d="M35 75 V50 a40 40 0 0 1 80 0 V75" fill="none" stroke="#141414" stroke-width="16"/><rect x="12" y="70" width="126" height="92" rx="18" fill="#ffd23f" stroke="#141414" stroke-width="7"/><circle cx="75" cy="112" r="13" fill="#141414"/><rect x="69" y="112" width="12" height="28" rx="5" fill="#141414"/></svg>`;
   window.FILM = {
     issue: '10-KEY PREP #01',
+    // the presenter matches the voice (Will): an original man with short curly hair, a beard and round glasses
+    presenter: { look: 'nico', beard: true, glasses: true, skin: '#E2A77E', skinS: '#C98A62', hair: '#231915', hairS: '#160F0C', knit: '#4E5B67', knitS: '#3C4752', knitH: '#66737f', top: '#F7F4EE', cheek: '#E07D68' },
     chapters: [[0, 'THE HOOK'], [S1, 'THE SCREEN'], [S3, 'THE SCORE'], [S4, 'YOUR MOVE']],
     heads: [[0, 'Nobody shows you <r>this.</r>'], [W(0, 'here'), 'Here it <g>is.</g>'], [W(1, 'column'), 'A <g>column</g> of numbers.'], [W(1, 'timer'), 'A <g>timer.</g>'], [W(1, 'keypad'), 'One <g>keypad.</g>'],
       [S2, '<g>1 minute.</g> Some run <r>3.</r>'], [W(2, 'listing'), 'Check the <g>listing.</g>'], [S3, 'Two numbers <r>decide.</r>'], [S4, 'Full video <g>here.</g>'], [W(4, 'test', 0), 'Try it <g>free.</g>']],

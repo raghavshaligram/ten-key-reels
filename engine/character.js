@@ -60,8 +60,18 @@ function Tara(id, opt = {}) {
   const browL = el("path", { fill: "none", stroke: C.hair, "stroke-width": 10, "stroke-linecap": "round" }, head);
   const browR = el("path", { fill: "none", stroke: C.hair, "stroke-width": 10, "stroke-linecap": "round" }, head);
   el("path", { d: "M502 352 Q492 378 504 384", fill: "none", stroke: C.skinS, "stroke-width": 7, "stroke-linecap": "round" }, head);
+  if (C.beard) {   // a full short beard and moustache (the mouth sits on top of it)
+    el("path", { d: "M374 340 Q372 452 430 500 Q470 528 500 528 Q530 528 570 500 Q628 452 626 340 Q616 404 590 426 Q556 446 500 444 Q444 446 410 426 Q384 404 374 340 Z", fill: C.hair }, head);
+    el("path", { d: "M446 402 Q472 386 500 394 Q528 386 554 402 Q560 414 548 414 Q526 404 500 410 Q474 404 452 414 Q440 414 446 402 Z", fill: C.hair }, head);
+    el("path", { d: "M420 470 Q500 512 580 470", fill: "none", stroke: C.hairS, "stroke-width": 6, opacity: .5, "stroke-linecap": "round" }, head);
+  }
   const mouth = el("path", { fill: C.mouthIn, stroke: C.lip, "stroke-width": 6, "stroke-linejoin": "round" }, head);
   const teeth = el("path", { fill: "#fff" }, head);
+  if (C.glasses) {   // round frames
+    for (const x of [450, 550]) el("circle", { cx: x, cy: 336, r: 40, fill: "rgba(255,255,255,.12)", stroke: C.ink, "stroke-width": 9 }, head);
+    el("path", { d: "M490 330 Q500 322 510 330", fill: "none", stroke: C.ink, "stroke-width": 8 }, head);
+    el("path", { d: "M410 330 L378 322 M590 330 L622 322", fill: "none", stroke: C.ink, "stroke-width": 8, "stroke-linecap": "round" }, head);
+  }
   if (artist) {
     // long wavy auburn hair with a side-swept fringe, a tilted beret, lashes, freckles
     for (const [d, f] of [
