@@ -7,14 +7,17 @@ The key comes from ELEVENLABS_API_KEY or the env file named in ELEVENLABS_ENV_FI
 """
 import base64, glob, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
 
-VOICE = {"Will": "bIHbv24MWmeRgasZH58o", "Jessica": "cgSgspJ2msm6clMCkdW9"}
+VOICE = {"Will": "bIHbv24MWmeRgasZH58o", "Jessica": "cgSgspJ2msm6clMCkdW9", "Liam": "TX3LPaxmHKxFdv7VOQHJ", "Eric": "cjVigY5qzO86Huf0OWal", "Brian": "nPczCjzI2devNBz1zQrb", "Roger": "CwhRBWXzGAHq8TQ4Fs17"}
 # a light robot colour for a cast member with "fx": "robot" (pitch up a touch, short chorus; length unchanged)
-FX = {"robot": "asetrate=44100*1.07,aresample=44100,atempo=0.9346,chorus=0.6:0.8:22:0.35:0.25:2,aecho=0.8:0.6:18:0.18"}
+FX = {"robot": "asetrate=44100*1.07,aresample=44100,atempo=0.9346,chorus=0.6:0.8:22:0.35:0.25:2,aecho=0.8:0.6:18:0.18",
+      "bot": "chorus=0.7:0.85:14:0.25:0.3:2,aecho=0.8:0.5:12:0.12,highpass=f=90"}
 
 
 def line_key(l, s):
     """Clips are keyed by text; a line said by someone other than the main voice also keys by who says it."""
     who = l.get("who"); cast = s.get("cast", {})
+    if s.get("model") == "eleven_v3":   # v3 (emotion tags): key by voice, tag and text
+        c = cast.get(who, {}); return hashlib.sha1(("v3|" + c.get("voice", "") + "|" + c.get("fx", "") + "|" + l.get("tag", "") + "|" + l["say"]).encode()).hexdigest()[:12]
     if not who or cast.get(who, {}).get("voice", s.get("voice", "Will")) == s.get("voice", "Will") and not cast.get(who, {}).get("fx"):
         return hashlib.sha1(l["say"].encode()).hexdigest()[:12]
     return hashlib.sha1((who + "|" + l["say"]).encode()).hexdigest()[:12]
@@ -33,8 +36,11 @@ def key():
     return k
 
 
-def tts(text, prev, nxt, voice_id, api_key):
-    body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": SETTINGS,
+def tts(text, prev, nxt, voice_id, api_key, model=MODEL, stability=None):
+    if model == "eleven_v3":   # emotion tags like [excited] live in the text; v3 takes no neighbouring text
+        body = json.dumps({"text": text, "model_id": model, "voice_settings": {"stability": stability if stability is not None else 0.5}}).encode()
+    else:
+        body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": SETTINGS,
                        "previous_text": prev, "next_text": nxt}).encode()
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128",
@@ -72,7 +78,8 @@ def main(d):
         if found:
             out[h] = found; continue
         api_key = api_key or key()
-        r = tts(text, " ".join(lines[max(0, i - 2):i]), " ".join(lines[i + 1:i + 3]), vid, api_key)
+        tag = L[i].get("tag"); spoken = (f"[{tag}] " if tag else "") + text
+        r = tts(spoken, " ".join(lines[max(0, i - 2):i]), " ".join(lines[i + 1:i + 3]), vid, api_key, s.get("model", MODEL), who.get("stability"))
         open(mp3, "wb").write(base64.b64decode(r["audio_base64"]))
         if who.get("fx"):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp3, "-af", FX[who["fx"]], "-b:a", "128k", mp3 + ".fx.mp3"], check=True); os.replace(mp3 + ".fx.mp3", mp3)
@@ -86,7 +93,12 @@ def main(d):
             if not cur: start = t0
             cur += ch; last = t1
         if cur: words.append({"w": cur, "t0": start, "t1": last})
+        words = [w for w in words if not (w["w"].startswith("[") or w["w"].endswith("]"))]   # emotion tags are not spoken
         out[h] = {"text": text, "file": f"{h}.mp3", "dur": duration(mp3), "words": words}
+        if who.get("tempo"):   # a faster talker: speed the clip up and scale its word timings to match
+            tp = who["tempo"]; subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp3, "-af", f"atempo={tp}", "-b:a", "128k", mp3 + ".t.mp3"], check=True); os.replace(mp3 + ".t.mp3", mp3)
+            out[h]["dur"] = duration(mp3); out[h]["tempo"] = tp
+            for w in out[h]["words"]: w["t0"] = round(w["t0"] / tp, 3); w["t1"] = round(w["t1"] / tp, 3)
         spent += len(text)
         print(f"  {i+1:>2}/{len(lines)}  {out[h]['dur']:.2f}s  {text[:60]}", flush=True)
     json.dump(out, open(tpath, "w"), indent=1)

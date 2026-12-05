@@ -49,10 +49,13 @@ def main(d):
         for li, l in enumerate(c["lines"]):
             if li: t += l.get("gap", s.get("gap", GAP_LINE))
             v = timing[line_key(l, s)]
-            ch["lines"].append({"say": l["say"], "show": l.get("show", ""), "who": l.get("who", ""), "start": round(t, 3), "end": round(t + (min(v["dur"], v["words"][-1]["t1"] + 0.12) if s.get("tight") else v["dur"]), 3),
-                                "words": caption_words([{"w": w["w"], "t0": round(t + w["t0"], 3), "t1": round(t + w["t1"], 3)} for w in v["words"]])})
-            inputs.append((os.path.join(d, "voice", v["file"]), t))
-            t += min(v["dur"], v["words"][-1]["t1"] + 0.12) if s.get("tight") else v["dur"]   # dialogue: next line starts after the last word, not after the clip's silence
+            tight = s.get("tight")
+            lead = max(0.0, v["words"][0]["t0"] - 0.06) if tight else 0.0      # dialogue: skip the clip's silence before the first word
+            st = t - lead; end = st + (min(v["dur"], v["words"][-1]["t1"] + 0.12) if tight else v["dur"])
+            ch["lines"].append({"say": l["say"], "show": l.get("show", ""), "who": l.get("who", ""), "start": round(t, 3), "end": round(end, 3),
+                                "words": caption_words([{"w": w["w"], "t0": round(st + w["t0"], 3), "t1": round(st + w["t1"], 3)} for w in v["words"]])})
+            inputs.append((os.path.join(d, "voice", v["file"]), st, lead))
+            t = end
         chapters.append(ch)
     total = round(t + s.get("tail", TAIL), 3)
     for i, ch in enumerate(chapters):
@@ -60,8 +63,8 @@ def main(d):
     json.dump({"duration": total, "chapters": chapters}, open(os.path.join(d, "timeline.json"), "w"), indent=1)
     # one narration track: each clip delayed to its start
     args = ["ffmpeg", "-y", "-v", "error"]
-    for f, _ in inputs: args += ["-i", f]
-    parts = [f"[{i}:a]aresample=48000,adelay={int(st*1000)}|{int(st*1000)}[a{i}]" for i, (_, st) in enumerate(inputs)]
+    for f, _, _ in inputs: args += ["-i", f]
+    parts = [f"[{i}:a]aresample=48000,atrim=start={ld:.3f},asetpts=PTS-STARTPTS,adelay={int((st+ld)*1000)}|{int((st+ld)*1000)}[a{i}]" for i, (_, st, ld) in enumerate(inputs)]
     mix = "".join(f"[a{i}]" for i in range(len(inputs))) + f"amix=inputs={len(inputs)}:normalize=0,apad=whole_dur={total}[out]"
     args += ["-filter_complex", ";".join(parts) + ";" + mix, "-map", "[out]", "-ac", "2", "-ar", "48000", os.path.join(d, "narration.wav")]
     subprocess.run(args, check=True)

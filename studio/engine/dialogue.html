@@ -43,6 +43,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#120d0b;font-fam
 <div class="el" id="cards"></div>
 <div class="el" id="panel"><div id="ph"><span id="pstep">STEP 1/3</span><div id="pbars"><i><u></u></i><i><u></u></i><i><u></u></i></div></div><div id="ptitle"></div><div id="pbody"></div></div>
 <div class="el" id="sub"></div>
+<canvas class="el" id="grain" width="270" height="480" style="width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay;pointer-events:none"></canvas>
 <div class="el" id="end"></div>
 <script src="three.iife.js"></script>
 <script src="../../engine/lib.js"></script>
@@ -59,17 +60,17 @@ const AMP = D.amp || {}; const ampOf = (who, t) => { const a = AMP[who]; if (!a)
 const speaking = (t) => { const l = LINES.find((l) => t >= l.start - .05 && t <= l.end + .1); return l ? l.who : null; };
 // ── three.js set ─────────────────────────────────────────────
 const T = THREE, R = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
-R.setPixelRatio(1); R.setSize(1080, 1920, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.outputColorSpace = T.SRGBColorSpace;
-const scene = new T.Scene(); scene.background = new T.Color('#140e0b'); scene.fog = new T.Fog('#140e0b', 7, 16);
+R.setPixelRatio(1); R.setSize(1080, 1920, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = T.SRGBColorSpace;
+const scene = new T.Scene(); scene.background = new T.Color('#050505'); scene.fog = new T.Fog('#050505', 9, 18);
 const cam = new T.PerspectiveCamera(30, 1080 / 1920, 0.1, 50);
 const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85, metalness: 0, flatShading: true }, o));
 const mesh = (g, m, p = [0, 0, 0], parent = scene, sh = true) => { const x = new T.Mesh(g, m); x.position.set(...p); x.castShadow = sh; x.receiveShadow = true; parent.add(x); return x; };
 const grp = (p = [0, 0, 0], parent = scene) => { const g = new T.Group(); g.position.set(...p); parent.add(g); return g; };
 // room
-mesh(new T.PlaneGeometry(30, 30), M('#2c1f18'), [0, 0, 0], scene, false).rotation.x = -Math.PI / 2;
-const wall = mesh(new T.PlaneGeometry(30, 10), M('#4e2e1d'), [0, 5, -2.8], scene, false);
-for (let x = -6; x <= 6; x += .55) mesh(new T.BoxGeometry(.34, .07, .02), new T.MeshBasicMaterial({ color: '#1f7d79' }), [x, .5, -2.78], scene, false);
-for (let x = -6; x <= 6; x += .55) mesh(new T.BoxGeometry(.34, .05, .34), new T.MeshBasicMaterial({ color: '#1a6a66' }), [x, .01, 1.9], scene, false);
+mesh(new T.PlaneGeometry(30, 30), M('#2a2420'), [0, 0, 0], scene, false).rotation.x = -Math.PI / 2;
+const wall = mesh(new T.PlaneGeometry(30, 4.6), M('#3a2a20'), [0, 2.3, -2.8], scene, false);
+for (let x = -6; x <= 6; x += .55) mesh(new T.BoxGeometry(.34, .07, .02), new T.MeshBasicMaterial({ color: '#1c6b68' }), [x, .5, -2.78], scene, false);
+for (let x = -6; x <= 6; x += .55) mesh(new T.BoxGeometry(.34, .05, .34), new T.MeshBasicMaterial({ color: '#155955' }), [x, .01, 1.9], scene, false);
 // a projector on a table, back left
 const pj = grp([-2.1, 0, -1.4]); mesh(new T.BoxGeometry(.7, .06, .5), M('#4a3020'), [0, .9, 0], pj); for (const x of [-.3, .3]) mesh(new T.BoxGeometry(.05, .9, .05), M('#3a2618'), [x, .45, 0], pj);
 mesh(new T.BoxGeometry(.4, .25, .3), M('#2a2422'), [0, 1.06, 0], pj); for (const x of [-.12, .16]) { const r = mesh(new T.CylinderGeometry(.16, .16, .04, 12), M('#3a3330'), [x, 1.34, 0], pj); r.rotation.x = Math.PI / 2; }
@@ -80,12 +81,12 @@ function wallFrame(img, p, w, h, rz) { const g = grp(p); g.rotation.z = rz; mesh
 // (images loaded from file:// can't become WebGL textures, so the wall holds plain film reels instead)
 for (const [x, y, r] of [[-1.6, 2.6, .45], [1.7, 2.9, .38]]) { const g = grp([x, y, -2.74]); mesh(new T.CylinderGeometry(r, r, .05, 14), M('#2a1a12'), [0, 0, 0], g, false).rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; mesh(new T.CylinderGeometry(r * .22, r * .22, .06, 8), M('#5a3a26'), [Math.cos(a) * r * .55, Math.sin(a) * r * .55, .01], g, false).rotation.x = Math.PI / 2; } }
 // light
-scene.add(new T.HemisphereLight('#ffd2a8', '#1a100c', .55));
-const key = new T.SpotLight('#ffb27a', 75, 0, .62, .7, 1.4); key.position.set(1.2, 4.2, 3.2); key.target.position.set(0, 1, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0005; scene.add(key, key.target);
-const back = new T.SpotLight('#ff9b55', 40, 0, .5, .8, 1.2); back.position.set(-1.5, 4.5, -1.5); back.target.position.set(.2, 2.2, -2.8); scene.add(back, back.target);
-const rim = new T.DirectionalLight('#8fbaff', .7); rim.position.set(-3, 3, -2); scene.add(rim);
+scene.add(new T.HemisphereLight('#ffd6b5', '#120c09', .55));
+const key = new T.SpotLight('#ffc9a3', 68, 0, .42, .55, 1.3); key.position.set(1.2, 4.2, 3.2); key.target.position.set(0, 1, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0005; scene.add(key, key.target);
+const back = new T.SpotLight('#ffa060', 45, 0, .42, .75, 1.1); back.position.set(-1.5, 4.5, -1.5); back.target.position.set(.2, 2.2, -2.8); scene.add(back, back.target);
+const rim = new T.DirectionalLight('#9fc4ff', 1.0); const fill = new T.DirectionalLight('#ffe9d6', 1.1); fill.position.set(2, 2.5, 5); fill.intensity = .55; scene.add(fill); rim.position.set(-3, 3, -2); scene.add(rim);
 // ── Dev: a low-poly man in a director's chair ─────────────────
-const skin = M('#b87a52'), hoodie = M('#2f5f73'), pants = M('#262529'), dark = M('#1c1513'), shoe = M('#f2efe9'), wood = M('#6b4429'), canvas = M('#1d1a1a');
+const skin = M('#8a5040'), hoodie = M('#24474f'), pants = M('#151417'), dark = M('#120c0a'), shoe = M('#f2efe9'), wood = M('#4a2e1c'), canvas = M('#171414');
 const dev = grp([-.5, 0, .25]); dev.rotation.y = .38;
 // chair
 for (const x of [-.32, .32]) { mesh(new T.BoxGeometry(.05, .55, .05), wood, [x, .27, .22], dev); mesh(new T.BoxGeometry(.05, 1.05, .05), wood, [x, .52, -.22], dev); mesh(new T.BoxGeometry(.05, .05, .5), wood, [x, .72, 0], dev); }
@@ -123,7 +124,7 @@ const POSE = {
 };
 // ── Kip: the robot ───────────────────────────────────────────
 const kip = grp([.6, 1.38, .05]); kip.scale.setScalar(.8); const kb = grp([0, 0, 0], kip);
-const orange = M('#e0673d'), orangeD = M('#b24b2a');
+const orange = M('#e8643c'), orangeD = M('#b5482c');
 mesh(new T.IcosahedronGeometry(.42, 1), orange, [0, 0, 0], kb);
 const face = grp([0, 0, .34], kb); mesh(new T.CylinderGeometry(.29, .29, .16, 12), M('#0d0b0b', { roughness: .4 }), [0, 0, .02], face).rotation.x = Math.PI / 2;
 mesh(new T.TorusGeometry(.295, .035, 5, 14), orangeD, [0, 0, .1], face);
@@ -176,8 +177,8 @@ function subtitle(t) {
   const L = LINES.find((l) => t >= l.start - .05 && t <= l.end + .25); if (!L) { $('sub').innerHTML = ''; return; }
   const ph = []; let cur = []; L.words.forEach((w, i) => { cur.push(w); if (/[.,:?!]$/.test(w.w) || cur.length >= 4 || i === L.words.length - 1) { ph.push(cur); cur = []; } });
   let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q;
-  $('sub').innerHTML = p.map((w) => w.w).join(' '); $('sub').style.color = L.who === 'Kip' ? '#f3c35b' : '#ffffff';
-  const k = easeOut((t - p[0].t0 + .05) / .15); $('sub').style.opacity = k; $('sub').style.transform = `translateY(${(1 - k) * 12}px)`;
+  $('sub').innerHTML = p.map((w) => (/^[A-Z]{2,}[?!.,]*$/.test(w.w) && !/^(KPH|OK)/.test(w.w)) ? `<span style="color:#ff8a5c;font-size:1.18em">${w.w}</span>` : w.w).join(' '); $('sub').style.color = L.who === 'Kip' ? '#f3c35b' : '#ffffff';
+  const k = easeOut((t - p[0].t0 + .05) / .15), pk = spring((t - p[0].t0 + .05) / .4); $('sub').style.opacity = k; $('sub').style.transform = `translateY(${(1 - k) * 12}px) scale(${.92 + .08 * pk})`;
 }
 window.render = null;
 const sc = document.createElement('script'); sc.src = D.film; sc.onload = async () => { F = window.FILM;
@@ -187,6 +188,8 @@ const sc = document.createElement('script'); sc.src = D.film; sc.onload = async 
     poseDev(t); poseKip(t); camera(t);
     await F.update(t);
     R.render(scene, cam); subtitle(t);
+    { const g = $('grain').getContext('2d'), im = g.createImageData(270, 480); let x = (Math.floor(t * 30) * 2654435761) >>> 0;   // film grain, the same for the same frame
+      for (let i = 0; i < im.data.length; i += 4) { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; const v = x & 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }
     await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); await document.fonts.ready;
   }; };
 document.head.appendChild(sc);

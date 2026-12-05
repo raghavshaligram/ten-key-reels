@@ -4,7 +4,7 @@
   const KEYS = window.__DATA.footage.keys, SLIP = KEYS.find((k) => k.slip);
   const ENT = []; KEYS.forEach((k) => { if (k.k !== 'Enter') (ENT[k.entry - 1] = ENT[k.entry - 1] || []).push(k); });
   const st = (i) => LINE(i).start;
-  const C1 = st(4) - 0.3, C2 = st(6) - 0.3, C3 = st(11) - 0.3, END = LINE(17).end + 0.35;
+  const C1 = st(4) - 0.3, C2 = st(6) - 0.3, C3 = st(12) - 0.3, END = LINE(18).end + 0.35;
   // step 2 plays the real run at about 2x, so the slip lands on "slip"
   const R0 = C2 + 0.6, R1 = W(10, 'slip') + 0.2; const SP = (SLIP.t - K0) / (R1 - R0);
   const runAt = (t) => (t < R0 ? K0 - 0.5 : t < R1 ? K0 + (t - R0) * SP : SLIP.t + Math.min(t - R1, 1.2) * 0.25);
@@ -15,11 +15,11 @@
   window.FILM = {
     cy: (t) => (t < C1 - 0.4 ? 1240 : t >= END ? 1480 : lerp(1240, 1480, sm((t - (C1 - 0.4)) / 0.6))),
     shots: [[0, 'two'], [W(0, 'what') - 0.1, 'dev'], [st(1), 'kip'], [st(2), 'dev'], [st(3), 'two'], [st(5), 'dev'], [st(6), 'two'], [st(7), 'dev'], [st(8), 'kip'],
-      [st(9), 'dev'], [st(10), 'two'], [st(12), 'dev'], [st(13), 'kip'], [st(14), 'dev'], [st(15), 'kip'], [st(16), 'dev'], [st(17), 'two']],
+      [st(9), 'dev'], [st(10), 'two'], [st(11), 'dev'], [st(12), 'two'], [st(13), 'dev'], [st(14), 'kip'], [st(15), 'dev'], [st(16), 'kip'], [st(17), 'dev'], [st(18), 'two']],
     dev: [[0, 'wow'], [1.4, 'talk'], [st(1), 'rest'], [st(2), 'shrug'], [st(3), 'rest'], [st(5), 'shrug'], [st(6), 'rest'], [st(7), 'talk'], [st(8), 'rest'],
-      [st(9), 'fist'], [st(10), 'rest'], [W(10, 'slip'), 'chin'], [st(11), 'rest'], [st(12), 'point'], [st(13), 'rest'], [st(14), 'shrug'], [st(15), 'chin'], [st(16), 'fist'], [st(17), 'rest']],
-    brow: [[st(2), LINE(2).end], [st(14), LINE(14).end]],
-    kipEyes: [[st(3), st(3) + 1.6, 'happy'], [st(17) + 1.2, 99, 'happy']],
+      [st(9), 'fist'], [st(10), 'rest'], [W(10, 'slip'), 'chin'], [st(11), 'wow'], [st(12), 'rest'], [st(13), 'point'], [st(14), 'rest'], [st(15), 'shrug'], [st(16), 'chin'], [st(17), 'fist'], [st(18), 'rest']],
+    brow: [[st(2), LINE(2).end], [st(15), LINE(15).end]],
+    kipEyes: [[st(3), st(3) + 1.6, 'happy'], [st(18) + 1.2, 99, 'happy']],
     setup() {
       $('cards').innerHTML = `<div class="cardi" id="ca" style="left:60px;top:230px;width:560px;height:330px"><canvas id="cv1" width="550" height="320"></canvas><b>THE TEST</b></div>
         <div class="cardi" id="cb" style="left:470px;top:390px;width:540px;height:340px"><canvas id="cv2" width="530" height="330"></canvas><b>YOUR SCORE</b></div>`;
@@ -70,11 +70,11 @@
             <div style="position:relative;background:#0f1512"><canvas id="h3" width="944" height="409"></canvas><div class="ring" id="rn" style="left:292px;top:54px;width:366px;height:118px"></div><div class="ring" id="ra" style="left:278px;top:278px;width:160px;height:106px"></div></div></div>
           <div class="term" id="tm3"></div>`; }
         await crop('h3', IMG.result, 0.1, 0, 0.8, 620 / 1706);
-        ring('rn', t, W(13, '9,540'), W(13, '95.7%') - 0.15); ring('ra', t, W(13, '95.7%'), st(14) + 0.6);
-        const pm = t >= W(15, 'common');
+        ring('rn', t, W(14, '9,540'), W(14, '95.7%') - 0.15); ring('ra', t, W(14, '95.7%'), st(15) + 0.6);
+        const pm = t >= W(16, 'common');
         $('tm3').innerHTML = pm ? `<div class="k">A COMMON PASS MARK</div><span class="y">10,000 KPH · 95%</span><br>This run: 9,540 KPH · 95.7% → <span class="bad">460 to go</span>`
-          + (t >= W(17, 'one') ? `<br><span class="ok">One timed test a day</span>` : '')
-          : `<div class="k">THIS RUN</div>Net KPH <span class="y">${t >= W(13, '9,540') ? '9,540' : '…'}</span> · Accuracy <span class="y">${t >= W(13, '95.7%') ? '95.7%' : '…'}</span>`;
+          + (t >= W(18, 'one') ? `<br><span class="ok">One timed test a day</span>` : '')
+          : `<div class="k">THIS RUN</div>Net KPH <span class="y">${t >= W(14, '9,540') ? '9,540' : '…'}</span> · Accuracy <span class="y">${t >= W(14, '95.7%') ? '95.7%' : '…'}</span>`;
       }
     },
   };
