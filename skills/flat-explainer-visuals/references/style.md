@@ -30,6 +30,11 @@
 - **Don't over-zoom.** Every character in a shot shows their whole head (and the hand doing the action), and every hero object shows whole. A face or a machine is never cropped by the frame edge. Camera pushes stay gentle (≤ 8%). For a freeze-frame or detail moment, frame the pair (who and what) at medium scale (person 0.6–0.9) and point at the detail with a label, a reticle or a beam, rather than filling the screen with one part of it.
 - Leave a margin of about 60 px at the sides for text that must be read. Art can bleed off every edge.
 
+## Composition (1920x1080, long form)
+- Thirds: the character holds one third (head at about y 560, scale 0.82) and the idea fills the other two thirds. Two people stand side by side at scale 0.5. Wide and landscape-native shots use the full width.
+- Fill the frame to the bottom edge here too.
+- Captions are 46 px Fredoka along the bottom. Keep faces and key numbers above y 880, and leave about 90 px of title-safe margin at the sides.
+
 ## Type
 - Labels are flat rectangles (radius 8) with a triangle pointer, Fredoka 700 at 44–64 px. The big chapter word ("Step one") is white Fredoka 700 at 92 px at the top. A headline is italic Fredoka in an accent colour.
 - Numbers on devices use IBM Plex Mono 700.

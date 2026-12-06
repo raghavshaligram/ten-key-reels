@@ -1,0 +1,25 @@
+{
+ "id": "f1long",
+ "title": "Why F1 drivers wear a six-point seat belt (long-form sample: cold open + chapter 1)",
+ "format": "long",
+ "voice": "Jessica",
+ "model": "eleven_v3",
+ "tight": true,
+ "gap": 0.3,
+ "gap_chapter": 1.4,
+ "tail": 1.5,
+ "cast": { "Nia": { "voice": "Jessica", "stability": 0.5 } },
+ "captions": [["six-point", "6-point"], ["five times", "5 times"], ["five g", "5 g"]],
+ "sources": ["https://f1chronicle.com/the-formula-1-six-point-safety-harness", "https://uk.sports.yahoo.com/news/under-the-hood-why-dont-f1-cars-have-airbags-094055275.html"],
+ "chapters": [
+  { "id": "cold", "name": "", "lines": [
+   { "who": "Nia", "tag": "curious", "say": "An F1 car brakes so hard, the driver is thrown forward with five times their own weight." },
+   { "who": "Nia", "tag": "warm", "say": "So how do they stay in the seat? Six straps, and one buckle." }
+  ] },
+  { "id": "ch1", "name": "Five g", "lines": [
+   { "who": "Nia", "tag": "serious", "say": "Under hard braking, an F1 driver feels around five g." },
+   { "who": "Nia", "tag": "serious", "say": "Without a belt, they'd slide into the steering wheel at the very first corner." },
+   { "who": "Nia", "tag": "warm", "say": "That's why every car has a six-point harness." }
+  ] }
+ ]
+}

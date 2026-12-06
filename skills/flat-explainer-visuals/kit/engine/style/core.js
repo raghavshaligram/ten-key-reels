@@ -1,5 +1,5 @@
 // core.js — colour, shading, glow, chunky objects, type and motion helpers for the flat explainer style.
-// Everything returns SVG strings for a 1080x1920 frame (or 1920x1080) and is a pure function of time.
+// Everything returns SVG strings for the frame FX.W x FX.H (1080x1920 Shorts or 1920x1080 long form) and is a pure function of time.
 // The engine provides: AMP(who,t), SPEAKER(t), W(line,word), LINE(i), ASSET, eo, eio, bk, pop, cl, rnd.
 window.FX = window.FX || {};
 (() => {
@@ -41,11 +41,11 @@ window.FX = window.FX || {};
   // radial gradient fill; returns [defs, 'url(#id)']
   X.rad = (a, b, cx = 50, cy = 42, r = 75) => { const id = X.uid(); return [`<defs><radialGradient id="${id}" cx="${cx}%" cy="${cy}%" r="${r}%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>`, `url(#${id})`]; };
   X.lin = (a, b, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = X.uid(); return [`<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`, `url(#${id})`]; };
-  X.bgRad = (a, b, cx = 50, cy = 42, r = 75, W = 1080, H = 1920) => { const [d, u] = X.rad(a, b, cx, cy, r); return d + `<rect width="${W}" height="${H}" fill="${u}"/>`; };
-  X.bgLin = (a, b, W = 1080, H = 1920) => { const [d, u] = X.lin(a, b); return d + `<rect width="${W}" height="${H}" fill="${u}"/>`; };
+  X.bgRad = (a, b, cx = 50, cy = 42, r = 75, W = X.W || 1080, H = X.H || 1920) => { const [d, u] = X.rad(a, b, cx, cy, r); return d + `<rect width="${W}" height="${H}" fill="${u}"/>`; };
+  X.bgLin = (a, b, W = X.W || 1080, H = X.H || 1920) => { const [d, u] = X.lin(a, b); return d + `<rect width="${W}" height="${H}" fill="${u}"/>`; };
   // soft glow disc: the halo behind every hero object
   X.halo = (x, y, r, c, o = .55) => { const id = X.uid(); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset=".55" stop-color="${c}" stop-opacity="${o * .35}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>`; };
-  X.backdrop = (theme = 'purple', hx = 540, hy = 900, hr = 620, W = 1080, H = 1920) => { const [a, b, h] = X.THEME[theme] || X.THEME.purple; return X.bgRad(a, b, 50, 44, 74, W, H) + X.halo(hx, hy, hr, h, .45); };
+  X.backdrop = (theme = 'purple', hx = (X.W || 1080) / 2, hy = (X.H || 1920) * .47, hr = Math.min(X.W || 1080, X.H || 1920) * .58, W = X.W || 1080, H = X.H || 1920) => { const [a, b, h] = X.THEME[theme] || X.THEME.purple; return X.bgRad(a, b, 50, 44, 74, W, H) + X.halo(hx, hy, hr, h, .45); };
   // neon: draw any svg twice, blurred underneath, for glowing figures (x-ray bodies, map coasts, hot spots)
   X.neon = (inner, c, blur = 14, o = .9) => { const id = X.uid(); return `<defs><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><g filter="url(#${id})" opacity="${o}" style="color:${c}">${inner}</g>${inner}`; };
 
@@ -66,12 +66,12 @@ window.FX = window.FX || {};
   X.tag = (t, at, x, y, txt, col, fs = 50, dir = 'down') => { if (t < at - .02) return ''; const k = eo((t - at) / .28), w = txt.length * fs * .56 + 56, h = fs * 1.55;
     const tri = { down: `<path d="M-18 ${h / 2 - 2} L18 ${h / 2 - 2} L0 ${h / 2 + 22}Z"/>`, up: `<path d="M-18 ${-h / 2 + 2} L18 ${-h / 2 + 2} L0 ${-h / 2 - 22}Z"/>`, left: `<path d="M${-w / 2 + 2} -16 L${-w / 2 + 2} 16 L${-w / 2 - 22} 0Z"/>`, right: `<path d="M${w / 2 - 2} -16 L${w / 2 - 2} 16 L${w / 2 + 22} 0Z"/>` }[dir] || '';
     return `<g transform="translate(${x},${y + (1 - k) * 30})" opacity="${k}" fill="${col}"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="8"/>${tri}<text y="${fs * .36}" font-size="${fs}" text-anchor="middle" fill="#fff">${txt}</text></g>`; };
-  X.title = (t, at, txt, col = '#fff', y = 330, fs = 92, x = 540) => { const k = eo((t - at) / .35); return `<text x="${x}" y="${y + (1 - k) * 24}" font-size="${fs}" text-anchor="middle" fill="${col}" opacity="${k}" style="paint-order:stroke" stroke="#000" stroke-opacity=".12" stroke-width="10">${txt}</text>`; };
+  X.title = (t, at, txt, col = '#fff', y = X.LAND ? 150 : 330, fs = 92, x = (X.W || 1080) / 2) => { const k = eo((t - at) / .35); return `<text x="${x}" y="${y + (1 - k) * 24}" font-size="${fs}" text-anchor="middle" fill="${col}" opacity="${k}" style="paint-order:stroke" stroke="#000" stroke-opacity=".12" stroke-width="10">${txt}</text>`; };
   // big bold headline in a colour (like "GOOD NEWS!"), slight italic
-  X.headline = (t, at, txt, col = X.P.rust, y = 300, fs = 110) => { const k = pop(t, at); return X.sc(540, y, k, `<text y="0" font-size="${fs}" text-anchor="middle" fill="${col}" font-style="italic">${txt}</text>`); };
+  X.headline = (t, at, txt, col = X.P.rust, y = 300, fs = 110) => { const k = pop(t, at); return X.sc((X.W || 1080) / 2, y, k, `<text y="0" font-size="${fs}" text-anchor="middle" fill="${col}" font-style="italic">${txt}</text>`); };
   X.check = (t, at, x, y, k = 1, col = X.P.green) => t < at ? '' : X.sc(x, y, pop(t, at) * k, `<path d="M-40 0 L-10 32 L44 -34" stroke="${col}" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
   X.xMark = (t, at, x, y, r = 46) => t < at ? '' : X.sc(x, y, pop(t, at), `<circle r="${r}" fill="#fff"/><path d="M${-r * .4} ${-r * .4} L${r * .4} ${r * .4} M${r * .4} ${-r * .4} L${-r * .4} ${r * .4}" stroke="${X.P.red}" stroke-width="${r * .26}" stroke-linecap="round"/>`);
-  X.numberDiscs = (t, at, n = 3, y = 430, gap = .2, cols = [X.P.yel, X.P.lime, X.P.cyan, X.P.pink]) => Array.from({ length: n }, (_, i) => { const a = at + i * gap; if (t < a) return ''; const x = 540 + (i - (n - 1) / 2) * 290;
+  X.numberDiscs = (t, at, n = 3, y = 430, gap = .2, cols = [X.P.yel, X.P.lime, X.P.cyan, X.P.pink]) => Array.from({ length: n }, (_, i) => { const a = at + i * gap; if (t < a) return ''; const x = (X.W || 1080) / 2 + (i - (n - 1) / 2) * 290;
     return X.sc(x, y, pop(t, a), `<circle cx="10" cy="12" r="100" fill="#000" opacity=".2"/><circle r="100" fill="${cols[i % cols.length]}"/><circle r="100" fill="none" stroke="#fff" stroke-width="10" opacity=".5"/><text y="44" font-size="128" text-anchor="middle" fill="${X.P.ink}">${i + 1}</text>`); }).join('');
   X.questions = (t, at, x = 720, y = 300, n = 3) => t < at - .1 ? '' : Array.from({ length: n }, (_, i) => X.sc(x + i * 110, y + (i % 2) * 90 + Math.sin(t * 3 + i) * 12, pop(t, at + i * .15), `<circle r="54" fill="${[X.P.yel, X.P.cyan, X.P.lime][i % 3]}"/><text y="27" font-size="76" text-anchor="middle" fill="${X.P.ink}">?</text>`, (i - 1) * 10)).join('');
   // burst lines around a point (alarm, glow, realisation)
@@ -87,10 +87,23 @@ window.FX = window.FX || {};
     return Array.isArray(cur) ? cur.map((v, j) => X.lerp(prev[j], v, k)) : X.lerp(prev, cur, k); };
   // which key of a track is active, and how far into it (for switching poses/expressions)
   X.key = (tr, t) => { if (!Array.isArray(tr) || !Array.isArray(tr[0])) return { v: tr, prev: tr, k: 1, at: 0 }; let i = 0; for (let k = 0; k < tr.length; k++) if (t >= tr[k][0]) i = k; return { v: tr[i][1], prev: tr[Math.max(0, i - 1)][1], k: i === 0 ? 1 : cl((t - tr[i][0]) / .3), at: tr[i][0] }; };
-  // camera inside a scene: from [cx, cy, zoom] to [cx, cy, zoom] over d seconds (frame is 1080x1920)
-  X.cam = (lt, from, to, d, inner, W = 1080, H = 1920) => { const k = eio(lt / d), cx = X.lerp(from[0], to[0], k), cy = X.lerp(from[1], to[1], k), z = X.lerp(from[2], to[2], k); return `<g transform="translate(${W / 2},${H / 2}) scale(${z}) translate(${-cx},${-cy})">${inner}</g>`; };
+  // camera inside a scene: from [cx, cy, zoom] to [cx, cy, zoom] over d seconds (frame = FX.W x FX.H)
+  X.cam = (lt, from, to, d, inner, W = X.W || 1080, H = X.H || 1920) => { const k = eio(lt / d), cx = X.lerp(from[0], to[0], k), cy = X.lerp(from[1], to[1], k), z = X.lerp(from[2], to[2], k); return `<g transform="translate(${W / 2},${H / 2}) scale(${z}) translate(${-cx},${-cy})">${inner}</g>`; };
   // pop in / slide in / drop in wrappers
   X.popIn = (t, at, x, y, inner, d = .35) => t < at - .01 ? '' : X.sc(x, y, pop(t, at, d), inner);
   X.slideIn = (t, at, dx, dy, inner, d = .4) => t < at - .01 ? '' : `<g transform="translate(${(1 - eo((t - at) / d)) * dx},${(1 - eo((t - at) / d)) * dy})" opacity="${cl((t - at) / .15)}">${inner}</g>`;
   X.fadeIn = (t, at, inner, d = .3) => t < at - .01 ? '' : `<g opacity="${cl((t - at) / d)}">${inner}</g>`;
+})();
+
+// ── orientation: standard framings and long-form chapter cards ─────────────────────────────────
+(() => {
+  const X = window.FX;
+  // person head centre [x, y, scale] / robot screen centre for each kind of shot, for the current orientation.
+  // Landscape keeps the character on one third and leaves the other two thirds for the idea (prop, app, map).
+  X.frames = () => X.LAND
+    ? { close: [560, 560, .82], closeRight: [1360, 560, .82], medium: [520, 470, .55], twoLeft: [600, 600, .5], twoRight: [1320, 600, .5], fullY: 430, fullK: .36, floor: 1000, prop: [1300, 560], robotClose: [560, 520, .62] }
+    : { close: [540, 800, 1.22], closeRight: [540, 800, 1.22], medium: [540, 760, .8], twoLeft: [310, 900, .7], twoRight: [770, 1000, .45], fullY: 860, fullK: .42, floor: 1640, prop: [540, 1000], robotClose: [540, 760, .98] };
+  // chapter card for long form: dims the frame, "CHAPTER n" + title, in at `at`, out at `out`
+  X.chapterCard = (t, at, out, n, title, accent = X.P.orange) => { if (t < at || t > out + .3) return ''; const k = Math.min(eo((t - at) / .3), 1 - eo((t - out) / .3)), W = X.W, H = X.H;
+    return `<g opacity="${k}"><rect width="${W}" height="${H}" fill="#0d0a14" opacity=".78"/><g transform="translate(${W / 2},${H / 2}) scale(${1.04 - .04 * k})"><text y="-70" font-size="40" text-anchor="middle" fill="${accent}" letter-spacing="14">CHAPTER ${n}</text><text y="60" font-size="${X.LAND ? 120 : 96}" text-anchor="middle" fill="#fff4e6">${title}</text><rect x="-80" y="110" width="160" height="10" rx="5" fill="${accent}"/></g></g>`; };
 })();

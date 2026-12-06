@@ -69,3 +69,15 @@ Close-up: `robotAt(t, 540, 760, .98)` on `deskTop(1420)`.
 | `ring(cx, cy, R, frac, label, col, rest, hole)`, `pieTimer(cx, cy, R, frac, label)`, `gauge(t, at, cx, cy, label, col, val)`, `counter(t, x, y, digits, prog, frame)` | Values. |
 | `barChart(t, rise, frac, barLabel, lineAt, lineLabel, col)`, `lineChart(x, y, w, h, pts, prog, labels, col)`, `calendar(t, lt, head, days, ticks, lt0, circleAt, y)` | Charts. |
 | `atom(t, x, y, r, a, b, orbit)`, `skeleton(t, c, body)` | Science. |
+
+## Orientation, captions, scenes, sound
+| | |
+|---|---|
+| `FX.W`, `FX.H`, `FX.LAND` | The frame size and orientation (from `"format"` in `script.json`). Kit backgrounds use them by default. |
+| `FX.frames()` | Standard framings for the current orientation: `close`, `closeRight`, `medium`, `twoLeft`, `twoRight`, `fullY`, `fullK`, `floor`, `prop` and `robotClose`. |
+| `FX.chapterCard(t, at, out, n, title, accent)` | A long-form chapter card. |
+| `FILM.caption = { size, font: 'Bold' (Anton) or 'Round' (Fredoka), weight, upper, stroke, strokeW, pill, y }` | An optional caption style; the default is small, white, rounded and shadowed. |
+| scene `{ at, draw, push: false }` | Turns off the slow push-in for that scene (needed for a seamless loop's last scene). |
+| robot spec `head: 'box', 'round', 'hood' (stealthy) or 'dome' (see-through, gears)`, `eyes: 'pill', 'round' or 'squint'` | Gives each machine a distinct silhouette. |
+| robot state `jitter: 0..1` (or a track) | Makes the chest needle shake (alarm). |
+| `engine/sfx.py` | The sound kit: `thud`, `clack`, `whoosh`, `blip`, `slap`, `warn_buzz`, `buzzer`, `stamp`, `chime`, `servo_hum`, `visor_blip`, `ice`, `breaker`, `power_down`, `ping`, `riser`, `zip_servo`, `zap`, `ratchet`, `ding`, `heartbeat`, plus music beds `music_gameshow`, `music_dark` and `music_drive`. Use `Track(dur).add(t, sound, gain)` and `.silence(t0, t1)`; `words(dir)` gives `W()`; `mix(dir, sfx, music)` produces the voice, ducked music and SFX at -14 LUFS / -1 dBTP. Each video's `sound.py` places the events (see the examples). |

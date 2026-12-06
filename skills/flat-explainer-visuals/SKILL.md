@@ -1,6 +1,6 @@
 ---
 name: flat-explainer-visuals
-description: The flat illustrated explainer style, drawn and animated in code - how to draw any person (faces, hands, hair, clothes, poses, expressions, lip sync), machines, objects, rooms, skies, maps and glowing science visuals, with the colours, light, grain and motion of the approved look. Use for the visuals of any video in this style; the characters come from each story.
+description: The flat illustrated explainer style, drawn and animated in code for 9:16 Shorts and 16:9 long-form videos - how to draw any person (faces, hands, hair, clothes, poses, expressions, lip sync), machines, objects, rooms, skies, maps and glowing science visuals, with the colours, light, grain and motion of the approved look. Use for the visuals of any video in this style; the characters come from each story.
 ---
 
 # Flat illustrated explainer: the style
@@ -47,6 +47,20 @@ Copy `kit/` into a work folder and run `sh setup.sh` there. It needs Node 20+, P
 5. **Check stills.** Run `node engine/render.cjs videos/<name> stills 1,4,7,...` (one late moment per scene) and Read `sheet.jpg`. Go through the checklist in `style.md`, fix, and repeat.
 6. **Render.** `node engine/render.cjs videos/<name> full --jobs 3` writes `out_1080x1920.mp4`. Pull 3 or 4 frames with ffmpeg and look at them.
 7. **Grow the style.** If something isn't in the kit, draw it with the recipes in `drawing.md`. If it will be reused, add it to `style/*.js` and to `gallery/film.js`, then re-render `references/style-sheet.jpg`.
+
+## Long form (16:9)
+The same kit draws 1920×1080 videos. Put `"format": "long"` in `script.json`; `render.cjs` then renders 1920×1080, and the engine, backgrounds, rooms, sky, cuts, grain and captions follow the frame size (`FX.W`, `FX.H`, `FX.LAND`). The approved sample is `kit/example/longform-f1` (a cold open plus chapter 1).
+- **Script:** one chapter per section, each with a short `name` (these become the YouTube chapters), and `"gap_chapter": 1.4` to leave room for the chapter card. Open with a 15–30 s cold open that states the promise, then 5–8 chapters, then a recap. Keep the rhythm of a Short inside each chapter: a new visual every 4–8 s.
+- **Composition (landscape):** the character holds one third and the idea (prop, app, map, chart) fills the other two. Use the framings from `FX.frames()`:
+  - close-up: `close`, head at (560, 560), scale 0.82, or `closeRight`
+  - two people: `twoLeft` and `twoRight`
+  - prop shot: the prop centred near (1300, 560)
+  - wide shot: floor line at y ≈ 1000
+  - Landscape-native shots (a car on a track, a map, a crowd, a lab bench) use the full width.
+- **Chapter cards:** `FX.chapterCard(t, at, out, n, title)` in the pause before each chapter.
+- **Captions:** smaller (46 px) along the bottom (around y 930–980). Keep faces and key numbers above y 880. Long form has no phone-UI zones; leave about 90 px of title-safe margin at the sides.
+- **Sound:** `engine/sfx.py` makes the music bed and sound effects in code. For long form, give each chapter its own music bed, put a whoosh and a soft blip on each chapter card, and use fewer, smaller sound effects than a Short.
+- **Render:** `node engine/render.cjs videos/<name> full --jobs 3` writes `out_1920x1080.mp4`, at about 6–8 minutes of rendering per minute of video. Check one chapter's stills before the full render. Video parts are split by chapter, so the YouTube chapter timestamps come from the chapter starts in `timeline.json`.
 
 ## Honesty
 - Numbers on screen come from a real run of the app or from the app's own pages.
