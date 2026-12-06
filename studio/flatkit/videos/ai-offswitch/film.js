@@ -58,9 +58,9 @@
     { at: W(0, 'cheated') - .15, draw: (lt, t) => whip(lt, `<rect width="1080" height="1920" fill="#14161d"/>` + X.halo(540, 1000, 800, AMBER, .3) + consoleOff(540, 1330, 1.25, 0, 1) + X.tag(t, W(0, 'move') - .1, 540, 380, 'MOVE 1', AMBER, 70, 'none')) },
     // 2 GAME_RULES — three planets in domes, SCORE: 0, Maya holds up the remote
     { at: st(1) - .1, draw: (lt, t) => { let o = stage(t); const xs = [200, 540, 880], bots = [HUSH, GLASS, WARDEN];
-      xs.forEach((x, i) => { o += X.robotAt(t, x, 930, .25, bots[i], { mood: i === 2 ? 'angry' : 'happy', arm: 'rest' }) + planet(x, 1300, .72, {}) + (t >= W(1, 'planet') - .2 + i * .12 ? score(x, 640, 0) : ''); });
-      o += X.tag(t, W(1, 'cool') - .1, 540, 380, 'Cool the planet', P.cyan, 60, 'none');
-      if (t >= W(1, 'maya') - .2) { const k = .5, mx = 880 - (1 - eo((t - W(1, 'maya') + .2) / .4)) * -400; o += X.personAt(t, mx, 1080, k, MAYA, { expr: 'smug', pose: 'raise' }) + remote(mx + 370 * k, 1080 - 150 * k, .7, 0, 10) + X.tag(t, W(1, 'off') - .05, mx - 170, 900, 'OFF switch', OFFRED, 44, 'right'); }
+      xs.forEach((x, i) => { o += X.robotAt(t, x, 760, .21, bots[i], { mood: i === 2 ? 'angry' : 'happy', arm: 'rest' }) + planet(x, 1040, .6, {}) + (t >= W(1, 'planet') - .2 + i * .12 ? score(x, 540, 0) : ''); });
+      o += X.tag(t, W(1, 'cool') - .1, 540, 330, 'Cool the planet', P.cyan, 60, 'none');
+      if (t >= W(1, 'maya') - .2) { const k = .44, my = 1330 + (1 - eo((t - W(1, 'maya') + .2) / .4)) * 700, hx = 540 + 375 * k, hy = my - 140 * k; o += X.personAt(t, 540, my, k, MAYA, { expr: 'smug', pose: 'raise' }) + remote(hx, hy, .62, 0, 10) + X.tag(t, W(1, 'off') - .05, hx + 10, hy - 170, 'OFF switch', OFFRED, 44, 'down'); }
       return o; } },
     // 3 ELIMINATION_RULE — the HUD bar slams on
     { at: st(2) - .1, draw: (lt, t) => { const tv = Math.max(12, 70 - cl((t - W(2, 'drops')) / 1) * 58), sl = W(2, 'eliminated') - .25, k = cl((t - sl) / .15);
