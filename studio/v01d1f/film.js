@@ -87,12 +87,27 @@
     if (mood === 'panicked' || mood === 'nervous') o += `<path d="M236 -150 Q262 -100 246 -76 Q226 -64 216 -90 Q214 -116 236 -150Z" fill="#bfe8ff"/>`;
     o += `</g>`;
     // arms / hands by mood
-    const sleeve = (x1, y1, x2, y2, c) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="150" stroke-linecap="round"/>`;
-    const hand = (x, y, r = 0) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-58" y="-70" width="116" height="140" rx="56" fill="${P.skin}"/><rect x="-58" y="-70" width="40" height="140" rx="20" fill="${P.skinS}" opacity=".5"/></g>`;
-    if (mood === 'panicked' || mood === 'shocked') { const w = Math.sin(t * 9) * 10; o += sleeve(-400, 1000, -380, 420, P.jacketS) + hand(-340, 230 + w, -16) + sleeve(400, 1000, 380, 420, P.jacketS) + hand(340, 230 - w, 16); }
-    else if (mood === 'curious' || mood === 'skeptical' || mood === 'hopeful') o += sleeve(360, 1050, 190, 520, P.jacketS) + hand(140, 330, -24);
-    else if (mood === 'determined') { const p = Math.sin(t * 5) * 14; o += sleeve(380, 1000, 400, 640, P.jacketS) + `<g transform="translate(400,${500 + p})"><rect x="-75" y="-75" width="150" height="150" rx="50" fill="${P.skin}"/><path d="M-50 -30 L50 -30 M-50 5 L50 5 M-50 40 L50 40" stroke="${P.skinS}" stroke-width="10" stroke-linecap="round"/></g>`; }
-    else o += sleeve(-380, 880, 250, 800, P.jacketS) + hand(310, 790, 70) + sleeve(380, 940, -250, 880, P.jacket) + hand(-310, 870, -70);
+    // arms: a jacket sleeve (shoulder -> elbow -> wrist) with a sage cuff, then a hand with fingers
+    const arm = (pts, c) => { const d = 'M' + pts.map((q) => q.join(' ')).join(' L'), w = pts[pts.length - 1], v = pts[pts.length - 2], ang = Math.atan2(w[1] - v[1], w[0] - v[0]);
+      const cx = w[0] - Math.cos(ang) * 30, cy = w[1] - Math.sin(ang) * 30;
+      return `<path d="${d}" stroke="${c}" stroke-width="140" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".07" transform="translate(-26,-10)"/>` +
+        `<line x1="${cx}" y1="${cy}" x2="${w[0] + Math.cos(ang) * 6}" y2="${w[1] + Math.sin(ang) * 6}" stroke="${P.hood}" stroke-width="150" stroke-linecap="butt"/>`; };
+    // open hand, fingers pointing "up" in its own frame; s = 1 right hand, -1 left hand
+    const openHand = (x, y, r, sgn = 1) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${sgn},1)">` +
+      [[-42, -78, 70], [-14, -96, 84], [14, -96, 84], [42, -82, 72]].map(([fx, fy, l]) => `<rect x="${fx - 15}" y="${fy}" width="30" height="${l}" rx="15" fill="${P.skin}"/>`).join('') +
+      `<rect x="-62" y="-40" width="124" height="120" rx="48" fill="${P.skin}"/><rect x="-62" y="-40" width="34" height="120" rx="17" fill="${P.skinS}" opacity=".45"/>` +
+      `<rect x="-26" y="-18" width="32" height="96" rx="16" fill="${P.skin}" transform="rotate(-48 -60 40) translate(-62,10)"/>` +
+      `<path d="M-30 -12 L-30 6 M0 -16 L0 4 M30 -12 L30 6" stroke="${P.skinS}" stroke-width="6" stroke-linecap="round" opacity=".6"/></g>`;
+    const fist = (x, y, r = 0) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-70" y="-62" width="140" height="124" rx="46" fill="${P.skin}"/><rect x="-70" y="-62" width="38" height="124" rx="19" fill="${P.skinS}" opacity=".45"/>
+      <path d="M-40 -60 L-40 -20 M-6 -62 L-6 -20 M28 -60 L28 -20" stroke="${P.skinS}" stroke-width="7" stroke-linecap="round"/><rect x="-60" y="4" width="96" height="34" rx="17" fill="${P.skinS}" opacity=".55"/></g>`;
+    const AD = '#8a4122', AF = '#d67a4a';   // sleeves: darker than the jacket behind, or lighter in front, so the arm reads
+    if (mood === 'panicked' || mood === 'shocked') { const w = Math.sin(t * 9) * 8;
+      o += arm([[-330, 560], [-450, 760], [-370, 470 + w]], AD) + openHand(-362, 385 + w, -12, -1);
+      o += arm([[330, 560], [450, 760], [370, 470 - w]], AD) + openHand(362, 385 - w, 12, 1); }
+    else if (mood === 'curious' || mood === 'skeptical' || mood === 'hopeful') o += arm([[340, 600], [380, 860], [190, 470]], AD) + fist(160, 385, -18);
+    else if (mood === 'determined') { const p = Math.sin(t * 5) * 12; o += arm([[300, 600], [420, 800], [330, 500 + p]], AD) + fist(325, 400 + p, 6); }
+    else { o += arm([[-360, 560], [-390, 640], [200, 590]], AD) + fist(240, 585, 90);
+      o += arm([[360, 600], [370, 800], [-200, 770]], AF) + fist(-240, 768, -90); }
     return o + '</g>';
   }
   const devAt = (t, x, y, k, mood, look) => sc(x, y, k, dev(t, mood, look));
