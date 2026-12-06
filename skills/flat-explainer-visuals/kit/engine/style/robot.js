@@ -22,7 +22,7 @@
     // body
     if (spec.body !== 'none') {
       o += X.box(-250, 360, 500, 470, 70, c, cS, 30) + `<rect x="-90" y="300" width="180" height="80" rx="20" fill="${cD}"/>`;
-      if ((spec.body || 'gauge') === 'gauge') { const ang = -60 + (talking ? a * 120 : 8 + Math.sin(t * 2) * 6);
+      if ((spec.body || 'gauge') === 'gauge') { const jit = X.track(state.jitter || 0, t), ang = -60 + (talking ? a * 120 : 8 + Math.sin(t * 2) * 6) + jit * (Math.sin(t * 97) * 22 + Math.sin(t * 61) * 14);   // jitter: a shaking needle (alarm)
         o += `<rect x="-190" y="420" width="380" height="200" rx="26" fill="${cD}"/><rect x="-176" y="432" width="352" height="176" rx="20" fill="#f6f1e4"/>`;
         for (let i = 0; i <= 6; i++) { const q = (-60 + i * 20) * Math.PI / 180; o += `<line x1="${Math.sin(q) * 120}" y1="${590 - Math.cos(q) * 120}" x2="${Math.sin(q) * 140}" y2="${590 - Math.cos(q) * 140}" stroke="#c9c2b0" stroke-width="8" stroke-linecap="round"/>`; }
         o += `<line x1="0" y1="590" x2="${Math.sin(ang * Math.PI / 180) * 118}" y2="${590 - Math.cos(ang * Math.PI / 180) * 118}" stroke="#ef4b4b" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="592" r="26" fill="${cS}"/>`;
@@ -34,14 +34,25 @@
     o += `<g transform="rotate(${tilt} 0 200)">`;
     if (spec.antenna !== false) o += `<rect x="-10" y="-410" width="20" height="130" rx="10" fill="${cD}"/>` + X.halo(0, -420, 110, acc, .6) + `<circle cx="0" cy="-420" r="38" fill="${acc}"/><circle cx="-11" cy="-432" r="11" fill="#fff" opacity=".7"/>`;
     if (spec.ears !== false) o += `<rect x="-372" y="-60" width="70" height="140" rx="30" fill="${acc}"/><rect x="302" y="-60" width="90" height="140" rx="30" fill="${cD}"/>`;
-    if (spec.head === 'round') o += `<circle cx="34" cy="10" r="330" fill="${cS}"/><circle cx="0" cy="-10" r="330" fill="${c}"/><path d="M-250 -180 A300 300 0 0 1 20 -320" stroke="#fff" stroke-width="26" fill="none" opacity=".25" stroke-linecap="round"/>`;
+    const hd = spec.head || 'box';
+    if (hd === 'hood') { const hc = X.shade(c, .45);   // stealthy: a hood around a round head, narrow visor
+      o += `<path d="M-420 300 Q-470 -480 0 -500 Q470 -480 420 300 Q300 200 260 40 Q240 -280 0 -290 Q-240 -280 -260 40 Q-300 200 -420 300Z" fill="${hc}"/><path d="M200 -470 Q470 -400 420 300 Q330 220 290 120Z" fill="${X.shade(hc, .2)}"/>`;
+      o += `<circle cx="0" cy="-10" r="270" fill="${c}"/><path d="M-200 -170 A260 260 0 0 1 40 -270" stroke="#fff" stroke-width="22" fill="none" opacity=".25" stroke-linecap="round"/>`;
+      o += `<rect x="-215" y="-130" width="430" height="230" rx="110" fill="${cD}"/><rect x="-200" y="-118" width="400" height="206" rx="100" fill="${scr}"/>`; }
+    else if (hd === 'dome') { const id = X.uid();   // honest: a see-through dome showing its gears
+      o += `<rect x="-300" y="120" width="600" height="110" rx="40" fill="${cS}"/><rect x="-300" y="120" width="600" height="40" rx="20" fill="${cH}"/>`;
+      o += `<clipPath id="${id}"><path d="M-290 150 L-290 -20 A290 290 0 0 1 290 -20 L290 150Z"/></clipPath><g clip-path="url(#${id})"><rect x="-300" y="-320" width="600" height="480" fill="${X.light(c, .5)}" opacity=".35"/>` +
+        [[-110, -150, 110, 1], [110, -40, 90, -1.4], [-60, 70, 70, 1.8]].map(([gx, gy, gr, sp]) => `<g transform="translate(${gx},${gy}) rotate(${t * 60 * sp})"><circle r="${gr}" fill="${X.shade(c, .3)}" opacity=".8"/>${Array.from({ length: 8 }, (_, k) => `<rect x="-14" y="${-gr - 20}" width="28" height="34" rx="6" fill="${X.shade(c, .3)}" opacity=".8" transform="rotate(${k * 45})"/>`).join('')}<circle r="${gr * .35}" fill="${cH}"/></g>`).join('') + `</g>`;
+      o += `<path d="M-290 150 L-290 -20 A290 290 0 0 1 290 -20 L290 150" fill="none" stroke="${cH}" stroke-width="16"/><path d="M-220 -120 A250 250 0 0 1 -60 -260" stroke="#fff" stroke-width="26" fill="none" opacity=".6" stroke-linecap="round"/>`; }
+    else { if (hd === 'round') o += `<circle cx="34" cy="10" r="330" fill="${cS}"/><circle cx="0" cy="-10" r="330" fill="${c}"/><path d="M-250 -180 A300 300 0 0 1 20 -320" stroke="#fff" stroke-width="26" fill="none" opacity=".25" stroke-linecap="round"/>`;
     else o += X.box(-320, -300, 640, 560, 96, c, cS, 34, .25) + X.screw(-262, -242, 16, cD, cH) + X.screw(262, -242, 16, cD, cH) + X.screw(-262, 202, 16, cD, cH) + X.screw(262, 202, 16, cD, cH);
-    o += `<rect x="-250" y="-200" width="500" height="370" rx="70" fill="${cD}"/><rect x="-236" y="-188" width="472" height="346" rx="60" fill="${scr}"/><path d="M-200 -188 L-20 -188 L-180 158 L-236 158 L-236 -150Z" fill="#fff" opacity=".05"/>`;
+    o += `<rect x="-250" y="-200" width="500" height="370" rx="70" fill="${cD}"/><rect x="-236" y="-188" width="472" height="346" rx="60" fill="${scr}"/><path d="M-200 -188 L-20 -188 L-180 158 L-236 158 L-236 -150Z" fill="#fff" opacity=".05"/>`; }
     for (const x of [-110, 110]) {
       o += X.halo(x, -50, 110, led, .35);
       if (mood === 'happy') o += `<path d="M${x - 48} -20 Q${x} -100 ${x + 48} -20" stroke="${led}" stroke-width="30" fill="none" stroke-linecap="round"/>`;
       else if (mood === 'sad') o += `<path d="M${x - 48} -70 Q${x} -10 ${x + 48} -70" stroke="${led}" stroke-width="26" fill="none" stroke-linecap="round" transform="rotate(${x < 0 ? -8 : 8} ${x} -50)"/>`;
       else if (mood === 'angry') o += `<path d="M${x - 46} ${x < 0 ? -100 : -70} L${x + 46} ${x < 0 ? -70 : -100} L${x + 40} -10 L${x - 40} -10Z" fill="${led}"/>`;
+      else if (spec.eyes === 'squint') o += `<rect x="${x - 58}" y="-40" width="116" height="30" rx="15" fill="${led}" transform="rotate(${x < 0 ? 8 : -8} ${x} -25)"/>`;
       else if (X.blink(t, 1.8)) o += `<rect x="${x - 46}" y="-50" width="92" height="18" rx="9" fill="${led}"/>`;
       else if (mood === 'surprised' || spec.eyes === 'round') o += `<circle cx="${x}" cy="-50" r="${mood === 'surprised' ? 62 : 50}" fill="${led}"/><circle cx="${x + 14}" cy="-70" r="13" fill="#fff" opacity=".7"/>`;
       else o += `<rect x="${x - 38}" y="-110" width="76" height="120" rx="38" fill="${led}"/><circle cx="${x + 12}" cy="-82" r="12" fill="#fff" opacity=".7"/>`;

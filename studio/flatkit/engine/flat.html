@@ -7,6 +7,7 @@
 @font-face{font-family:Inter;font-weight:800;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
 @font-face{font-family:Round;font-weight:600;src:url(../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2)}
 @font-face{font-family:Round;font-weight:700;src:url(../node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2)}
+@font-face{font-family:Bold;font-weight:400;src:url(../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
 @font-face{font-family:Mono;font-weight:700;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2)}
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#1b1450}
 svg{position:absolute;left:0;top:0} text{font-family:Round;font-weight:700}
@@ -54,13 +55,17 @@ const s = document.createElement('script'); s.src = D.film; s.onload = async () 
     // zoom-through cut: the old scene rushes forward and fades while the new one settles in
     const k = i > 0 ? cl((t - cut) / X) : 1;
     const draw = (sc, lt) => `<g>${sc.draw(lt, t)}</g>`;
-    const push = (lt) => 1 + Math.min(lt, 6) * .012;            // slow push in every scene
+    const push = (lt) => S[i].push === false ? 1 : 1 + Math.min(lt, 6) * .012;            // slow push in every scene (scene.push = false turns it off, e.g. for a loop's last scene)
     const A = $('a'), B = $('b');
     B.innerHTML = draw(S[i], t - cut); B.style.transform = `scale(${push(t - cut) * (0.86 + 0.14 * eio(k))})`; B.style.opacity = eo(k * 1.6); B.style.transformOrigin = '540px 900px';
     if (prev && k < 1) { A.innerHTML = draw(prev, t - prev.at); A.style.transform = `scale(${push(t - prev.at) * (1 + 0.9 * eio(k))})`; A.style.opacity = 1 - eo(k); A.style.transformOrigin = '540px 900px'; A.style.display = ''; }
     else A.style.display = 'none';
     document.body.appendChild(B); document.body.appendChild(A); document.body.appendChild($('grain')); document.body.appendChild($('vig')); document.body.appendChild($('cap')); grain(t);   // the old scene on top while it rushes out
-    $('cap').innerHTML = caption(t); if (F.capY) $('cap').style.top = F.capY(t) + 'px';
+    const CO = F.caption;   // optional caption style: { size, font, upper, stroke, pill, y }
+    if (CO) { const c = $('cap'); c.style.font = `${CO.weight || 400} ${CO.size || 78}px ${CO.font || 'Bold'}`; c.style.textTransform = CO.upper ? 'uppercase' : 'none'; c.style.letterSpacing = CO.spacing || '.01em';
+      if (CO.stroke) { c.style.webkitTextStroke = `${CO.strokeW || 10}px ${CO.stroke}`; c.style.paintOrder = 'stroke fill'; c.style.textShadow = '0 6px 10px rgba(0,0,0,.55)'; }
+      const txt = caption(t); c.innerHTML = txt && CO.pill ? `<span style="display:inline-block;padding:6px 30px 10px;border-radius:26px;background:rgba(6,9,19,.5)">${txt}</span>` : txt; c.style.top = ((CO.y || 1480) - (CO.size || 78) * .6) + 'px'; }
+    else { $('cap').innerHTML = caption(t); if (F.capY) $('cap').style.top = F.capY(t) + 'px'; }
     await document.fonts.ready;
   }; };
 const $ = (id) => document.getElementById(id);
