@@ -47,7 +47,13 @@
     else { if (hd === 'round') o += `<circle cx="34" cy="10" r="330" fill="${cS}"/><circle cx="0" cy="-10" r="330" fill="${c}"/><path d="M-250 -180 A300 300 0 0 1 20 -320" stroke="#fff" stroke-width="26" fill="none" opacity=".25" stroke-linecap="round"/>`;
     else o += X.box(-320, -300, 640, 560, 96, c, cS, 34, .25) + X.screw(-262, -242, 16, cD, cH) + X.screw(262, -242, 16, cD, cH) + X.screw(-262, 202, 16, cD, cH) + X.screw(262, 202, 16, cD, cH);
     o += `<rect x="-250" y="-200" width="500" height="370" rx="70" fill="${cD}"/><rect x="-236" y="-188" width="472" height="346" rx="60" fill="${scr}"/><path d="M-200 -188 L-20 -188 L-180 158 L-236 158 L-236 -150Z" fill="#fff" opacity=".05"/>`; }
-    for (const x of [-110, 110]) {
+    // single-eye faces: 'visor' = one glowing slit, 'lens' = a camera lens with a shutter (closes when sad/off)
+    if (spec.eyes === 'visor') { const on = mood !== 'sad'; o += (on ? X.halo(0, -50, 260, led, .45) : '') + `<rect x="-200" y="-78" width="400" height="56" rx="28" fill="${on ? led : '#2a2d36'}"/>` + (on ? `<rect x="-160" y="-70" width="120" height="14" rx="7" fill="#fff" opacity=".5"/>` : '') + (mood === 'angry' && on ? `<path d="M-210 -120 L-40 -80 M210 -120 L40 -80" stroke="${scr}" stroke-width="26" stroke-linecap="round"/>` : ''); }
+    else if (spec.eyes === 'lens') { const sh = mood === 'sad' ? 1 : mood === 'angry' ? .55 : X.blink(t, 2.3) ? 1 : .2 + .08 * Math.sin(t * 3), hr = Math.max(.1, 100 * (1 - sh));
+      o += `<circle cx="0" cy="-40" r="122" fill="#14161d"/>` + (sh < 1 ? X.halo(0, -40, 170, led, .4) : '') + `<circle cx="0" cy="-40" r="100" fill="${led}"/><circle cx="0" cy="-40" r="40" fill="#14161d"/><circle cx="18" cy="-60" r="13" fill="#fff" opacity=".7"/>` +
+        `<path d="M-100 -40 A100 100 0 1 0 100 -40 A100 100 0 1 0 -100 -40Z M${-hr} -40 A${hr} ${hr} 0 1 1 ${hr} -40 A${hr} ${hr} 0 1 1 ${-hr} -40Z" fill="${X.shade(c, .5)}" fill-rule="evenodd"/>` +
+        Array.from({ length: 6 }, (_, k) => { const a = k * Math.PI / 3 + sh; return `<line x1="${Math.cos(a) * hr}" y1="${-40 + Math.sin(a) * hr}" x2="${Math.cos(a + .9) * 100}" y2="${-40 + Math.sin(a + .9) * 100}" stroke="${X.shade(c, .65)}" stroke-width="5"/>`; }).join(''); }
+    else for (const x of [-110, 110]) {
       o += X.halo(x, -50, 110, led, .35);
       if (mood === 'happy') o += `<path d="M${x - 48} -20 Q${x} -100 ${x + 48} -20" stroke="${led}" stroke-width="30" fill="none" stroke-linecap="round"/>`;
       else if (mood === 'sad') o += `<path d="M${x - 48} -70 Q${x} -10 ${x + 48} -70" stroke="${led}" stroke-width="26" fill="none" stroke-linecap="round" transform="rotate(${x < 0 ? -8 : 8} ${x} -50)"/>`;
