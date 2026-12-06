@@ -15,6 +15,7 @@ svg{position:absolute;left:0;top:0} text{font-family:Round;font-weight:700}
 </style></head><body>
 <svg id="a" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><svg id="b" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
 <canvas id="grain" width="1080" height="1920" style="position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:overlay;opacity:.1"></canvas><div id="vig" style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)"></div><div id="cap"></div>
+<script src="flatkit.js"></script>
 <script>
 const D = window.__DATA; const LINES = D.timeline.chapters.flatMap((c) => c.lines);
 window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word); return ws[n].t0; };
