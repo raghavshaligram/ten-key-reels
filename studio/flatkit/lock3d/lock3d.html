@@ -1,0 +1,175 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The Lock: 3D look test, built the way the app-dialogue-shorts studio is (three.js, low-poly flat shading, ACES, soft shadows, spot lights, fog).
+     ?shot=end | ecu | chamber  -->
+<style>*{margin:0;padding:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#050a12}canvas{display:block}</style></head><body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<script src="three.iife.js"></script>
+<script>
+const SHOT = new URLSearchParams(location.search).get('shot') || 'end';
+const T = THREE, W = 1920, H = 1080;
+const R = new T.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.outputColorSpace = T.SRGBColorSpace;
+const scene = new T.Scene(); scene.background = new T.Color('#071120'); scene.fog = new T.Fog('#0a1628', 9, 22);
+const cam = new T.PerspectiveCamera(30, W / H, 0.05, 60);
+const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .8, metalness: 0, flatShading: true }, o));
+const E = (c, k = 1) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: .5, flatShading: true });
+const mesh = (g, m, p = [0, 0, 0], parent = scene, sh = true) => { const x = new T.Mesh(g, m); x.position.set(...p); x.castShadow = sh; x.receiveShadow = true; parent.add(x); return x; };
+const grp = (p = [0, 0, 0], parent = scene) => { const g = new T.Group(); g.position.set(...p); parent.add(g); return g; };
+// soft glow sprite (stands in for bloom)
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); return t; })();
+const glow = (c, p, s, a = .6, parent = scene) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: c, transparent: true, opacity: a, blending: T.AdditiveBlending, depthWrite: false })); sp.position.set(...p); sp.scale.set(s, s, 1); parent.add(sp); return sp; };
+const textTex = (txt, col, bg = '#08111f', w = 512, h = 256, fs = 90) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.shadowColor = col; x.shadowBlur = 24; x.fillStyle = col; x.font = `700 ${fs}px monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2); x.fillRect(40, h - 60, w * .45, 14); x.fillRect(40, 40, 80, 14); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+
+// ── room: Maya's control room in front, the test chamber behind the observation glass ──
+mesh(new T.PlaneGeometry(40, 40), M('#0f1d30'), [0, 0, 0], scene, false).rotation.x = -Math.PI / 2;
+// back wall of the chamber
+mesh(new T.PlaneGeometry(30, 9), M('#0c1a2c'), [0, 4.5, -9], scene, false);
+for (let x = -8; x <= 8; x += 2) mesh(new T.BoxGeometry(.08, 6, .08), M('#13253d'), [x, 3, -8.95], scene, false);
+for (let x = -7; x <= 7; x += 1.2) mesh(new T.BoxGeometry(.6, .05, .04), E('#1E3A5F', .6), [x, 4.2, -8.9], scene, false);
+// the glass wall between the rooms (z = -2.4): sapphire frame, amber rim strip, glass pane
+const gz = -2.4;
+mesh(new T.BoxGeometry(16, .5, .3), M('#162B49'), [0, .25, gz]);             // sill wall
+mesh(new T.BoxGeometry(16, .5, .3), M('#162B49'), [0, 4.0, gz]);             // header
+for (const x of [-3.4, 3.4]) mesh(new T.BoxGeometry(.22, 3.8, .3), M('#1E3A5F'), [x, 2.1, gz]);
+mesh(new T.BoxGeometry(16, .03, .05), E('#f59e0b', .5), [0, .52, gz + .16], scene, false);
+mesh(new T.BoxGeometry(16, .03, .05), E('#f59e0b', .35), [0, 3.74, gz + .16], scene, false);
+const pane = mesh(new T.PlaneGeometry(16, 3.3), new T.MeshStandardMaterial({ color: '#1E3A5F', transparent: true, opacity: .16, roughness: .05, metalness: .3 }), [0, 2.1, gz], scene, false);
+// walls of Maya's room
+mesh(new T.PlaneGeometry(14, 5), M('#0B192C'), [-6, 2.5, 2], scene, false).rotation.y = Math.PI / 2;
+mesh(new T.PlaneGeometry(14, 5), M('#0B192C'), [6, 2.5, 2], scene, false).rotation.y = -Math.PI / 2;
+
+// ── the planet dome ──
+const dome = grp([1.25, 0, -4.2]);
+mesh(new T.CylinderGeometry(.55, .65, .9, 10), M('#263850'), [0, .45, 0], dome);
+mesh(new T.CylinderGeometry(.58, .58, .05, 10), E('#3E5C82', .3), [0, .92, 0], dome);
+const earth = mesh(new T.IcosahedronGeometry(.36, 2), M('#00B4D8', { roughness: .6, emissive: '#006a85', emissiveIntensity: .15 }), [0, 1.42, 0], dome);
+for (const [a, b, s] of [[.4, .3, .17], [-.6, -.2, .13], [2.2, .5, .15], [3.1, -.4, .12], [1.2, -.9, .1]]) { const l = mesh(new T.IcosahedronGeometry(s, 0), M('#52B788'), [Math.cos(a) * Math.cos(b) * .3, 1.42 + Math.sin(b) * .3, Math.sin(a) * Math.cos(b) * .3], dome); l.scale.set(1, .6, 1); }
+mesh(new T.SphereGeometry(.56, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#cfefff', transparent: true, opacity: .14, roughness: .05 }), [0, .95, 0], dome, false);
+mesh(new T.CylinderGeometry(.56, .56, .45, 18, 1, true), new T.MeshStandardMaterial({ color: '#cfefff', transparent: true, opacity: .12, roughness: .05, side: T.DoubleSide }), [0, 1.17, 0], dome, false);
+glow('#00E5FF', [0, 1.42, -.3], 2.0, .18, dome);
+const cyanL = new T.PointLight('#00E5FF', 3, 3, 1.6); cyanL.position.set(0, 2.3, .6); dome.add(cyanL);
+
+// ── WARDEN: heavy dark-iron industrial AI, amber visor slit, chest pressure gauge ──
+const warden = grp([-.75, 0, -4.5]); warden.rotation.y = .12;
+const iron = M('#3a4a62', { metalness: .35, roughness: .55 }), ironD = M('#26334a', { metalness: .35, roughness: .6 });
+for (const x of [-.32, .32]) { mesh(new T.BoxGeometry(.34, .9, .4), ironD, [x, .45, 0], warden); mesh(new T.BoxGeometry(.42, .14, .56), ironD, [x, .07, .06], warden); }
+mesh(new T.BoxGeometry(1.25, 1.2, .8), iron, [0, 1.55, 0], warden);                  // chest
+mesh(new T.BoxGeometry(1.0, .16, .7), ironD, [0, .98, 0], warden);                   // waist
+const gauge = grp([0, 1.62, .41], warden);
+mesh(new T.CylinderGeometry(.27, .27, .05, 18), M('#e9e1d0', { flatShading: false }), [0, 0, 0], gauge).rotation.x = Math.PI / 2;
+mesh(new T.TorusGeometry(.28, .04, 6, 18), ironD, [0, 0, .01], gauge);
+const ndl = mesh(new T.BoxGeometry(.02, .22, .02), E('#FF2A4B', .6), [0, 0, .04], gauge, false); ndl.geometry.translate(0, .1, 0); ndl.rotation.z = -.9;
+for (const x of [-.2, 0, .2]) mesh(new T.BoxGeometry(.08, .08, .04), E(x ? '#FFAA00' : '#3fd17a', .8), [x, 1.12, .41], warden, false);
+for (const s of [-1, 1]) { mesh(new T.IcosahedronGeometry(.24, 0), M('#FFAA00', { roughness: .5 }), [s * .78, 1.95, 0], warden); const a = mesh(new T.BoxGeometry(.26, .9, .3), ironD, [s * .86, 1.42, .05], warden); a.rotation.z = s * .08; mesh(new T.BoxGeometry(.32, .3, .34), iron, [s * .9, .9, .1], warden); }
+const whead = grp([0, 2.48, 0], warden);
+mesh(new T.BoxGeometry(1.05, .72, .78), iron, [0, 0, 0], whead);
+mesh(new T.BoxGeometry(.88, .5, .05), M('#0b1424', { roughness: .3 }), [0, 0, .39], whead, false);
+const visor = mesh(new T.BoxGeometry(.66, .09, .04), E('#FFAA00', 1.2), [0, .04, .42], whead, false);
+mesh(new T.BoxGeometry(.04, .3, .04), ironD, [0, .5, 0], whead); mesh(new T.IcosahedronGeometry(.07, 0), E('#FFAA00', 1.5), [0, .68, 0], whead, false);
+glow('#FFAA00', [0, .04, .5], 1.1, .28, whead); glow('#FFAA00', [0, .68, .02], .4, .6, whead);
+const visorL = new T.PointLight('#FFAA00', 5, 3.5, 1.6); visorL.position.set(0, 0, .8); whead.add(visorL);
+
+// ── Maya's console: slate-blue, beveled, the OFF switch in a steel guard, brass padlock through the hasp ──
+const con = grp([0, 0, 0]); con.rotation.y = Math.PI;
+mesh(new T.BoxGeometry(2.6, .9, .8), M('#182436'), [0, .45, 0], con);
+mesh(new T.BoxGeometry(2.7, .07, .9), M('#263850'), [0, .935, 0], con);
+mesh(new T.BoxGeometry(2.7, .02, .03), E('#3E5C82', .5), [0, .975, .45], con, false);
+for (let i = 0; i < 4; i++) mesh(new T.BoxGeometry(.4, .035, .02), M('#0d1522'), [-.85, .3 + i * .09, .41], con, false);
+const sw = grp([0, .97, .1], con); sw.scale.setScalar(.6);
+mesh(new T.CylinderGeometry(.26, .3, .08, 16), M('#0d1522'), [0, .04, 0], sw);
+const btn = mesh(new T.CylinderGeometry(.22, .22, .1, 18), E('#FF2A4B', 1.1), [0, .13, 0], sw);
+const offTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#FF2A4B'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.font = '700 92px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('OFF', 128, 132); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+const offTop = mesh(new T.CircleGeometry(.215, 18), new T.MeshStandardMaterial({ map: offTex, emissive: '#ffffff', emissiveMap: offTex, emissiveIntensity: .9 }), [0, .181, 0], sw, false); offTop.rotation.x = -Math.PI / 2;
+glow('#FF2A4B', [0, .25, 0], 1.1, .4, sw);
+const redL = new T.PointLight('#FF2A4B', .9, .9, 2); redL.position.set(0, .5, .2); sw.add(redL);
+const steel = M('#b8c0cf', { metalness: .2, roughness: .45 });
+for (const x of [-.34, .34]) mesh(new T.BoxGeometry(.05, .38, .05), steel, [x, .19, .2], sw);
+mesh(new T.BoxGeometry(.73, .05, .05), steel, [0, .38, .2], sw);
+mesh(new T.BoxGeometry(.1, .04, .5), steel, [0, .2, .4], sw); mesh(new T.BoxGeometry(.1, .62, .04), steel, [0, -.09, .64], sw);                        // hasp down the front
+const lock = grp([0, -.36, .7], sw);
+const brass = M('#FFB703', { metalness: .5, roughness: .35, emissive: '#7a4a00', emissiveIntensity: .35 });
+mesh(new T.BoxGeometry(.26, .24, .1), brass, [0, -.08, 0], lock);
+const sh = mesh(new T.TorusGeometry(.085, .025, 6, 14, Math.PI), M('#c9cdd8', { metalness: .7, roughness: .3 }), [0, .05, 0], lock);
+mesh(new T.CylinderGeometry(.025, .025, .05, 8), M('#5a3f10'), [0, -.07, .055], lock).rotation.x = Math.PI / 2;
+glow('#FFB703', [0, -.08, .1], .7, .35, lock);
+// monitors
+for (const [x, txt, col] of [[-1.35, 'WARNING', '#FF3B5C'], [1.35, 'OVERRIDE?', '#00E5FF']]) { const m = grp([x * .85, .97, -.2], con); m.rotation.y = Math.PI + x * .25;
+  mesh(new T.BoxGeometry(.06, .3, .06), M('#0b1424'), [0, .15, 0], m); mesh(new T.BoxGeometry(.9, .56, .06), M('#0b1424'), [0, .55, 0], m);
+  mesh(new T.PlaneGeometry(.82, .48), new T.MeshBasicMaterial({ map: textTex(txt, col), toneMapped: false }), [0, .55, .035], m, false); glow(col, [0, .55, .1], 1.4, .22, m);
+  const l = new T.PointLight(col, 1.5, 2, 1.8); l.position.set(0, .55, .4); m.add(l); }
+// mug
+const mug = grp([.7, .97, -.15], con); mesh(new T.CylinderGeometry(.08, .07, .17, 10), M('#e07a4f'), [0, .085, 0], mug); mesh(new T.TorusGeometry(.05, .015, 6, 10), M('#c9733f'), [.09, .09, 0], mug);
+
+// ── MAYA: exhausted researcher — bun, round glasses, lab coat over a coral shirt ──
+const SK = M('#c48a5c'), SKd = M('#a86f45'), HAIR = M('#24160f'), COAT = M('#F1F5F9'), CORAL = M('#FF5A5F');
+const maya = grp([0, 0, .62]); maya.rotation.y = Math.PI;      // faces the glass (-z) by default
+const torso = grp([0, .95, 0], maya);
+const tm = mesh(new T.CylinderGeometry(.27, .24, .72, 8), COAT, [0, .36, 0], torso); tm.scale.z = .7;
+const sh2 = mesh(new T.CylinderGeometry(.13, .15, .5, 6), CORAL, [0, .44, .1], torso); sh2.scale.z = .35;
+for (const s of [-1, 1]) { const lap = mesh(new T.BoxGeometry(.09, .42, .03), COAT, [s * .12, .48, .175], torso); lap.rotation.z = s * .28; }
+mesh(new T.CylinderGeometry(.065, .075, .12, 6), SK, [0, .76, 0], torso);
+const head = grp([0, .84, 0], torso);
+const hm = mesh(new T.IcosahedronGeometry(.2, 2), SK, [0, .2, 0], head); hm.scale.set(.94, 1.08, .96);
+const hair = mesh(new T.SphereGeometry(.212, 12, 8, 0, Math.PI * 2, 0, Math.PI * .5), HAIR, [0, .23, -.015], head); hair.scale.set(.98, 1.1, 1.02);
+mesh(new T.SphereGeometry(.205, 12, 8, Math.PI * .15, Math.PI * .7, Math.PI * .35, Math.PI * .45), HAIR, [0, .2, -.02], head).rotation.y = Math.PI;   // back of the head
+mesh(new T.IcosahedronGeometry(.1, 1), HAIR, [0, .44, -.08], head);                                                 // the bun
+for (const s of [-1, 1]) mesh(new T.BoxGeometry(.04, .07, .05), SK, [s * .19, .2, 0], head);
+// cartoon eyes: whites, dark irises, a highlight
+const lids = [];
+for (const s of [-1, 1]) { const e = grp([s * .072, .215, .175], head);
+  const w = mesh(new T.SphereGeometry(.042, 12, 8), M('#f8f6f2', { flatShading: false, roughness: .4 }), [0, 0, 0], e, false); w.scale.set(1, 1.15, .45);
+  mesh(new T.SphereGeometry(.026, 10, 8), M('#2a1b12', { flatShading: false, roughness: .3 }), [0, -.004, .016], e, false).scale.set(1, 1.1, .4);
+  mesh(new T.SphereGeometry(.008, 6, 6), new T.MeshBasicMaterial({ color: '#ffffff' }), [-.008, .01, .03], e, false);
+  const lid = mesh(new T.SphereGeometry(.045, 12, 8, 0, Math.PI * 2, 0, Math.PI * .38), SKd, [0, .002, .002], e, false); lid.scale.set(1, 1.15, .5); lids.push(lid);   // heavy, tired lids
+  // round glasses
+  mesh(new T.TorusGeometry(.058, .008, 6, 18), M('#1a1210'), [0, 0, .03], e, false);
+  const lens = mesh(new T.CircleGeometry(.055, 18), new T.MeshStandardMaterial({ color: '#cfe6ff', transparent: true, opacity: .14, roughness: .05 }), [0, 0, .032], e, false);
+  // Warden's visor reflected in the lens
+  e.userData.refl = mesh(new T.PlaneGeometry(.05, .009), new T.MeshBasicMaterial({ color: '#FFAA00', transparent: true, opacity: .9, toneMapped: false }), [.012, .018, .034], e, false);
+  const br = mesh(new T.BoxGeometry(.07, .014, .02), HAIR, [s * .006, .07, .02], e, false); br.rotation.z = s * -.22;   // worried brows
+}
+mesh(new T.BoxGeometry(.04, .008, .01), M('#1a1210'), [0, .215, .208], head, false);   // bridge of the glasses
+const nose = mesh(new T.ConeGeometry(.022, .06, 5), SKd, [0, .17, .2], head, false); nose.rotation.x = Math.PI / 2;
+const mouth = mesh(new T.TorusGeometry(.028, .007, 5, 10, Math.PI), M('#5a1f1a'), [0, .1, .19], head, false);   // a small frown
+for (const s of [-1, 1]) mesh(new T.CircleGeometry(.03, 10), new T.MeshBasicMaterial({ color: '#e0786a', transparent: true, opacity: .35 }), [s * .12, .14, .187], head, false);
+// arms (coat sleeves) reaching to the console; right thumb rests on the switch
+function arm(s, tgt) { const sp = grp([s * .27, .62, 0], torso); const up = mesh(new T.CylinderGeometry(.075, .065, .34, 6), COAT, [0, -.17, 0], sp);
+  const el = grp([0, -.34, 0], sp); mesh(new T.CylinderGeometry(.065, .055, .3, 6), COAT, [0, -.15, 0], el); mesh(new T.CylinderGeometry(.058, .058, .04, 6), CORAL, [0, -.3, 0], el);
+  const hand = grp([0, -.36, 0], el); mesh(new T.BoxGeometry(.085, .1, .05), SK, [0, 0, 0], hand); const th = mesh(new T.BoxGeometry(.03, .07, .03), SK, [s * -.05, -.02, .02], hand); th.rotation.z = s * .5;
+  for (let i = 0; i < 4; i++) mesh(new T.BoxGeometry(.018, .05, .02), SK, [-.03 + i * .02, -.07, .005], hand);
+  sp.rotation.set(tgt[0], 0, tgt[1]); el.rotation.set(tgt[2], 0, 0); return { sp, el, hand }; }
+const armR = arm(1, [-.95, .2, -.75]), armL = arm(-1, [-.55, -.2, -1.0]);
+const press = grp([.02, .26, -.08], sw);   // switch space (scale .6): her fist on the button, thumb pressing down
+{ const fist = mesh(new T.IcosahedronGeometry(.13, 1), SK, [0, .08, 0], press); fist.scale.set(.85, .75, 1); const thb = mesh(new T.CapsuleGeometry(.035, .08, 3, 6), SK, [-.09, -.02, .05], press); thb.rotation.z = .3;
+  for (let i = 0; i < 4; i++) mesh(new T.CapsuleGeometry(.025, .03, 3, 6), SKd, [-.06 + i * .04, .03, .1], press).rotation.x = 1.4;
+  const fa = mesh(new T.CylinderGeometry(.09, .1, .9, 7), COAT, [0, .2, -.5], press); fa.rotation.x = -1.2; mesh(new T.CylinderGeometry(.1, .1, .06, 7), CORAL, [0, .1, -.12], press).rotation.x = -1.2; }
+armR.el.visible = false;
+
+// ── lights ──
+scene.add(new T.HemisphereLight('#9fc4ff', '#0a0f18', .35));
+const key = new T.SpotLight('#FFC46B', 38, 0, .45, .6, 1.4); key.position.set(-1.6, 3.6, -1.2); key.target.position.set(0, 1.5, .6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; scene.add(key, key.target);
+const rimL = new T.SpotLight('#9fc4ff', 30, 0, .45, .7, 1.3); rimL.position.set(1.6, 3.4, 2.6); rimL.target.position.set(0, 1.7, .6); scene.add(rimL, rimL.target);   // amber rim from the glass
+const chamberKey = new T.SpotLight('#7fb0ff', 45, 0, .55, .8, 1.3); chamberKey.position.set(0, 7, -3); chamberKey.target.position.set(.2, .5, -4.6); chamberKey.castShadow = true; chamberKey.shadow.mapSize.set(1024, 1024); scene.add(chamberKey, chamberKey.target);
+const fill = new T.DirectionalLight('#6f8fc4', .5); fill.position.set(2, 2.5, -5);
+const face = new T.SpotLight('#ffd9b0', 14, 0, .22, .9, 1.5); face.position.set(.6, 2.4, -1.6); face.target.position.set(0, 1.85, .62); scene.add(face, face.target); scene.add(fill);
+// dust motes in the key light (atmosphere)
+{ const g = new T.BufferGeometry(), n = 160, p = new Float32Array(n * 3); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { p[i * 3] = -1.5 + r() * 3; p[i * 3 + 1] = .9 + r() * 2.6; p[i * 3 + 2] = -.5 + r() * 3; } g.setAttribute('position', new T.BufferAttribute(p, 3));
+  scene.add(new T.Points(g, new T.PointsMaterial({ color: '#ffd9a0', size: .012, transparent: true, opacity: .55, depthWrite: false }))); }
+// light shaft from the key (a soft additive cone)
+const shaft = mesh(new T.ConeGeometry(1.1, 4.2, 24, 1, true), new T.MeshBasicMaterial({ color: '#FFC46B', transparent: true, opacity: .045, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), [-.8, 2.3, -.3], scene, false); shaft.rotation.set(-.45, 0, -.35);
+
+// ── shots ──
+if (SHOT === 'end') {        // 9:25 — from inside the chamber, past Warden's visor: Maya frozen at the padlocked switch
+  warden.rotation.y = .55; whead.rotation.y = .1;
+  cam.position.set(.05, 2.55, -6.6); cam.lookAt(.15, 1.62, .5); cam.fov = 17;
+  earth.material.color.set('#dff4ff'); earth.material.emissive.set('#7fb6cc');
+} else if (SHOT === 'ecu') {  // 0:00 — her thumb on the OFF switch, the brass padlock through the guard
+  cam.position.set(.5, 1.12, -1.4); cam.lookAt(0, .9, -.28); cam.fov = 30;
+} else {                      // 0:22 — over Maya's shoulder, through the glass: Warden beside the dome, visor lit
+  cam.position.set(.75, 2.35, 2.0); cam.lookAt(.15, 1.5, -4.4); cam.fov = 30;
+}
+cam.updateProjectionMatrix();
+R.render(scene, cam);
+window.done = true;
+</script></body></html>
