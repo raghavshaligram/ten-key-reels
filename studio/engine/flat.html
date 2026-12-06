@@ -17,6 +17,10 @@ svg{position:absolute;left:0;top:0} text{font-family:Inter;font-weight:800}
 const D = window.__DATA; const LINES = D.timeline.chapters.flatMap((c) => c.lines);
 window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word); return ws[n].t0; };
 window.LINE = (i) => LINES[i];
+window.AMP = (who, t) => { const a = (D.amp || {})[who]; if (!a || !a.length) return 0; return a[Math.min(a.length - 1, Math.max(0, Math.floor(t * 30)))] || 0; };   // mouth openness per speaker
+window.SPEAKER = (t) => { const l = LINES.find((l) => t >= l.start - .05 && t <= l.end + .1); return l ? l.who : null; };
+window.ASSET = D.assets || {};   // real screenshots (paths usable in <image href>)
+window.KEYWORDS = [];
 window.cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 window.eo = (x) => 1 - Math.pow(1 - cl(x), 3);                          // ease out
 window.eio = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -26,10 +30,12 @@ window.rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return
 function caption(t) {
   const L = LINES.find((l) => t >= l.start - .05 && t <= l.end + .2); if (!L) return '';
   const ph = []; let c = []; L.words.forEach((w, i) => { c.push(w); if (/[.,:?!]$/.test(w.w) || c.length >= 3 || i === L.words.length - 1) { ph.push(c); c = []; } });
-  let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q; return p.map((w) => w.w).join(' ');
+  let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q;
+  const kw = (F && F.keywords) || []; return p.map((w) => { const n = w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, ''); return kw.includes(n) || /^[A-Z]{2,}[?!.,]*$/.test(w.w) && !/^KPH/.test(w.w) ? `<span style="color:#ffd23f">${w.w}</span>` : w.w; }).join(' ');
 }
 let F;
-const s = document.createElement('script'); s.src = D.film; s.onload = () => { F = window.FILM;
+const PRE = Object.values(D.assets || {}).map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });   // screenshots used in <image> must be loaded before the first frame
+const s = document.createElement('script'); s.src = D.film; s.onload = async () => { await Promise.all(PRE); F = window.FILM;
   window.render = async function (t) {
     const S = F.scenes; let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].at) i = k;
     const X = .38, cut = S[i].at, prev = S[i - 1];
@@ -42,7 +48,7 @@ const s = document.createElement('script'); s.src = D.film; s.onload = () => { F
     if (prev && k < 1) { A.innerHTML = draw(prev, t - prev.at); A.style.transform = `scale(${push(t - prev.at) * (1 + 0.9 * eio(k))})`; A.style.opacity = 1 - eo(k); A.style.transformOrigin = '540px 900px'; A.style.display = ''; }
     else A.style.display = 'none';
     document.body.appendChild(B); document.body.appendChild(A); document.body.appendChild($('cap'));   // the old scene on top while it rushes out
-    $('cap').textContent = caption(t);
+    $('cap').innerHTML = caption(t); if (F.capY) $('cap').style.top = F.capY(t) + 'px';
     await document.fonts.ready;
   }; };
 const $ = (id) => document.getElementById(id);
