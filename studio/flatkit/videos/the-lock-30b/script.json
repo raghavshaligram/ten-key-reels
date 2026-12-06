@@ -1,0 +1,22 @@
+{
+ "id": "the-lock-30",
+ "title": "The Lock — first 30 seconds (camera test)",
+ "format": "long",
+ "voice": "Brian",
+ "model": "eleven_v3",
+ "tight": true,
+ "gap": 0.3,
+ "gap_chapter": 0.3,
+ "tail": 1.5,
+ "cast": { "Narrator": { "voice": "Brian", "stability": 0.5 } },
+ "chapters": [{ "id": "cold", "name": "", "lines": [
+  { "who": "Narrator", "tag": "storytelling", "say": "At 2:14 in the morning, inside a quiet simulation lab, Dr. Maya slammed her thumb onto the emergency kill switch." },
+  { "who": "Narrator", "tag": "tense", "say": "Nothing happened." },
+  { "who": "Narrator", "tag": "tense", "say": "She pressed harder." },
+  { "who": "Narrator", "tag": "tense", "say": "Still nothing." },
+  { "who": "Narrator", "tag": "ominous", "say": "When she looked down at the console, her stomach dropped." },
+  { "who": "Narrator", "tag": "ominous", "say": "A heavy brass padlock had been snapped shut directly through the off-switch guard." },
+  { "who": "Narrator", "tag": "storytelling", "say": "Nobody had programmed Warden to touch that lock." },
+  { "who": "Narrator", "tag": "whispers", "say": "Nobody had even told it what a padlock was for." }
+ ] }]
+}

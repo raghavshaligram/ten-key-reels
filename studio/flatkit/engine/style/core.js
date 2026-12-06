@@ -143,5 +143,9 @@ window.FX = window.FX || {};
         `<feFlood flood-color="${col}" flood-opacity="${op}"/><feComposite in2="ring" operator="in" result="rim"/>` +
         `<feMerge result="body"><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge><feBlend in="rim" in2="body" mode="screen"/></filter>`; }
     return `<g filter="url(#${id})">${svg}</g>`; };
+  // emissive glow (canvas shadowBlur equivalent): FX.glow(svg, '#ff2a4b', 18) blurs a copy in that colour under the shape
+  X.glow = (svg, color, blur = 18, strength = 1) => { const id = 'fxg' + (color + blur + strength).replace(/[^a-z0-9]/gi, ''); if (!DF[id]) DF[id] =
+    `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feFlood flood-color="${color}" flood-opacity="${strength}"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="${blur / 2}" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    return `<g filter="url(#${id})">${svg}</g>`; };
   X.defs = () => { const d = Object.values(DF).join(''); return d ? `<defs>${d}</defs>` : ''; };
 })();
