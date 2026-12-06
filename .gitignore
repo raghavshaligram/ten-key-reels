@@ -32,3 +32,4 @@ studio/flatkit/videos/*/voice/
 studio/flatkit/videos/*/parts_*/
 studio/flatkit/videos/*/stills/
 studio/flatkit/node_modules
+studio/flatkit/videos/*/render.log
