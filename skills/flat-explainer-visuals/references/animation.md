@@ -56,3 +56,32 @@ Keep camera moves slow and eased. Rely on the cut, not the camera, for fast ener
 - Change the scene every 2–4 s, and at least once per line. Cut on the key word, about 0.15 s before the line starts or before the word.
 - Alternate between a close-up, an idea shot, and a wider or two-character shot. Never put two idea shots with the same backdrop theme back to back.
 - Inside a long scene, add a second beat at about 60% of the way through: a label, a number landing, or a change of expression.
+
+## Camera rig: one continuous camera through a layered world
+This is how a long-form opening feels like film rather than slides (example: `kit/example/longform-camera-the-lock`).
+- **Build the set as a world** bigger than the frame, in layers with a depth each:
+  - background beyond the glass: 0.7
+  - walls: 0.9
+  - the subject: 1
+  - desk and props: 1.08
+  - dark foreground silhouettes: 1.5
+- **Draw through `FX.rig(cam, layers, vel, ref)`.** `ref` is the point where the layers line up, usually the middle of the set; to frame a point P on a layer of depth d, aim the camera at ref + (P − ref)/d.
+- **Drive the camera with `FX.path(keys, t)`.** Keys are `[time, [x, y, zoom, rot], ease]`, and each move fills the whole gap to its key. Eases:
+  - `io`: a smooth dolly
+  - `o`: snap in, settle
+  - `i`: accelerate into an impact
+  - `lin`: a constant drift
+  - `whip`: fast in the middle, for whip-pans
+- **Toolkit:**
+  - push-in, pull-back (crane), pan, tilt (between layers)
+  - whip-pan: a `whip` ease plus automatic motion blur from `FX.camVel`
+  - impact shake: `FX.shake(t, amp, at, decay)`, plus a constant 1–2 px handheld drift
+  - rack focus: animate a layer's `blur`
+  - dolly zoom (vertigo): zoom the camera in while the background layer's `zmul` shrinks
+- **Story rules:**
+  - Every move has a reason: follow the eye, reveal, or hit the beat.
+  - Cut or whip on the key word. Hold still on the silent beats ("Nothing happened.").
+  - Push in slowly on dread and pull back for scale.
+  - Move to the next subject along the set (tilt from the lock up to the AI) instead of cutting, so the viewer keeps their bearings.
+- Use one scene with `push: false` for the continuous shot, so the engine's own slow push stays out of the way.
+- **Rendering:** a blurred layer costs more, so keep blur on two layers at most.

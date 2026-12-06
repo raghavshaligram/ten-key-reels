@@ -107,3 +107,26 @@ window.FX = window.FX || {};
   X.chapterCard = (t, at, out, n, title, accent = X.P.orange) => { if (t < at || t > out + .3) return ''; const k = Math.min(eo((t - at) / .3), 1 - eo((t - out) / .3)), W = X.W, H = X.H;
     return `<g opacity="${k}"><rect width="${W}" height="${H}" fill="#0d0a14" opacity=".78"/><g transform="translate(${W / 2},${H / 2}) scale(${1.04 - .04 * k})"><text y="-70" font-size="40" text-anchor="middle" fill="${accent}" letter-spacing="14">CHAPTER ${n}</text><text y="60" font-size="${X.LAND ? 120 : 96}" text-anchor="middle" fill="#fff4e6">${title}</text><rect x="-80" y="110" width="160" height="10" rx="5" fill="${accent}"/></g></g>`; };
 })();
+
+// ── camera rig: a continuous camera over a layered world (parallax, depth of field, motion blur, shake) ─────────
+(() => {
+  const X = window.FX;
+  const EASE = { io: (k) => eio(k), o: (k) => eo(k), i: (k) => k * k * k, lin: (k) => k, whip: (k) => { k = cl(k); return k < .5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2; } };
+  // camera path: keys = [[time, [x, y, zoom, rot], ease?], ...]; the move between two keys uses the LATER key's ease and fills the whole gap
+  X.path = (keys, t) => { if (t <= keys[0][0]) return keys[0][1].slice(); for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b, e] = keys[i], k = (EASE[e || 'io'])((t - t0) / (t1 - t0));
+      return a.map((v, j) => X.lerp(v, b[j] ?? v, k)); } return keys[keys.length - 1][1].slice(); };
+  // handheld / impact shake: amp px, decays from `at` over `d` s (at = null -> constant handheld drift)
+  X.shake = (t, amp = 6, at = null, d = .5) => { const k = at == null ? 1 : t < at ? 0 : Math.exp(-(t - at) / d * 3); return [amp * k * (Math.sin(t * 47) + .5 * Math.sin(t * 89)), amp * k * (Math.cos(t * 53) + .5 * Math.sin(t * 71))]; };
+  // rig: draw layers [{ depth, svg, blur }] through camera cam = [x, y, zoom, rot] in WORLD coords.
+  // L.zmul scales one layer on its own (dolly-zoom: zoom the camera in while the background layer's zmul shrinks).
+  // depth 1 = the subject plane; < 1 = further away (moves and scales less); > 1 = closer (moves more). blur = depth-of-field px.
+  // ref = the world point where all layers line up (usually the middle of the set).
+  // vel = [vx, vy] camera speed in screen px/frame for motion blur (from X.camVel).
+  X.rig = (cam, layers, vel = [0, 0], ref = [0, 0]) => { const [cx, cy, z, rot = 0] = cam, W = X.W, H = X.H; let o = '';
+    for (const L of layers) { const d = L.depth ?? 1, zz = z * (1 + (d - 1) * .35) * (L.zmul || 1), px = ref[0] + (cx - ref[0]) * d, py = ref[1] + (cy - ref[1]) * d, mb = Math.min(30, Math.hypot(...vel) * d * .2), b = (L.blur || 0) + 0;
+      let f = ''; if (b > .3 || mb > 1.5) { const id = X.uid(), a = Math.atan2(vel[1], vel[0]); f = `<defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${(b + Math.abs(Math.cos(a)) * mb).toFixed(1)} ${(b + Math.abs(Math.sin(a)) * mb).toFixed(1)}"/></filter></defs>`; f += `<g filter="url(#${id})">`; }
+      o += `${f}<g transform="translate(${W / 2},${H / 2}) rotate(${rot}) scale(${zz}) translate(${-px},${-py})">${L.svg}</g>${f ? '</g>' : ''}`; }
+    return o; };
+  // camera speed in screen px per frame at time t (for motion blur), given a function cam(t)
+  X.camVel = (camAt, t) => { const a = camAt(t), b = camAt(t - 1 / 30); return [(a[0] - b[0]) * a[2], (a[1] - b[1]) * a[2]]; };
+})();

@@ -16,7 +16,7 @@
 // state (what they do; animate it per frame, every field can be a track [[time, value], ...]):
 //   expr    neutral|happy|grin|laugh|sad|worried|angry|surprised|shocked|skeptical|curious|smug|determined|nervous|sleepy|hopeful|panicked
 //   pose    down|crossed|palmsUp|chin|fistUp|point|pointUp|wave|shrug|hips|hold|present|raise  (or a custom {L, R} pose)
-//   look    -1..1 (eyes left/right)      walk  steps per second (0 = standing)      talk  override mouth 0..1
+//   look    -1..1 (eyes left/right)      lookY -1..1 (eyes up/down)      walk  steps per second (0 = standing)      talk  override mouth 0..1
 //   flip    true = mirrored (one-arm poses then use the left arm)
 //   holding (t) => svg drawn between the hands for pose 'hold' (a sign, a phone, a cup), origin at the hands
 (() => {
@@ -106,7 +106,7 @@
     const top = spec.top || { style: 'tee', color: '#a3b08a' }, outer = spec.outer, b = spec.build || 1;
     const legs = spec.legs || { color: '#3b4a6b', shoe: '#2a1b12' };
     const exK = X.key(state.expr || 'neutral', t), ex = EXPR[exK.v] || EXPR.neutral;
-    const look = X.track(state.look || 0, t), walk = X.track(state.walk || 0, t);
+    const look = X.track(state.look || 0, t), lookY = X.track(state.lookY || 0, t), walk = X.track(state.walk || 0, t);
     const voice = spec.voice, talking = voice && SPEAKER(t) === voice, a = state.talk != null ? X.track(state.talk, t) : talking ? AMP(voice, t) : 0, open = Math.min(1, a * 1.3);
     const breath = X.breath(t), nod = talking ? Math.sin(t * 7.3) * a * 6 : 0, tilt = ex.tilt || 0;
     const step = walk ? Math.sin(t * walk * Math.PI) : 0, bob = walk ? Math.abs(Math.cos(t * walk * Math.PI)) * -14 : 0;
@@ -148,7 +148,7 @@
     for (const x of [-126, 126]) {
       if (X.blink(t, (spec.blinkOff || .6)) || ex.e === 'closed') o += `<path d="M${x - 40} 36 Q${x} 50 ${x + 40} 36" stroke="${ec}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
       else if (ex.e === 'happy') o += `<path d="M${x - 42} 44 Q${x} -6 ${x + 42} 44" stroke="${ec}" stroke-width="18" fill="none" stroke-linecap="round"/>`;
-      else { o += `<circle cx="${x + look * 8}" cy="32" r="${46 * es}" fill="${ec}"/><circle cx="${x + look * 8 + 15 * es}" cy="${32 - 16 * es}" r="${12 * es}" fill="#fff" opacity=".85"/>`;
+      else { o += `<circle cx="${x + look * 8}" cy="${32 + lookY * 12}" r="${46 * es}" fill="${ec}"/><circle cx="${x + look * 8 + 15 * es}" cy="${32 + lookY * 12 - 16 * es}" r="${12 * es}" fill="#fff" opacity=".85"/>`;
         if (ex.e === 'half') o += `<rect x="${x - 56}" y="${-30}" width="112" height="${56}" fill="${skin}"/><path d="M${x - 50} 26 L${x + 50} 26" stroke="${ec}" stroke-width="10" stroke-linecap="round"/>`; }
     }
     // nose, cheeks
