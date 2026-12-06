@@ -1,27 +1,23 @@
-// <video name>: one scene per line (or per beat inside a long line), built from flatkit.js.
-// W(line, 'word') = the time that word is spoken (lowercase, caption spelling: '10-key', '9,540', '95%').
-// LINE(i).start / .end = a line's times. Scenes cut on { at }. Draw functions get (lt = time in scene, t = video time).
+// <video name>. The CAST lives here (characters belong to the story); the look comes from the style kit FX.
+// W(line, 'word') = when that word is spoken; LINE(i).start/.end; scenes cut on { at }; draw(lt = time in scene, t = video time).
 (() => {
-  const { P, sc, tag, title, numberDiscs, questions, check, xMark, room, deskTop, shadow, halo, hostClose, botClose, twoShot, propShot,
-    hostAt, botAt, laptop, urlBar, numpad, stopwatch, paperCard, tape, tapeRowY, ring, gauge, counter, barChart, calendar } = FK;
-  FK.cast.host = 'Dev'; FK.cast.bot = 'Kip';   // the "who" names in script.json
-  const st = (i) => LINE(i).start;
+  const X = FX, P = X.P, st = (i) => LINE(i).start;
+
+  // ── cast: describe each character once (see references/drawing.md for every option) ──
+  const ANA = { voice: 'Ana', skin: X.SKIN.peach, hair: { style: 'bob', color: X.HAIR.auburn, tails: true }, eyes: { color: '#7a7a3a' },
+    top: { style: 'sweater', color: '#e9a23b' }, outer: null };
+  const BOLT = { voice: 'Bolt', color: '#7aa0e8', accent: '#ff5aa0', head: 'round', body: 'grille' };
 
   window.FILM = {
-    keywords: [],            // leave empty: captions stay all white, like the reference
-    capY: () => 1500,        // caption baseline area; keep props' key content above ~1450
+    keywords: [],          // captions stay all white
+    capY: () => 1500,
     scenes: [
-      // 0 host's problem: close-up, the mood carries the emotion (and picks the arms)
-      hostClose(0, 'panicked'),
-      // a prop cut on the key noun of the same line
-      propShot(W(0, 'thing') - 0.2, 'purple', (lt, t) => sc(540, 920, .78, numpad(-300, -490, '')) + questions(t, W(0, 'what'))),
-      // 1 the bot answers on its desk
-      botClose(st(1) - .15, 'happy', 'wave'),
-      // 2 the host reacts, over the bot's shoulder
-      hostClose(st(2) - .15, 'surprised', { ots: true, look: 1 }),
-      // 3 a step: chapter word on top, the real app on a laptop, labels on the spoken words
-      propShot(st(3) - .2, 'teal', (lt, t) => title(t, st(3) - .1, 'Step one') +
-        laptop(ASSET.home, 0, 1, urlBar(t, W(3, 'open'), 'yourapp.com')) + tag(t, W(3, 'free'), 540, 1440, 'Free', P.green, 64, 'none')),
+      // close-up: room behind, character at the close-up framing (head centre 540,800, scale 1.22)
+      { at: 0, draw: (lt, t) => X.room(t) + X.personAt(t, 540, 800, 1.22, ANA, { expr: [[0, 'curious'], [1.4, 'worried']], pose: [[0, 'down'], [.8, 'chin']] }) },
+      // the other character, on a desk in a glow
+      { at: st(1) - .15, draw: (lt, t) => X.backdrop('studio', 540, 800, 620) + X.deskTop(1420) + X.shadow(540, 1430, 330, .3) + X.robotAt(t, 540, 760, .98, BOLT, { mood: 'happy', arm: 'wave' }) },
+      // an idea shot: themed backdrop + a prop + a label on the spoken word
+      { at: st(2) - .15, draw: (lt, t) => X.backdrop('teal') + X.sc(540, 950, .8, X.numpad(-300, -490, '42')) + X.tag(t, W(2, 'simple') - .1, 540, 380, 'Simple', P.pink, 56, 'down') },
     ],
   };
 })();

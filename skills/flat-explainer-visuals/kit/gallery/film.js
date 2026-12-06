@@ -1,40 +1,41 @@
-// Style sheet: every flatkit asset on one page each. Render with
+// Style sheet: everything the kit can draw, one page per second. Re-render after adding to the kit:
 //   node engine/render.cjs gallery stills 0.9,1.9,2.9,3.9,4.9,5.9,6.9,7.9,8.9,9.9,10.9,11.9,12.9
 (() => {
-  const K = FK, { P, THEME, MOODS, sc, tag, title, numberDiscs, questions, check, xMark, room, nightWindow, deskTop, shadow, halo, backdrop,
-    hostAt, botAt, hostClose, botClose, twoShot, propShot, laptop, urlBar, numpad, stopwatch, paperCard, tape, tapeRowY, ring, gauge, counter, barChart, calendar } = K;
-  const label = (x, y, s, c = '#fff', fs = 34) => `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" fill="${c}">${s}</text>`;
-  const IMG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><rect width="1600" height="1000" fill="#14202a"/><rect x="80" y="80" width="1440" height="90" rx="20" fill="#2a3c4a"/><text x="800" y="520" font-size="120" font-family="sans-serif" text-anchor="middle" fill="#fff">your app screenshot</text></svg>')}`;
+  const X = FX, P = X.P;
+  const L = (x, y, s, c = '#fff', fs = 30) => `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" fill="${c}">${s}</text>`;
+  const head = (t, x, y, k, spec, state) => X.personAt(t, x, y, k, spec, Object.assign({ legs: false }, state));
+  const BASE = { skin: X.SKIN.peach, hair: { style: 'short', color: X.HAIR.brown }, top: { style: 'tee', color: '#81b29a' } };
+  const IMG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><rect width="1600" height="1000" fill="#14202a"/><rect x="80" y="80" width="1440" height="90" rx="20" fill="#2a3c4a"/><text x="800" y="520" font-size="120" font-family="sans-serif" text-anchor="middle" fill="#fff">app screenshot</text></svg>')}`;
+  const page = (at, bg, ttl, fn) => ({ at, draw: (lt, t) => bg(t) + X.title(t, -1, ttl, '#fff', 130, 64) + fn(lt, t) });
+  const dark = () => `<rect width="1080" height="1920" fill="#2a1d18"/>`;
+
   window.FILM = { keywords: [], capY: () => 1500, scenes: [
-    // 0 palette + themes
-    { at: 0, draw: (lt, t) => { let o = `<rect width="1080" height="1920" fill="#2a1d18"/>` + title(t, -1, 'Palette', '#fff', 150, 80);
-      Object.entries(P).forEach(([k, v], i) => { const x = 70 + (i % 6) * 160, y = 210 + Math.floor(i / 6) * 128; o += `<rect x="${x}" y="${y}" width="140" height="76" rx="14" fill="${v}"/>` + label(x + 70, y + 106, k, '#e9dccf', 24); });
-      Object.entries(THEME).forEach(([k, [a, b]], i) => { const x = 70 + (i % 5) * 190, y = 1380 + Math.floor(i / 5) * 220; const [d, u] = K.rad(a, b, 50, 40, 70); o += d + `<rect x="${x}" y="${y}" width="170" height="160" rx="20" fill="${u}"/>` + label(x + 85, y + 192, k, '#e9dccf', 26); });
-      return o + label(540, 1340, 'prop backdrops (THEME)', '#fff', 40); } },
-    // 1 host moods (each mood also sets the arms)
-    { at: 1, draw: (lt, t) => { let o = room(t) + title(t, 0, 'Host moods', '#fff', 300, 72);
-      MOODS.forEach((m, i) => { const x = 120 + (i % 5) * 210, y = 620 + Math.floor(i / 5) * 680; o += hostAt(t, x, y, .26, m) + `<rect x="${x - 100}" y="${y + 320}" width="200" height="56" rx="10" fill="#000" opacity=".45"/>` + label(x, y + 360, m, '#fff', 30); });
-      return o; } },
-    // 2 bot moods and arms
-    { at: 2, draw: (lt, t) => { let o = backdrop('studio') + title(t, 1, 'Bot: mood × arm', '#fff', 260, 72) + deskTop(1500);
-      [['neutral', 'rest'], ['happy', 'wave'], ['neutral', 'point']].forEach(([m, a], i) => { o += botAt(t, 200 + i * 340, 900, .36, m, a) + label(200 + i * 340, 1300, m + ' / ' + a, '#fff', 34); });
-      return o; } },
-    // 3-7 the five shots
-    { ...hostClose(3, 'curious'), draw: ((f) => (lt, t) => f(lt, t) + tag(t, 0, 540, 220, 'hostClose', P.purple, 50, 'none'))(hostClose(3, 'curious').draw) },
-    { ...botClose(4, 'happy', 'wave'), draw: ((f) => (lt, t) => f(lt, t) + tag(t, 0, 540, 220, 'botClose', P.purple, 50, 'none'))(botClose(4, 'happy', 'wave').draw) },
-    { at: 5, draw: (lt, t) => twoShot(5, 'hopeful', 'happy', 'point', (l, tt, layer) => layer === 'front' ? numberDiscs(tt, 0) : '').draw(lt, t) + tag(t, 0, 540, 1180, 'twoShot + numberDiscs', P.purple, 46, 'none') },
-    { at: 6, draw: (lt, t) => hostClose(6, 'surprised', { ots: true, look: 1 }).draw(lt, t) + tag(t, 0, 540, 220, 'hostClose { ots: true }', P.purple, 46, 'none') },
-    { at: 7, draw: (lt, t) => hostClose(7, 'determined', { night: true }).draw(lt, t) + tag(t, 0, 540, 1080, 'hostClose { night: true }', P.purple, 46, 'none') },
-    // 8 numpad + questions + tags
-    propShot(8, 'purple', (lt, t) => sc(540, 980, .7, numpad(-300, -490, '943472', { 5: P.lime })) + questions(t, 0) + tag(t, 0, 280, 330, 'tag down', P.pink, 50, 'down') + tag(t, 0, 300, 1540, 'tag none', P.green, 50, 'none') + tag(t, 0, 780, 1540, 'tag left', P.rust, 50, 'left')),
-    // 9 laptop + url bar + title
-    propShot(9, 'teal', (lt, t) => title(t, 0, 'Step one') + laptop(IMG, 0, 1, urlBar(t, -5, 'yourapp.com'))),
-    // 10 stopwatch + paper card
-    propShot(10, 'orange', (lt, t) => stopwatch(540, 760, .35, '0:39') + paperCard(t, -1, 'Job listing', [{ w: 420 }, { hi: 'the key line, highlighted' }, { w: 380 }]), [540, 820, 600]),
-    // 11 tape + ring + gauges + counter
-    propShot(11, 'violet', (lt, t) => tape(t, 5, ['1200', '3400', '560', '98.20', '7781', '4450', '12.75', '3021', '660'], 8, 0) + xMark(t, 0, 560, tapeRowY(8, 5)) + ring(800, 560, 170, .82, '82%') +
-      sc(270, 1250, .62, gauge(t, -1, 0, 0, 'gauge', P.orange, 100)) + counter(t, 520, 1150, '1234', 1)),
-    // 12 bar chart + calendar
-    propShot(12, 'paper', (lt, t) => sc(540, 720, .6, `<g transform="translate(-540,-900)">${barChart(t, 1, .8, '8,000', -1, 'target')}</g>`) + sc(540, 1390, .6, `<g transform="translate(-540,-680)">${calendar(t, 5, 'This week', undefined, 3, .6, -1)}</g>`)),
+    page(0, dark, 'Colour', (lt, t) => { let o = ''; const sw = (x, y, c, n) => `<rect x="${x}" y="${y}" width="120" height="70" rx="12" fill="${c}"/><rect x="${x + 70}" y="${y}" width="50" height="70" rx="12" fill="${X.shade(c, .2)}"/>` + L(x + 60, y + 96, n, '#e9dccf', 20);
+      Object.entries(P).forEach(([k, v], i) => { o += sw(40 + (i % 7) * 145, 190 + Math.floor(i / 7) * 120, v, k); });
+      o += L(540, 820, 'skin (base + shade)', '#fff', 36); Object.entries(X.SKIN).forEach(([k, v], i) => { o += sw(40 + i * 170, 850, v, k); });
+      o += L(540, 1020, 'hair', '#fff', 36); Object.entries(X.HAIR).forEach(([k, v], i) => { o += sw(40 + i * 128, 1050, v, k); });
+      o += L(540, 1220, 'backdrop themes', '#fff', 36); Object.entries(X.THEME).forEach(([k, [a, b]], i) => { const [d, u] = X.rad(a, b, 50, 40, 70), x = 40 + (i % 6) * 170, y = 1250 + Math.floor(i / 6) * 230; o += d + `<rect x="${x}" y="${y}" width="150" height="150" rx="20" fill="${u}"/>` + L(x + 75, y + 186, k, '#e9dccf', 24); });
+      return o; }),
+    page(1, (t) => X.room(t, { lamps: false }), 'Expressions', (lt, t) => Object.keys(X.EXPR).map((e, i) => { const x = 150 + (i % 4) * 260, y = 330 + Math.floor(i / 4) * 330; return head(t, x, y, .26, BASE, { expr: e, pose: 'down' }) + `<rect x="${x - 110}" y="${y + 105}" width="220" height="46" rx="10" fill="#000" opacity=".5"/>` + L(x, y + 138, e, '#fff', 28); }).join('')),
+    page(2, (t) => X.backdrop('purple'), 'Poses', (lt, t) => Object.keys(X.POSES).map((p, i) => { const x = 150 + (i % 4) * 260, y = 270 + Math.floor(i / 4) * 395; return X.personAt(t, x, y, .2, Object.assign({}, BASE, { skin: X.SKIN.tan, top: { style: 'hoodie', color: '#e07a5f' } }), { expr: 'happy', pose: p, holding: () => X.sign('HI', '#fff', P.purple, 0, 300, 180) }); }).join('') + Object.keys(X.POSES).map((p, i) => `<rect x="${150 + (i % 4) * 260 - 80}" y="${270 + Math.floor(i / 4) * 395 + 300}" width="160" height="44" rx="10" fill="#000" opacity=".5"/>` + L(150 + (i % 4) * 260, 270 + Math.floor(i / 4) * 395 + 332, p, '#fff', 28)).join('')),
+    page(3, (t) => X.room(t, { lamps: false, a: '#5a6a8a', b: '#232a40' }), 'Hair and faces', (lt, t) => { const S = [['spiky', {}], ['bob', { tails: true }], ['short', {}], ['side', {}], ['long', {}], ['bun', {}], ['curly', {}], ['bald', {}]];
+      let o = S.map(([s, extra], i) => { const x = 150 + (i % 4) * 260, y = 330 + Math.floor(i / 4) * 360; return head(t, x, y, .27, { skin: Object.values(X.SKIN)[i % 6], hair: Object.assign({ style: s, color: Object.values(X.HAIR)[i % 8] }, extra), top: { style: 'tee', color: '#f2cc8f' } }, { expr: 'neutral' }) + L(x, y + 150, s + (extra.tails ? ' + tails' : ''), '#fff', 28); }).join('');
+      [['glasses round', { glasses: 'round' }], ['glasses square', { glasses: 'square' }], ['beard stubble', { beard: 'stubble' }], ['beard full', { beard: 'full' }], ['mask', { mask: '#e9f3fb' }], ['eyes green', { eyes: { color: '#7a7a3a' } }], ['eyes small', { eyes: { size: .75 } }], ['no blush', { blush: false }]].forEach(([n, ex], i) => { const x = 150 + (i % 4) * 260, y = 1080 + Math.floor(i / 4) * 360; o += head(t, x, y, .27, Object.assign({}, BASE, ex), { expr: 'neutral' }) + L(x, y + 150, n, '#fff', 28); });
+      return o; }),
+    page(4, (t) => X.backdrop('teal'), 'Clothes', (lt, t) => [['tee', { top: { style: 'tee', color: '#e07a5f' } }], ['hoodie', { top: { style: 'hoodie', color: '#3d85c6' } }], ['shirt + tie', { top: { style: 'shirt', color: '#f4f1ea', tie: '#c0392b' } }], ['sweater', { top: { style: 'sweater', color: '#a26fd6' } }],
+      ['scarf + stripes', { top: { style: 'scarf', color: '#f2e2c4', stripes: '#e3c9a0', scarf: '#a8ad7c' } }], ['jacket', { top: { style: 'hoodie', color: '#a3b08a' }, outer: { style: 'jacket', color: '#c4683b' } }], ['coat', { top: { style: 'shirt', color: '#3d6fb0', tie: '#2a3f7a' }, outer: { style: 'coat', color: '#f4f6f8' } }], ['cardigan', { top: { style: 'tee', color: '#fff4e0', stripes: '#7aa0c8' }, outer: { style: 'cardigan', color: '#c98a5f' } }]]
+      .map(([n, ex], i) => { const x = 150 + (i % 4) * 260, y = 300 + Math.floor(i / 4) * 760; return X.personAt(t, x, y, .3, Object.assign({}, BASE, ex), { expr: 'grin', pose: 'down' }) + L(x, y + 520, n, '#fff', 30); }).join('')),
+    page(5, (t) => X.backdrop('studio'), 'Machines', (lt, t) => [[{ color: '#8fd3a5' }, { mood: 'neutral', arm: 'rest' }, 'box / gauge'], [{ color: '#f08a4b', accent: '#ffd34d', head: 'round', body: 'grille' }, { mood: 'happy', arm: 'wave' }, 'round / grille'], [{ color: '#7aa0e8', accent: '#ff5aa0', body: 'lcd', lcdText: '42' }, { mood: 'surprised', arm: 'point' }, 'lcd / surprised'],
+      [{ color: '#c9b6f2', accent: '#33d1f0', ears: false }, { mood: 'sad', arm: 'rest' }, 'sad'], [{ color: '#ff8a8a', accent: '#ffd34d', antenna: false }, { mood: 'angry', arm: 'up' }, 'angry / up'], [{ color: '#f2d06b', accent: '#6a3fb0', eyes: 'round' }, { mood: 'neutral', arm: 'rest', talk: .6 }, 'round eyes, talking']]
+      .map(([spec, st, n], i) => { const x = 200 + (i % 3) * 340, y = 560 + Math.floor(i / 3) * 760; return X.robotAt(t, x, y, .3, spec, st) + L(x, y + 330, n, '#fff', 30); }).join('')),
+    page(6, (t) => X.room(t), 'Rooms', (lt, t) => X.sc(270, 1180, .46, `<g transform="translate(-540,-1000)">${X.armchair(540, 1150, 900)}${X.personAt(t, 540, 860, 1.0, Object.assign({}, BASE, { hair: { style: 'bob', color: '#8a4a22', tails: true }, top: { style: 'scarf', color: '#f2e2c4', stripes: '#e3c9a0', scarf: '#a8ad7c' }, outer: { style: 'jacket', color: '#c9733f' } }), { expr: 'grin', pose: 'crossed' })}</g>`) +
+      X.window(t, 560, 420, 460, 380, { scene: 'night' }) + X.window(t, 560, 900, 460, 340, { scene: 'day', frame: '#3f2f88', curtain: '#2fa8a0' }) + X.bed(570, 1560, 440) + L(270, 1820, 'room · lamps · armchair', '#fff', 28) + L(790, 1880, 'window night/day · bed', '#fff', 28)),
+    page(7, (t) => X.sky(), 'Outdoors', (lt, t) => X.sun(850, 330, 90) + X.streak(80, 300, 300) + X.cloud(330, 560, 420) + X.cloud(560, 900, 480, '#9aa0d8', '#7f86c4') + X.rain(t, 360, 760, 1000, 1500, '#7fdc4a', 60) + X.particles(t, 380, 740, 820, 940, '#c8ff4d', 24, 8) + X.hills(1350) + X.grass(1420, 1900, 50)),
+    page(8, (t) => X.backdrop('ocean', 540, 900, 900), 'World map', (lt, t) => { const mx = 40, my = 520, mw = 1000; let o = X.worldMap(mx, my, mw); [[-100, 40], [10, 50], [80, 30], [140, -25], [-60, -15]].forEach(([lon, lat], i) => { const [x, y] = X.lonlat(lon, lat, mx, my, mw); o += X.hotspot(t, 0, x, y, 26); }); return o + X.counter(t, 330, 240, '1955', 1, '#a4562d'); }),
+    page(9, (t) => X.backdrop('night', 540, 900, 900), 'Science', (lt, t) => X.atom(t, 260, 420, 70) + X.sc(800, 360, .38, X.skeleton(t)) + X.meter(90, 920, 520, 420, .6) + X.glass(190, 800, 320, 140) + X.beaker(820, 1400, 280) + L(540, 1520, 'atom · skeleton · meter · glass · beaker', '#fff', 30)),
+    page(10, (t) => X.bgRad('#fbe3cc', '#efc7a2', 50, 40, 80), 'Charts', (lt, t) => X.ring(280, 420, 150, .7, '70%') + X.pieTimer(780, 420, 150, .4, '12 yrs') + X.sc(270, 1000, .45, `<g transform="translate(-540,-900)">${X.barChart(t, 1, .8, '8,000', -1, 'target')}</g>`) + X.lineChart(560, 780, 480, 420, [[0, .1], [.3, .8], [.6, .4], [1, .15]], 1, ['A', 'B', 'C']) + X.gauge(t, -1, 780, 1480, 'gauge', P.orange, 100)),
+    page(11, (t) => X.backdrop('orange', 540, 900, 800), 'Devices and paper', (lt, t) => X.sc(300, 560, .42, `<g transform="translate(-540,-900)">${X.laptop(IMG, 0, 1, X.urlBar(t, -5, 'yourapp.com'))}</g>`) + X.phone(820, 520, 520, IMG) + X.sc(250, 1150, .42, X.numpad(-300, -490, '1234')) + X.sc(800, 1100, .4, X.stopwatch(0, 0, .3, '0:42')) + X.sc(540, 1450, .55, `<g transform="translate(-540,-1220)">${X.paperCard(t, -1, 'Note', [{ w: 400 }, { hi: 'the key line' }])}</g>`) + X.sc(950, 1630, .5, X.sign('YES!', '#fff', P.red))),
+    page(12, (t) => X.backdrop('pink', 540, 900, 800), 'Type and markers', (lt, t) => X.tag(t, -1, 280, 330, 'down', P.purple, 50, 'down') + X.tag(t, -1, 780, 330, 'up', P.teal, 50, 'up') + X.tag(t, -1, 280, 500, 'left', P.orange, 50, 'left') + X.tag(t, -1, 780, 500, 'right', P.green, 50, 'right') +
+      X.title(t, -1, 'Step one', '#fff', 700) + X.headline(t, -1, 'GOOD NEWS!', '#fff4e0', 850, 100) + X.numberDiscs(t, -1, 3, 1060) + X.questions(t, -1, 300, 1300) + X.check(t, -1, 680, 1300) + X.xMark(t, -1, 840, 1300) + X.burst(t, 540, 1480, 60, 160, 12, '#fff') + `<circle cx="540" cy="1480" r="50" fill="${P.yel}"/>`),
   ] };
 })();

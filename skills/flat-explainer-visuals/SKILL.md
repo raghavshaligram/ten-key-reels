@@ -1,72 +1,65 @@
 ---
 name: flat-explainer-visuals
-description: Draw the approved flat illustrated explainer look in code - warm lamp-lit rooms, a big-headed host with solid eyes and real hands, a mint box robot, chunky glowing props, pointer labels, grain - for 9:16 videos about any of the user's apps. Use for the visuals, colours, characters and props of a video in this style.
+description: The flat illustrated explainer style, drawn and animated in code - how to draw any person (faces, hands, hair, clothes, poses, expressions, lip sync), machines, objects, rooms, skies, maps and glowing science visuals, with the colours, light, grain and motion of the approved look. Use for the visuals of any video in this style; the characters come from each story.
 ---
 
-# Flat illustrated explainer: the visuals
+# Flat illustrated explainer: the style
 
-A vertical (1080x1920) video drawn entirely in code as SVG, frame by frame, in a real browser. It has two characters:
-- **the host (Dev):** a young man with a big rounded head, solid dark eyes, rosy cheeks, a pointed fringe and a rust jacket over a sage hoodie.
-- **the bot (Kip):** a chunky mint box robot with a screen face, LED eyes, voice bars and a gauge on its body.
+This skill is a **style**, not a cast. It tells you how to draw and animate anything in the approved flat illustrated look. That covers people of any kind, machines, objects, rooms, the outdoors, maps and glowing science visuals. Each story brings its own characters: describe them in a few lines in that video's `film.js`, and the kit draws them in the style.
 
-The rest of the look:
-- A new drawn scene for every line, or every beat of a line.
-- Chunky, soft-shaded props sitting in a glow.
-- Small flat labels with pointers.
-- Light film grain.
-- Small white rounded captions.
+The look was approved on 2026-12-06. It matches the reference flat explainer: muted, warm rooms, big close-ups, solid eyes, two-tone shading, chunky props sitting in a soft glow, small pointer labels, light grain and small white rounded captions. The study in `references/reference-study.jpg` shows the kit drawing the kinds of scenes the reference is made of: a narrator in an armchair, a lab meter, a glowing x-ray, the world map, rain, atoms, a hospital, a crowd, a paper chart and timers. All of it is our own drawing.
 
-The user approved this look on 2026-12-06 for 10keytypingtest.com Short 1. It matches a reference explainer's craft, but the characters and drawings are our own. Don't change the look unless the user asks.
+Scripts, story structure, voices and music are handled elsewhere. Until the voices exist, `engine/draft.py` estimates the timing so the visuals can be built first. Once the voices are recorded, the voice steps of `app-dialogue-shorts` (`voice.py`, `timeline.py`, `amp2.py` and `bed.py`) replace the draft files.
 
-This skill covers the **visuals only**: colours, characters, shots, props and how to put scenes together. The script, story structure, voices and music are separate. Until the voices exist, `engine/draft.py` gives estimated timing, so every frame can be built and checked first. Once the voices are recorded, run the voice steps of the `app-dialogue-shorts` skill (`voice.py`, `timeline.py`, `amp2.py`, `bed.py`) in the same video folder. They replace the draft timing, the mouth movement and the silent audio.
-
-`references/style-sheet.jpg` shows every asset; look at it first. `references/look.md` holds the rules and values. `references/kit-api.md` lists every function.
+## Read first
+- `references/style-sheet.jpg` shows everything the kit draws. Look at it before planning scenes.
+- `references/style.md` is the rules of the look: colour, light, shading, composition, type and the checklist.
+- `references/drawing.md` explains how each thing is built: faces, hands, bodies, hair, clothes, machines, objects and places. Use it to draw things the kit doesn't have yet.
+- `references/animation.md` covers how things move: talking, blinking, breathing, expression and pose changes, walking, pop-ins, camera moves and cuts, with timings.
+- `references/api.md` lists every function in `FX`.
 
 ## Setup (once)
-
-Copy `kit/` into a work folder (e.g. `<repo>/flat-kit/`) and run `sh setup.sh` there. It needs Node 20+, Python 3 and ffmpeg. Each video gets its own folder, `videos/<name>/`, containing:
-- `script.json`: the lines, with `who` and `say`, and optionally `show` for the caption text.
-- `film.js`: the scenes.
-- `assets/`: real screenshots of the app. `assets/home.jpg` becomes `ASSET.home`.
+Copy `kit/` into a work folder and run `sh setup.sh` there. It needs Node 20+, Python 3 and ffmpeg. The kit holds:
+- `engine/`: `flat.html` (the frame, grain, captions and cuts), `style/*.js` (the drawing kit, `FX`), `render.cjs` and `draft.py`.
+- `gallery/`: the film that renders the style sheet.
+- `studies/reference-study/`: the reference-style scenes.
+- `example/tenkey-short1/`: a finished two-character Short with its cast defined in its `film.js`.
+- `templates/`: `script.json` and `film.js` to start a new video.
 
 ## Steps
+1. **Start a video folder**, e.g. `videos/<name>/`. Copy in `templates/script.json` and `templates/film.js`, and put any real screenshots in `assets/`; `assets/home.jpg` becomes `ASSET.home`. Then run `python3 engine/draft.py videos/<name>` to write the draft `timeline.json`, `amp.json` and silent `mix.wav`. Run it with `--force` after editing the lines.
+2. **Define the cast** at the top of `film.js`.
+   - People: `FX.person` specs, with skin, hair style and colour, eyes, top, outer layer, glasses, beard or mask. Set `voice` to the speaker's name in the script so their mouth follows the voice.
+   - Machines: `FX.robot` specs.
+   - Crowds: `FX.randomPerson(seed)`.
+   - Keep each character the same for the whole video.
+3. **Plan one scene per beat.** Each line gets its own drawing; a long line gets a second scene that cuts on its key word. Mix three kinds of scene:
+   - **Character close-ups** in a warm room or by a window. A person's head centre sits at (540, 800), scale 1.22.
+   - **Wider shots** of two or more characters, a place, or a crowd.
+   - **Idea shots:** a themed glowing backdrop with one hero object and labels.
 
-1. **Start the folder.** Copy `templates/script.json` and `templates/film.js` into `videos/<name>/`, put the app's real screenshots in `assets/`, then run:
-   `python3 engine/draft.py videos/<name>`. This writes the draft `timeline.json`, `amp.json` and a silent `mix.wav`. Run it again with `--force` whenever the lines change before the voices exist.
-
-2. **Plan one scene per beat.** Every line gets its own drawing, and long lines get a second scene that cuts on their key word. Alternate shots in this rhythm:
-   - **The host speaks:** `hostClose(at, mood, {ots?, night?})`. Use `ots: true` (the back of Kip's head in the foreground) about every third host line.
-   - **The bot's first answer:** `botClose(at, mood, arm)`.
-   - **Moments with both of them** ("Three steps. Watch."): `twoShot(...)`.
-   - **Whatever the bot explains:** a prop shot, `propShot(at, theme, draw)`. Use a different theme colour each time, and never the same prop twice in a row.
-   - **The ending:** the room, a final prop, the bot small on the desk, and the app's address as a label.
-
-3. **Draw the scenes in `film.js`** using the kit (`const { ... } = FK;`):
-   - Time everything to spoken words with `W(line, 'word')`. Labels slide in on the word they name. Numbers count or roll in on the word that says them.
-   - Show the real app with `laptop(ASSET.<name>, fx, fw)`, cropped so the part that matters fills the screen.
-   - Pick the host's `mood` to match the line. The mood also sets his arms:
-     - `panicked`/`shocked`: open palms up by his face.
-     - `curious`/`skeptical`/`hopeful`: fist under his chin.
-     - `determined`: raised fist.
-     - Any other mood: arms crossed.
-   - If you need a new prop, build it the same way the kit's props are built (`box`, `shadow`, `halo`, flat colours from `P`). Add it to `flatkit.js` only if it will be reused.
-
-4. **Check stills before rendering.**
-   `node engine/render.cjs videos/<name> stills 1,4,7,...` (one time per scene, late enough that pop-ins have landed), then Read `sheet.jpg`. Check the `look.md` checklist: hands read as hands, the arms are visible, captions sit clear of faces and props, nothing sits in the bottom 380 px except the caption, and the numbers match the real app. Fix and repeat.
-
-5. **Render.** `node engine/render.cjs videos/<name> full --jobs 3` writes `out_1080x1920.mp4`. It takes about 5 to 8 minutes for 60 seconds of video on 3 CPUs. Then pull 3 or 4 frames with ffmpeg and look at them.
-
-6. **Deliver** the mp4. Also send a side-by-side of 3 stills against the user's reference when the look is new or has changed.
+   Never put the same backdrop theme or the same object in two scenes in a row.
+4. **Animate to the words.** Use `W(line, 'word')` to get when a word is spoken, then:
+   - Drive expressions and poses with tracks, e.g. `expr: [[t0, 'curious'], [t1, 'worried']]`.
+   - Labels slide in on the word they name, and numbers roll in as they're said.
+   - Add camera moves with `X.cam`.
+   - The engine handles talking, blinking, breathing, the slow push-in and the zoom-through cuts between scenes.
+5. **Check stills.** Run `node engine/render.cjs videos/<name> stills 1,4,7,...` (one late moment per scene) and Read `sheet.jpg`. Go through the checklist in `style.md`, fix, and repeat.
+6. **Render.** `node engine/render.cjs videos/<name> full --jobs 3` writes `out_1080x1920.mp4`. Pull 3 or 4 frames with ffmpeg and look at them.
+7. **Grow the style.** If something isn't in the kit, draw it with the recipes in `drawing.md`. If it will be reused, add it to `style/*.js` and to `gallery/film.js`, then re-render `references/style-sheet.jpg`.
 
 ## Honesty
-
-Every number on screen must come from a real run of the app or from the app's own pages. Characters never claim a personal result. Don't invent users, reviews or quotes, and don't use real people's likenesses or anyone's logos except the user's own app.
+- Numbers on screen come from a real run of the app or from the app's own pages.
+- Characters never claim personal results, and the video never invents users, reviews or quotes.
+- No real people's likenesses and no other brands' logos.
+- When matching a reference video, match its craft with our own drawings. Never trace or copy its frames or characters.
 
 ## Fixes that came up (don't repeat them)
-
-- **Shapes that didn't read:** the first version was candy-gradient stickers with white-eyed faces, and the user said it was "nowhere close". The look depends on several things together: muted warm rooms, solid eyes, two-tone shading, soft-shaded props sitting in a glow, small pointer labels, grain and a rounded font. Don't drop any of them.
-- **Hands that looked like blobs:** the user asked "are those hands?" Always use `openHand` or `fist`, which have fingers and knuckles. Draw sleeves darker than the jacket behind them (`sleeveB`), or lighter when they're in front of it (`sleeveF`), and end each one in a sage cuff.
-- **Arms out of frame:** in `hostClose` the frame bottom is at local y ≈ 918, so any pose must keep the hands above y ≈ 800.
-- **Stale video parts:** an old render.cjs reused leftover parts and hid film changes. This kit's render always starts fresh.
-- **Blank laptop screen:** the screenshot wasn't loaded yet. `flat.html` preloads every asset before the first frame.
-- **Grain too strong:** above 0.1 opacity, the grain looked fuzzy on phones.
+- **The first attempt was "nowhere close".** It used candy gradients, stickers and faces with white eyes. The look depends on all of these together: muted warm rooms, solid eyes, two-tone shading, chunky props in a glow, small pointer labels, grain and a rounded font.
+- **"Are those hands?"** Hands are built from fingers, a palm, a thumb and knuckle lines (`drawing.md`). Sleeves are drawn darker than the clothes behind them, or lighter when they cross in front, and end in a cuff. Hands are drawn after all sleeves so they're never hidden.
+- **Arms out of the frame:** in a close-up (scale 1.22 at y 800) the frame bottom is at local y ≈ 918, so poses meant to be seen keep the hands above local y 800.
+- **Characters baked into the style:** stories change, so the cast lives in each film, never in the kit.
+- **Brows that read the wrong way:** a positive tilt pulls the inner ends down (angry, determined), and a negative tilt lifts them (sad, worried).
+- **Stale video parts hid film changes:** `render.cjs` now always renders fresh.
+- **A blank screen in a prop:** assets are preloaded before the first frame.
+- **Grain too strong:** keep it at 0.1 overlay.

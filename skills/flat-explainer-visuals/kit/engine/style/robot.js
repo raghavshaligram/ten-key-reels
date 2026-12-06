@@ -1,0 +1,56 @@
+// robot.js — machine characters in the style: a chunky device with a screen face, built from a spec.
+//
+//   FX.robot(t, spec, state) -> SVG, origin = centre of the screen face. Spans about y -460..830 at scale 1.
+//
+// spec: { voice, color: '#8fd3a5', accent: '#ff9a52', screen: '#22403a', led: '#d8ff8c',
+//         head: 'box'|'round', antenna: true, ears: true, body: 'gauge'|'grille'|'lcd'|'none', arms: true, eyes: 'pill'|'round' }
+// state: { mood: neutral|happy|sad|surprised|angry, arm: rest|wave|point|up, talk } (tracks allowed)
+// Lip sync: voice bars in the mouth and the gauge needle follow AMP(spec.voice).
+(() => {
+  const X = window.FX;
+  X.robot = function (t, spec = {}, state = {}) {
+    const c = spec.color || '#8fd3a5', cS = X.shade(c, .2), cD = X.shade(c, .34), cH = X.light(c, .4), acc = spec.accent || '#ff9a52', scr = spec.screen || '#22403a', led = spec.led || '#d8ff8c';
+    const voice = spec.voice, talking = voice && SPEAKER(t) === voice, a = state.talk != null ? X.track(state.talk, t) : talking ? AMP(voice, t) : 0;
+    const mood = X.key(state.mood || 'neutral', t).v, arm = X.key(state.arm || 'rest', t).v;
+    const fl = Math.sin(t * 1.7) * 10, tilt = Math.sin(t * 1.1) * 2.5 + (talking ? Math.sin(t * 6) * a * 3 : 0);
+    let o = `<g transform="translate(0,${fl})">`;
+    if (spec.arms !== false) {
+      const L = arm === 'wave' ? ['M-250 470 Q-420 400 -430 200', -430, 170 + Math.sin(t * 8) * 18] : arm === 'up' ? ['M-250 470 Q-420 380 -400 150', -400, 120] : ['M-250 470 Q-400 560 -360 720', -360, 740];
+      const R = arm === 'point' ? ['M250 470 Q420 420 470 260', 476, 236] : arm === 'up' ? ['M250 470 Q420 380 400 150', 400, 120] : ['M250 470 Q400 560 360 720', 360, 740];
+      for (const [d, hx, hy] of [L, R]) o += `<path d="${d}" stroke="${cD}" stroke-width="56" fill="none" stroke-linecap="round"/>${X.ball(hx, hy, 58, acc)}`;
+    }
+    // body
+    if (spec.body !== 'none') {
+      o += X.box(-250, 360, 500, 470, 70, c, cS, 30) + `<rect x="-90" y="300" width="180" height="80" rx="20" fill="${cD}"/>`;
+      if ((spec.body || 'gauge') === 'gauge') { const ang = -60 + (talking ? a * 120 : 8 + Math.sin(t * 2) * 6);
+        o += `<rect x="-190" y="420" width="380" height="200" rx="26" fill="${cD}"/><rect x="-176" y="432" width="352" height="176" rx="20" fill="#f6f1e4"/>`;
+        for (let i = 0; i <= 6; i++) { const q = (-60 + i * 20) * Math.PI / 180; o += `<line x1="${Math.sin(q) * 120}" y1="${590 - Math.cos(q) * 120}" x2="${Math.sin(q) * 140}" y2="${590 - Math.cos(q) * 140}" stroke="#c9c2b0" stroke-width="8" stroke-linecap="round"/>`; }
+        o += `<line x1="0" y1="590" x2="${Math.sin(ang * Math.PI / 180) * 118}" y2="${590 - Math.cos(ang * Math.PI / 180) * 118}" stroke="#ef4b4b" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="592" r="26" fill="${cS}"/>`;
+        o += X.grille(-60, 680, 3, 3, 52, 15, cD) + `<circle cx="150" cy="720" r="30" fill="#ffd34d"/><circle cx="-150" cy="720" r="22" fill="${cD}"/>`; }
+      else if (spec.body === 'grille') o += X.vents(-170, 450, 6, 340, 50, cD) + X.screw(-200, 400, 14, cD, cH) + X.screw(200, 400, 14, cD, cH);
+      else if (spec.body === 'lcd') o += `<rect x="-190" y="440" width="380" height="150" rx="20" fill="${scr}"/><text x="0" y="540" font-family="Mono" font-size="70" text-anchor="middle" fill="${led}">${spec.lcdText || 'OK'}</text>` + X.grille(-60, 680, 3, 2, 52, 15, cD);
+    }
+    // head
+    o += `<g transform="rotate(${tilt} 0 200)">`;
+    if (spec.antenna !== false) o += `<rect x="-10" y="-410" width="20" height="130" rx="10" fill="${cD}"/>` + X.halo(0, -420, 110, acc, .6) + `<circle cx="0" cy="-420" r="38" fill="${acc}"/><circle cx="-11" cy="-432" r="11" fill="#fff" opacity=".7"/>`;
+    if (spec.ears !== false) o += `<rect x="-372" y="-60" width="70" height="140" rx="30" fill="${acc}"/><rect x="302" y="-60" width="90" height="140" rx="30" fill="${cD}"/>`;
+    if (spec.head === 'round') o += `<circle cx="34" cy="10" r="330" fill="${cS}"/><circle cx="0" cy="-10" r="330" fill="${c}"/><path d="M-250 -180 A300 300 0 0 1 20 -320" stroke="#fff" stroke-width="26" fill="none" opacity=".25" stroke-linecap="round"/>`;
+    else o += X.box(-320, -300, 640, 560, 96, c, cS, 34, .25) + X.screw(-262, -242, 16, cD, cH) + X.screw(262, -242, 16, cD, cH) + X.screw(-262, 202, 16, cD, cH) + X.screw(262, 202, 16, cD, cH);
+    o += `<rect x="-250" y="-200" width="500" height="370" rx="70" fill="${cD}"/><rect x="-236" y="-188" width="472" height="346" rx="60" fill="${scr}"/><path d="M-200 -188 L-20 -188 L-180 158 L-236 158 L-236 -150Z" fill="#fff" opacity=".05"/>`;
+    for (const x of [-110, 110]) {
+      o += X.halo(x, -50, 110, led, .35);
+      if (mood === 'happy') o += `<path d="M${x - 48} -20 Q${x} -100 ${x + 48} -20" stroke="${led}" stroke-width="30" fill="none" stroke-linecap="round"/>`;
+      else if (mood === 'sad') o += `<path d="M${x - 48} -70 Q${x} -10 ${x + 48} -70" stroke="${led}" stroke-width="26" fill="none" stroke-linecap="round" transform="rotate(${x < 0 ? -8 : 8} ${x} -50)"/>`;
+      else if (mood === 'angry') o += `<path d="M${x - 46} ${x < 0 ? -100 : -70} L${x + 46} ${x < 0 ? -70 : -100} L${x + 40} -10 L${x - 40} -10Z" fill="${led}"/>`;
+      else if (X.blink(t, 1.8)) o += `<rect x="${x - 46}" y="-50" width="92" height="18" rx="9" fill="${led}"/>`;
+      else if (mood === 'surprised' || spec.eyes === 'round') o += `<circle cx="${x}" cy="-50" r="${mood === 'surprised' ? 62 : 50}" fill="${led}"/><circle cx="${x + 14}" cy="-70" r="13" fill="#fff" opacity=".7"/>`;
+      else o += `<rect x="${x - 38}" y="-110" width="76" height="120" rx="38" fill="${led}"/><circle cx="${x + 12}" cy="-82" r="12" fill="#fff" opacity=".7"/>`;
+    }
+    for (let i = 0; i < 9; i++) { const h = talking || state.talk != null ? 12 + (0.35 + Math.abs(Math.sin(t * 19 + i * 1.7))) * a * 90 : mood === 'happy' && i > 1 && i < 7 ? 12 : 10; o += `<rect x="${-88 + i * 22 - 6}" y="${95 - h / 2}" width="13" height="${h}" rx="6" fill="${led}"/>`; }
+    return o + '</g></g>';
+  };
+  X.robotAt = (t, x, y, k, spec, state) => X.sc(x, y, k, X.robot(t, spec, state));
+  // the back of a box robot, for over-the-shoulder shots
+  X.robotBack = (t, spec = {}, x = 900, y = 1640, rot = -6) => { const c = spec.color || '#8fd3a5', cS = X.shade(c, .2), cD = X.shade(c, .34), acc = spec.accent || '#ff9a52';
+    return `<g transform="translate(${x + Math.sin(t * 1.7) * 6},${y}) rotate(${rot})"><rect x="-330" y="-130" width="90" height="150" rx="34" fill="${acc}"/>${X.box(-300, -300, 620, 560, 100, c, cS, 0, .25)}<rect x="-210" y="-200" width="420" height="300" rx="50" fill="${cS}"/>${X.vents(-150, -150, 4, 300, 56, cD)}${X.screw(-250, -250, 16, cD)}${X.screw(250, -250, 16, cD)}<rect x="-10" y="-430" width="22" height="140" rx="11" fill="${cD}"/>${X.halo(1, -440, 100, acc, .55)}<circle cx="1" cy="-440" r="36" fill="${acc}"/></g>`; };
+})();

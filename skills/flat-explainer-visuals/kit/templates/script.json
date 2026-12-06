@@ -1,22 +1,17 @@
 {
  "id": "my-video",
  "title": "Working title",
- "cast": {
-  "Dev": { "voice": "Liam", "stability": 0.0 },
-  "Kip": { "voice": "Laura", "stability": 0.5, "tempo": 1.05 }
- },
  "gap": 0.18,
  "gap_chapter": 0.3,
- "tail": 2.5,
+ "tail": 2.0,
  "chapters": [
   {
    "id": "main",
    "name": "",
    "lines": [
-    { "who": "Dev", "tag": "panicked", "say": "Kip! I have to do the thing by Friday. What even IS it?", "show": "" },
-    { "who": "Kip", "tag": "warm", "say": "Want to see it first?", "show": "" },
-    { "who": "Dev", "tag": "surprised", "say": "Wait, you can DO that?", "show": "" },
-    { "who": "Kip", "tag": "calm", "say": "Step one. Open the app. It's free.", "show": "" }
+    { "who": "Ana", "say": "Have you ever wondered how this works?" },
+    { "who": "Bolt", "say": "Let me show you." },
+    { "who": "Ana", "say": "Wait, it's that SIMPLE?" }
    ]
   }
  ]
