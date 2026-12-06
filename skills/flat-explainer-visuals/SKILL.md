@@ -34,7 +34,7 @@ Copy `kit/` into a work folder and run `sh setup.sh` there. It needs Node 20+, P
    - Crowds: `FX.randomPerson(seed)`.
    - Keep each character the same for the whole video.
 3. **Plan one scene per beat.** Each line gets its own drawing; a long line gets a second scene that cuts on its key word. Mix three kinds of scene:
-   - **Character close-ups** in a warm room or by a window. A person's head centre sits at (540, 800), scale 1.22.
+   - **Character close-ups** in a warm room or by a window. A person's head centre sits at (540, 800–930), scale 1.0–1.22, and the body runs off the bottom of the frame.
    - **Wider shots** of two or more characters, a place, or a crowd.
    - **Idea shots:** a themed glowing backdrop with one hero object and labels.
 
@@ -63,3 +63,5 @@ Copy `kit/` into a work folder and run `sh setup.sh` there. It needs Node 20+, P
 - **Stale video parts hid film changes:** `render.cjs` now always renders fresh.
 - **A blank screen in a prop:** assets are preloaded before the first frame.
 - **Grain too strong:** keep it at 0.1 overlay.
+- **"Why empty space at the bottom?"** Scenes were laid out above a blank bottom third, as if for the phone's UI. The reference fills the frame: put the floor line at y 1600–1700, centre subjects at 45–55% of the height, and let the caption sit over the art.
+- **"Too much zoomed in":** a freeze-frame scaled the robot to 1.4 and the camera pushed 18%, which cut off faces. Keep heads and hero objects whole, and keep pushes at 8% or less.

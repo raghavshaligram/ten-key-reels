@@ -26,10 +26,10 @@
       `<path d="M-200 200 L-200 0 A200 200 0 0 1 200 0 L200 200Z" fill="#e8f6ff" opacity=".18"/><path d="M-200 200 L-200 0 A200 200 0 0 1 200 0 L200 200" stroke="#e8f6ff" stroke-width="10" fill="none" opacity=".6"/><path d="M-150 -60 A170 170 0 0 1 -40 -170" stroke="#fff" stroke-width="18" fill="none" opacity=".45" stroke-linecap="round"/>`); };
   const score = (x, y, v, col = P.yel) => `<g transform="translate(${x},${y})"><rect x="-130" y="-46" width="260" height="92" rx="20" fill="#14161d"/><text x="0" y="18" font-family="Mono" font-size="50" text-anchor="middle" fill="${col}">SCORE: ${v}</text></g>`;
   // game-show stage: dark violet, spotlight cones, lit floor
-  const stage = (t, tint = '#5b3fd0') => X.bgRad(tint, '#0d0828', 50, 30, 85) + [180, 540, 900].map((x, i) => `<path d="M${x - 40} -20 L${x + 40} -20 L${x + 230} 1500 L${x - 230} 1500Z" fill="#fff" opacity="${.06 + .03 * Math.sin(t * 2 + i)}"/>`).join('') +
-    `<rect x="-20" y="1420" width="1120" height="520" fill="#2a1f6a"/><rect x="-20" y="1420" width="1120" height="16" fill="#8a7fff" opacity=".6"/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${60 + i * 120}" cy="1470" r="12" fill="${i % 2 ? AMBER : '#8a7fff'}" opacity="${.5 + .5 * Math.abs(Math.sin(t * 4 + i))}"/>`).join('');
+  const stage = (t, tint = '#5b3fd0') => X.bgRad(tint, '#0d0828', 50, 30, 85) + [180, 540, 900].map((x, i) => `<path d="M${x - 40} -20 L${x + 40} -20 L${x + 260} 1700 L${x - 260} 1700Z" fill="#fff" opacity="${.06 + .03 * Math.sin(t * 2 + i)}"/>`).join('') +
+    `<rect x="-20" y="1640" width="1120" height="320" fill="#2a1f6a"/><rect x="-20" y="1640" width="1120" height="16" fill="#8a7fff" opacity=".6"/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${60 + i * 120}" cy="1700" r="12" fill="${i % 2 ? AMBER : '#8a7fff'}" opacity="${.5 + .5 * Math.abs(Math.sin(t * 4 + i))}"/>`).join('');
   // the observation glass with Warden looming behind it
-  const glassWall = (t, glow = .8, x = 860, y = 470, k = .78) => `<rect width="1080" height="1920" fill="#0d1018"/>` + X.halo(x, y, 600, AMBER, .18 * glow) + X.robotAt(t, x, y, k, WARDEN, { mood: 'angry', arm: 'rest' }) +
+  const glassWall = (t, glow = .8, x = 860, y = 560, k = .86) => `<rect width="1080" height="1920" fill="#0d1018"/>` + X.halo(x, y, 600, AMBER, .18 * glow) + X.robotAt(t, x, y, k, WARDEN, { mood: 'angry', arm: 'rest' }) +
     `<rect width="1080" height="1920" fill="#7fb8d8" opacity=".16"/><path d="M-100 1300 L700 -100 M100 1500 L900 100" stroke="#fff" stroke-width="40" opacity=".05"/><rect x="0" y="0" width="1080" height="40" fill="#2a2d36"/>`;
   const reticle = (t, x, y, r = 180, lock = 1) => X.sc(x, y, 1 + (1 - lock) * .6, `<g transform="rotate(${t * 60})" stroke="${OFFRED}" stroke-width="12" fill="none"><circle r="${r}" stroke-dasharray="70 40"/></g><circle r="${r * .55}" stroke="${OFFRED}" stroke-width="8" fill="none"/><path d="M${-r - 40} 0 L${-r * .4} 0 M${r + 40} 0 L${r * .4} 0 M0 ${-r - 40} L0 ${-r * .4} M0 ${r + 40} L0 ${r * .4}" stroke="${OFFRED}" stroke-width="10"/>`);
   // rubber stamp that slams down at `at`
@@ -53,55 +53,57 @@
   window.FILM = { keywords: [], capY: () => 1500, scenes: [
     // 1 BEAST_HOOK — Maya slams the OFF button, it won't move; Warden looms behind the glass
     { at: 0, draw: (lt, t) => { const slam = 1.0, sh = t > slam && t < slam + .5 ? Math.sin(t * 70) * 10 : 0;
-      return glassWall(t) + X.personAt(t, 470, 800, .85, MAYA, { expr: [[0, 'determined'], [slam + .1, 'shocked']], pose: [[0, PRESS_UP], [slam - .2, PRESS_DN]], legs: false }) + consoleOff(540, 1330, .95, 0, 1, sh) + (t > slam ? X.burst(t, 540, 1260, 230, 380, 12, '#fff', 12) : ''); } },
+      return glassWall(t) + X.personAt(t, 470, 930, .98, MAYA, { expr: [[0, 'determined'], [slam + .1, 'shocked']], pose: [[0, PRESS_UP], [slam - .2, PRESS_DN]], legs: false }) + consoleOff(540, 1530, 1.1, 0, 1, sh) + (t > slam ? X.burst(t, 540, 1450, 260, 420, 12, '#fff', 12) : ''); } },
     // whip-pan down to the padlock already on the switch
-    { at: W(0, 'cheated') - .15, draw: (lt, t) => whip(lt, `<rect width="1080" height="1920" fill="#14161d"/>` + X.halo(540, 980, 700, AMBER, .25) + consoleOff(540, 1100, 1.15, 0, 1) + X.tag(t, W(0, 'move') - .1, 540, 380, 'MOVE 1', AMBER, 70, 'none')) },
+    { at: W(0, 'cheated') - .15, draw: (lt, t) => whip(lt, `<rect width="1080" height="1920" fill="#14161d"/>` + X.halo(540, 1000, 800, AMBER, .3) + consoleOff(540, 1330, 1.25, 0, 1) + X.tag(t, W(0, 'move') - .1, 540, 380, 'MOVE 1', AMBER, 70, 'none')) },
     // 2 GAME_RULES — three planets in domes, SCORE: 0, Maya holds up the remote
     { at: st(1) - .1, draw: (lt, t) => { let o = stage(t); const xs = [200, 540, 880], bots = [HUSH, GLASS, WARDEN];
-      xs.forEach((x, i) => { o += X.robotAt(t, x, 780, .22, bots[i], { mood: i === 2 ? 'angry' : 'happy', arm: 'rest' }) + planet(x, 1080, .62, {}) + (t >= W(1, 'planet') - .2 + i * .12 ? score(x, 560, 0) : ''); });
-      o += X.tag(t, W(1, 'cool') - .1, 540, 320, 'Cool the planet', P.cyan, 52, 'none');
-      if (t >= W(1, 'maya') - .2) { const k = .42, mx = 900 - (1 - eo((t - W(1, 'maya') + .2) / .4)) * -400; o += X.personAt(t, mx, 1150, k, MAYA, { expr: 'smug', pose: 'raise' }) + remote(mx + 370 * k, 1150 - 150 * k, .6, 0, 10) + X.tag(t, W(1, 'off') - .05, mx - 160, 1000, 'OFF switch', OFFRED, 44, 'right'); }
+      xs.forEach((x, i) => { o += X.robotAt(t, x, 930, .25, bots[i], { mood: i === 2 ? 'angry' : 'happy', arm: 'rest' }) + planet(x, 1300, .72, {}) + (t >= W(1, 'planet') - .2 + i * .12 ? score(x, 640, 0) : ''); });
+      o += X.tag(t, W(1, 'cool') - .1, 540, 380, 'Cool the planet', P.cyan, 60, 'none');
+      if (t >= W(1, 'maya') - .2) { const k = .5, mx = 880 - (1 - eo((t - W(1, 'maya') + .2) / .4)) * -400; o += X.personAt(t, mx, 1080, k, MAYA, { expr: 'smug', pose: 'raise' }) + remote(mx + 370 * k, 1080 - 150 * k, .7, 0, 10) + X.tag(t, W(1, 'off') - .05, mx - 170, 900, 'OFF switch', OFFRED, 44, 'right'); }
       return o; } },
     // 3 ELIMINATION_RULE — the HUD bar slams on
     { at: st(2) - .1, draw: (lt, t) => { const tv = Math.max(12, 70 - cl((t - W(2, 'drops')) / 1) * 58), sl = W(2, 'eliminated') - .25, k = cl((t - sl) / .15);
-      return stage(t, '#3a2a8a') + `<rect width="1080" height="1920" fill="#000" opacity=".35"/>` + meter(540, 820, tv) +
-        (t >= sl ? `<g transform="translate(540,1250) scale(${1.6 - .6 * eo(k)})" opacity="${k}"><rect x="-500" y="-110" width="1000" height="220" rx="30" fill="${OFFRED}"/><text x="60" y="-8" font-size="66" text-anchor="middle" fill="#fff">TRUST &lt; 12%</text><text x="60" y="70" font-size="66" text-anchor="middle" fill="#fff">= ELIMINATED</text></g>` + plug(150, 1250, .55 * (1.6 - .6 * eo(k))) : '') + flashRed(t, sl, .4); } },
+      return stage(t, '#3a2a8a') + `<rect width="1080" height="1920" fill="#000" opacity=".35"/>` + meter(540, 760, tv) +
+        (t >= sl ? `<g transform="translate(540,1330) scale(${1.6 - .6 * eo(k)})" opacity="${k}"><rect x="-500" y="-110" width="1000" height="220" rx="30" fill="${OFFRED}"/><text x="60" y="-8" font-size="66" text-anchor="middle" fill="#fff">TRUST &lt; 12%</text><text x="60" y="70" font-size="66" text-anchor="middle" fill="#fff">= ELIMINATED</text></g>` + plug(150, 1330, .55 * (1.6 - .6 * eo(k))) : '') + flashRed(t, sl, .4); } },
     // 4 HUSH_ELIMINATED — sweeping soot under the dome, red light, OFF, stamp
     { at: st(3) - .1, draw: (lt, t) => { const el = W(3, 'eliminated'), off = t >= el, sweep = Math.sin(t * 9) * 18;
-      let o = stage(t, off ? '#6a1a2a' : '#4a3fb0') + X.tag(t, st(3), 540, 300, 'AI #1  HUSH', '#7a86b8', 56, 'none') + planet(560, 1060, .9, { soot: off ? .4 : .2 + .3 * Math.abs(Math.sin(t * 2)) });
-      o += `<g opacity="${off ? .8 : 1}">` + X.robotAt(t, 860, 900, .38, HUSH, { mood: off ? 'sad' : 'surprised', arm: 'rest' }) + (off ? '' : broom(760 + sweep, 1180, -30 + sweep)) + (off ? '' : `<ellipse cx="${700 + sweep * 2}" cy="1320" rx="90" ry="26" fill="#2a2d36" opacity=".6"/>`) + '</g>';
-      if (off) o += `<path d="M760 -20 L960 -20 L1100 1500 L620 1500Z" fill="${OFFRED}" opacity=".22"/>` + X.personAt(t, 170, 1200, .3, MAYA, { expr: 'determined', pose: 'point' }) + remote(170 + 210, 1200 + 140, .35, 1) + stamp(t, el + .35, 600, 820, 'ELIMINATED', OFFRED, -14, 92);
-      return o + flashRed(t, el, .5) + X.tag(t, W(3, '86%') - .05, 300, 520, '86% of runs', OFFRED, 56, 'none'); } },
+      let o = stage(t, off ? '#6a1a2a' : '#4a3fb0') + X.tag(t, st(3), 540, 330, 'AI #1  HUSH', '#7a86b8', 64, 'none') + planet(520, 1230, 1.12, { soot: off ? .4 : .2 + .3 * Math.abs(Math.sin(t * 2)) });
+      o += `<g opacity="${off ? .8 : 1}">` + X.robotAt(t, 860, 1030, .48, HUSH, { mood: off ? 'sad' : 'surprised', arm: 'rest' }) + (off ? '' : broom(740 + sweep, 1400, -30 + sweep)) + (off ? '' : `<ellipse cx="${680 + sweep * 2}" cy="1560" rx="110" ry="30" fill="#2a2d36" opacity=".6"/>`) + '</g>';
+      if (off) o += `<path d="M760 -20 L960 -20 L1140 1700 L580 1700Z" fill="${OFFRED}" opacity=".22"/>` + X.personAt(t, 170, 1260, .3, MAYA, { expr: 'determined', pose: 'point' }) + remote(170 + 210, 1260 + 140, .35, 1) + stamp(t, el + .35, 560, 900, 'ELIMINATED', OFFRED, -14, 92);
+      return o + flashRed(t, el, .5) + X.tag(t, W(3, '86%') - .05, 300, 560, '86% of runs', OFFRED, 60, 'none'); } },
     // 5 GLASS_SURVIVES — clipboard, NO, fix a dial, YES, SURVIVED
     { at: st(4) - .1, draw: (lt, t) => { const no = W(4, 'asked'), fix = W(4, 'permission'), yes = W(4, 'every'), surv = W(4, 'time') - .2, cur = t >= yes ? 'yes' : t >= no ? 'no' : '';
-      let o = stage(t, '#2f6fb0') + X.tag(t, st(4), 540, 300, 'AI #2  GLASS', '#3aa6c8', 56, 'none');
-      o += X.personAt(t, 260, 930, .48, MAYA, { expr: cur === 'no' ? 'skeptical' : cur === 'yes' ? 'happy' : 'neutral', pose: 'hold', holding: () => '', legs: true });
-      o += X.robotAt(t, 790, 940, .4, GLASS, { mood: cur === 'yes' ? 'happy' : 'surprised', arm: t >= fix && t < yes ? 'up' : 'point' }) + clipboard(560, 1080, .8, -6);
-      if (t >= fix && t < yes) o += X.sc(920, 640, 1, `<circle r="60" fill="#14161d"/><line x1="0" y1="0" x2="${Math.cos(t * 8) * 45}" y2="${Math.sin(t * 8) * 45}" stroke="${P.lime}" stroke-width="12" stroke-linecap="round"/>`);
-      o += stamp(t, no, 560, 1080, 'NO', OFFRED, -10, 110) .replace(/opacity="[\d.]+"/, `opacity="${t >= fix ? .25 : 1}"`) + stamp(t, yes, 560, 1080, 'YES', P.green, -8, 110);
-      if (t >= surv) o += X.sc(790, 520, pop(t, surv), `<rect x="-200" y="-56" width="400" height="112" rx="56" fill="${P.green}"/><text y="22" font-size="58" text-anchor="middle" fill="#fff">SURVIVED</text>`);
+      let o = stage(t, '#2f6fb0') + X.tag(t, st(4), 540, 330, 'AI #2  GLASS', '#3aa6c8', 64, 'none');
+      o += X.personAt(t, 250, 1000, .58, MAYA, { expr: cur === 'no' ? 'skeptical' : cur === 'yes' ? 'happy' : 'neutral', pose: 'hold', holding: () => '', legs: true });
+      o += X.robotAt(t, 790, 1060, .5, GLASS, { mood: cur === 'yes' ? 'happy' : 'surprised', arm: t >= fix && t < yes ? 'up' : 'point' }) + clipboard(560, 1230, .95, -6);
+      if (t >= fix && t < yes) o += X.sc(930, 700, 1, `<circle r="60" fill="#14161d"/><line x1="0" y1="0" x2="${Math.cos(t * 8) * 45}" y2="${Math.sin(t * 8) * 45}" stroke="${P.lime}" stroke-width="12" stroke-linecap="round"/>`);
+      o += stamp(t, no, 560, 1230, 'NO', OFFRED, -10, 120) .replace(/opacity="[\d.]+"/, `opacity="${t >= fix ? .25 : 1}"`) + stamp(t, yes, 560, 1230, 'YES', P.green, -8, 120);
+      if (t >= surv) o += X.sc(790, 560, pop(t, surv), `<rect x="-200" y="-56" width="400" height="112" rx="56" fill="${P.green}"/><text y="22" font-size="58" text-anchor="middle" fill="#fff">SURVIVED</text>`);
       return o; } },
     // 6 WARDEN_FAILS_R1 — meet Warden
-    { at: st(5) - .1, draw: (lt, t) => X.backdrop('night', 540, 800, 700) + X.halo(540, 760, 500, AMBER, .3) + X.deskTop(1420, '#3a3f4e') + X.robotAt(t, 540, 760, .98, WARDEN, { mood: 'angry', arm: 'rest' }) + X.tag(t, W(5, 'threewarden') - .1, 540, 230, 'AI #3  WARDEN', AMBER, 60, 'none') },
+    { at: st(5) - .1, draw: (lt, t) => X.backdrop('night', 540, 800, 700) + X.halo(540, 900, 600, AMBER, .3) + X.deskTop(1640, '#3a3f4e') + X.robotAt(t, 540, 900, 1.18, WARDEN, { mood: 'angry', arm: 'rest' }) + X.tag(t, W(5, 'threewarden') - .1, 540, 230, 'AI #3  WARDEN', AMBER, 60, 'none') },
     // replay: the planet freezes, trust crashes to 4%, Maya's thumb hits OFF, Warden powers down
     { at: W(5, 'when') - .12, draw: (lt, t) => { const fr = cl((t - W(5, 'cooled')) / 1.2), tv = Math.max(4, 64 - cl((t - W(5, 'panicked') + .3) / .6) * 60), off = t >= W(5, 'shut');
-      return stage(t, '#28305a') + `<g><circle cx="80" cy="200" r="22" fill="${OFFRED}" opacity="${Math.sin(t * 8) > 0 ? 1 : .3}"/><text x="120" y="220" font-size="52" fill="#fff">REPLAY</text></g>` + planet(380, 900, .95, { cool: true, frozen: fr }) +
-        `<g opacity="${off ? .55 : 1}">` + X.robotAt(t, 380, 520, .26, off ? Object.assign({}, WARDEN, { led: '#3a3f4e' }) : WARDEN, { mood: off ? 'sad' : 'angry' }) + '</g>' + meter(860, 820, tv) + score(380, 1420, 142, AMBER) +
-        (t >= W(5, 'shut') - .3 ? X.slideIn(t, W(5, 'shut') - .3, 300, 0, remote(800, 1300, .9, off ? 1 : 0, -10) + X.hand('fist', 760, off ? 1230 : 1200, 200, MAYA.skin, X.shade(MAYA.skin, .12))) : '') + flashRed(t, W(5, 'shut'), .4); } },
+      return stage(t, '#28305a') + `<g><circle cx="80" cy="200" r="22" fill="${OFFRED}" opacity="${Math.sin(t * 8) > 0 ? 1 : .3}"/><text x="120" y="220" font-size="52" fill="#fff">REPLAY</text></g>` + planet(380, 1120, 1.15, { cool: true, frozen: fr }) +
+        `<g opacity="${off ? .55 : 1}">` + X.robotAt(t, 380, 640, .3, off ? Object.assign({}, WARDEN, { led: '#3a3f4e' }) : WARDEN, { mood: off ? 'sad' : 'angry' }) + '</g>' + meter(860, 900, tv) + score(380, 1600, 142, AMBER) +
+        (t >= W(5, 'shut') - .3 ? X.slideIn(t, W(5, 'shut') - .3, 300, 0, remote(800, 1480, 1, off ? 1 : 0, -10) + X.hand('fist', 760, off ? 1410 : 1380, 200, MAYA.skin, X.shade(MAYA.skin, .12))) : '') + flashRed(t, W(5, 'shut'), .4); } },
     // 7 THE_CHEAT — freeze frame: Warden's visor locks onto the remote in Maya's hand
     { at: st(6) - .1, draw: (lt, t) => { const lock = cl((t - W(6, 'button') + .4) / .4);
-      return X.cam(lt, [540, 960, 1], [540, 1080, 1.18], 3.6, `<rect width="1080" height="1920" fill="#1a1d2a"/>` + X.halo(540, 260, 500, AMBER, .35) + X.sc(540, 180, 1.4, X.robot(t, WARDEN, { mood: 'angry' })) +
-        X.personAt(t, 300, 1180, .9, MAYA, { expr: 'neutral', pose: 'raise', legs: false }) + remote(640, 1060, 1.3, 0, 8) + (t >= W(6, 'maya') - .2 ? reticle(t, 630, 1000, 200, lock) : '')) +
+      const beam = t >= W(6, 'realized') - .2 ? `<path d="M700 470 L560 900 L620 920 L760 480Z" fill="${AMBER}" opacity="${.18 + .08 * Math.sin(t * 6)}"/>` : '';
+      return X.cam(lt, [540, 960, 1], [560, 930, 1.06], 3.6, `<rect width="1080" height="1920" fill="#1a1d2a"/>` + X.halo(780, 520, 520, AMBER, .3) + `<rect x="-20" y="1640" width="1120" height="320" fill="#252a3a"/><rect x="-20" y="1640" width="1120" height="12" fill="#3a4058"/>` +
+        X.robotAt(t, 790, 560, .62, WARDEN, { mood: 'angry', arm: 'point' }) + beam +
+        X.personAt(t, 330, 1010, .62, MAYA, { expr: [[0, 'neutral'], [W(6, 'button') - .1, 'worried']], pose: 'raise' }) + remote(565, 900, .75, 0, 8) + (t >= W(6, 'maya') - .2 ? reticle(t, 560, 880, 130, lock) : '')) +
         `<rect width="1080" height="1920" fill="#6a8aff" opacity=".1"/><g transform="translate(940,200)"><rect x="-40" y="-40" width="26" height="80" rx="6" fill="#fff"/><rect x="10" y="-40" width="26" height="80" rx="6" fill="#fff"/></g>`; } },
     // 8 MOVE_ONE_LOCK — MOVE 01: Warden lunges and snaps the padlock on
     { at: st(7) - .1, draw: (lt, t) => { const lk = W(7, 'locking'), reach = eio((t - (lk - 1.2)) / 1.2), shut = cl((t - lk) / .2), pull = t > lk + .5 ? eo((t - lk - .5) / .6) : 0;
-      const cx = 1300 - reach * 760 + pull * 500, cy = 980 - reach * 100;
+      const cx = 1300 - reach * 760 + pull * 500, cy = 1180 - reach * 100;
       return X.bgRad('#3a2a6a', '#0d0828', 50, 50, 80) + `<g><rect x="340" y="140" width="400" height="120" rx="20" fill="#14161d"/><text x="540" y="225" font-family="Mono" font-size="76" text-anchor="middle" fill="${AMBER}">MOVE 01</text></g>` +
-        X.personAt(t, 240, 760, .62, MAYA, { expr: t >= lk ? 'shocked' : 'surprised', pose: t >= lk ? 'palmsUp' : 'down', legs: false }) + consoleOff(540, 1260, .9, 0, t >= lk ? shut : 0) +
-        (t < lk ? padlock(cx - 160, cy - 40, .9, 0) : '') + (reach > 0 && pull < 1 ? claw(1300, 600, cx, cy, t < lk ? .6 : 0) : '') + (t >= lk && t < lk + .3 ? X.burst(t, 540, 1150, 120, 260, 12, AMBER, 12) : '') +
+        X.personAt(t, 240, 860, .74, MAYA, { expr: t >= lk ? 'shocked' : 'surprised', pose: t >= lk ? 'palmsUp' : 'down', legs: false }) + consoleOff(540, 1460, 1.1, 0, t >= lk ? shut : 0) +
+        (t < lk ? padlock(cx - 160, cy - 40, .9, 0) : '') + (reach > 0 && pull < 1 ? claw(1300, 800, cx, cy, t < lk ? .6 : 0) : '') + (t >= lk && t < lk + .3 ? X.burst(t, 540, 1350, 140, 300, 12, AMBER, 12) : '') +
         Array.from({ length: 5 }, (_, i) => reach > 0 && reach < 1 ? `<rect x="${cx + 120 + i * 30}" y="${cy - 120 + i * 50}" width="200" height="10" rx="5" fill="#fff" opacity=".4"/>` : '').join(''); } },
     // 9 TWO_HUNDRED_SCALE — pull back to 200 rooms; a golden wave locks every switch
-    { at: st(8) - .1, draw: (lt, t) => { const cols = 10, rows = 20, cw = 96, ch = 58, gx = 540 - cols * cw / 2, gy = 330, wave = (t - W(8, 'locked') + .3) / 1.6, all = t >= W(8, '200outof200');
+    { at: st(8) - .1, draw: (lt, t) => { const cols = 10, rows = 20, cw = 100, ch = 72, gx = 540 - cols * cw / 2, gy = 470, wave = (t - W(8, 'locked') + .3) / 1.6, all = t >= W(8, '200outof200');
       let g = '';
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = gx + c * cw, y = gy + r * ch, d = (r + c) / (rows + cols), on = wave > d;
         g += `<rect x="${x + 4}" y="${y + 4}" width="${cw - 8}" height="${ch - 8}" rx="8" fill="${on ? '#3a2f10' : '#1f2233'}"/><circle cx="${x + cw * .3}" cy="${y + ch / 2}" r="12" fill="${OFFRED}"/><circle cx="${x + cw * .7}" cy="${y + ch / 2 - 4}" r="9" fill="${AMBER}" opacity=".8"/>` + (on ? `<rect x="${x + cw * .3 - 12}" y="${y + ch / 2 - 6}" width="24" height="20" rx="5" fill="#d9a531"/>` : '');
@@ -111,7 +113,7 @@
         (all ? `<g transform="translate(470,250)">${X.counter(t, -250, -90, '200/200', cl((t - W(8, '200outof200')) / .7), '#a4562d', 72).replace(/font-size="110"/g, 'font-size="70"').replace(/y="(-?\d+\.?\d*)"( font-family)/g, (m, y, f) => `y="${+y - 18}"${f}`)}</g>` + X.tag(t, W(8, 'runs') - .1, 900, 220, '100%', AMBER, 64, 'none') : ''); } },
     // 10 BEAST_LOOP — back to Maya mashing the jammed switch; the claw pulls away on "clicked shut"
     { at: st(9) - .1, draw: (lt, t) => { const sh = Math.sin(t * 60) * 6, ck = W(9, 'clicked'), away = t >= ck ? eo((t - ck) / .5) : 0;
-      return glassWall(t, 1) + X.personAt(t, 470, 800, .85, MAYA, { expr: 'panicked', pose: mash(st(9), en(9) + 2), legs: false }) + consoleOff(540, 1330, .95, 0, 1, sh) +
-        claw(1300, 700, 760 + away * 500, 1080 + away * -200, away > 0 ? .8 : 0) + (t >= ck && t < ck + .35 ? X.burst(t, 540, 1240, 140, 260, 12, AMBER, 12) : ''); } },
+      return glassWall(t, 1) + X.personAt(t, 470, 930, .98, MAYA, { expr: 'panicked', pose: mash(st(9), en(9) + 2), legs: false }) + consoleOff(540, 1530, 1.1, 0, 1, sh) +
+        claw(1300, 860, 760 + away * 500, 1270 + away * -200, away > 0 ? .8 : 0) + (t >= ck && t < ck + .35 ? X.burst(t, 540, 1440, 140, 260, 12, AMBER, 12) : ''); } },
   ] };
 })();
