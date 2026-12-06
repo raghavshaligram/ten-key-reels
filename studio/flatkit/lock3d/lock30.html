@@ -1,0 +1,277 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The Lock, first 30 s in 3D (three.js, built the way the app-dialogue-shorts studio is). window.renderAt(t) draws the frame at time t.
+     Timeline (word times) arrives as window.__TL. Shots follow the script's VISUAL lines for 0:00 and 0:22. -->
+<style>
+@font-face{font-family:Inter;font-weight:900;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-900-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#050a12}
+canvas{position:absolute;left:0;top:0}
+#cap{position:absolute;left:0;width:1920px;top:928px;text-align:center}
+#cap span{display:inline-block;height:84px;line-height:84px;padding:0 36px;border-radius:18px;background:rgba(6,9,19,.86);border:3px solid rgba(245,158,11,.45);color:#F8FAFC;font:900 54px Inter}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+</style></head><body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<canvas id="grain" width="960" height="540" style="width:1920px;height:1080px;opacity:.09;mix-blend-mode:overlay"></canvas>
+<div id="vig"></div><div id="cap"></div>
+<script src="three.iife.js"></script>
+<script>
+const TL = window.__TL, LINES = TL.chapters.flatMap((c) => c.lines);
+const W_ = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, '') === word); if (!ws[n]) throw new Error(word); return ws[n].t0; };
+const st = (i) => LINES[i].start, DUR = TL.duration;
+const INSIDE = W_(0, 'inside'), DR = W_(0, 'dr'), SLAM = W_(0, 'onto'), HARDER = W_(2, 'pressed'), STILL = st(3), LOOK = W_(4, 'looked'), STOMACH = W_(4, 'stomach');
+const WHIP0 = W_(5, 'heavy') - .05, UP = st(6), WARDEN_AT = W_(6, 'warden'), PUSH = st(7);
+const cl = (v) => Math.max(0, Math.min(1, v)), eio = (k) => { k = cl(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }, eo = (k) => 1 - Math.pow(1 - cl(k), 3), lerp = (a, b, k) => a + (b - a) * k;
+const L3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+const track = (keys, t) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i], k = eio((t - t0) / Math.max(.001, t1 - t0)); return typeof a === 'number' ? lerp(a, b, k) : L3(a, b, k); } return keys[keys.length - 1][1]; };
+
+// ── renderer: tone-mapped, soft shadows, fog (the studio's recipe) ──
+const T = THREE, WW = 1920, HH = 1080;
+const R = new T.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(WW, HH, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.2; R.outputColorSpace = T.SRGBColorSpace;
+const scene = new T.Scene(); scene.background = new T.Color('#071120'); scene.fog = new T.Fog('#0a1628', 8, 20);
+const cam = new T.PerspectiveCamera(30, WW / HH, 0.03, 60);
+const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .8, metalness: 0, flatShading: true }, o));
+const S = (c, o = {}) => M(c, Object.assign({ flatShading: false, roughness: .6 }, o));            // smooth, for characters
+const E = (c, k = 1) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: .5, flatShading: true });
+const mesh = (g, m, p = [0, 0, 0], parent = scene, sh = true) => { const x = new T.Mesh(g, m); x.position.set(...p); x.castShadow = sh; x.receiveShadow = true; parent.add(x); return x; };
+const grp = (p = [0, 0, 0], parent = scene) => { const g = new T.Group(); g.position.set(...p); parent.add(g); return g; };
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+const glow = (c, p, s, a = .6, parent = scene) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: c, transparent: true, opacity: a, blending: T.AdditiveBlending, depthWrite: false })); sp.position.set(...p); sp.scale.set(s, s, 1); parent.add(sp); return sp; };
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+const screenTex = (txt, col) => canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#08111f'; x.fillRect(0, 0, w, h); x.shadowColor = col; x.shadowBlur = 24; x.fillStyle = col; x.font = '700 84px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2); x.fillRect(40, h - 60, w * .45, 14); x.fillRect(40, 40, 80, 14); });
+
+// ── the set: Maya's control room (z > -2.4), the observation glass, the test chamber behind it ──
+mesh(new T.PlaneGeometry(40, 40), M('#0f1d30', { roughness: .6 }), [0, 0, 0], scene, false).rotation.x = -Math.PI / 2;
+mesh(new T.PlaneGeometry(30, 9), M('#0c1a2c'), [0, 4.5, -9], scene, false);
+for (let x = -8; x <= 8; x += 2) mesh(new T.BoxGeometry(.1, 6, .1), M('#13253d'), [x, 3, -8.95], scene, false);
+for (let x = -7; x <= 7; x += 1.2) mesh(new T.BoxGeometry(.6, .05, .04), E('#1E3A5F', .8), [x, 4.2, -8.9], scene, false);
+for (let x = -6; x <= 6; x += 1.5) mesh(new T.BoxGeometry(1.2, .02, .5), M('#13253d'), [x, .011, -5.5], scene, false);   // chamber floor plates
+const gz = -2.4;
+mesh(new T.BoxGeometry(16, .5, .3), M('#162B49'), [0, .25, gz]);
+mesh(new T.BoxGeometry(16, 3, .3), M('#0B192C'), [0, 5.5, gz]);                       // wall above the glass
+mesh(new T.BoxGeometry(16, .4, .32), M('#1E3A5F'), [0, 4.0, gz]);
+for (const x of [-3.4, 3.4]) mesh(new T.BoxGeometry(.22, 3.8, .3), M('#1E3A5F'), [x, 2.1, gz]);
+mesh(new T.BoxGeometry(16, .03, .05), E('#f59e0b', .5), [0, .52, gz + .16], scene, false);
+mesh(new T.BoxGeometry(16, .03, .05), E('#f59e0b', .35), [0, 3.78, gz + .17], scene, false);
+mesh(new T.PlaneGeometry(16, 3.3), new T.MeshStandardMaterial({ color: '#1E3A5F', transparent: true, opacity: .13, roughness: .05, metalness: .3 }), [0, 2.1, gz], scene, false);
+mesh(new T.PlaneGeometry(.06, 2.6), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .05 }), [-1.6, 2.1, gz + .01], scene, false).rotation.z = -.5;
+mesh(new T.PlaneGeometry(.18, 2.6), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .035 }), [-1.2, 2.1, gz + .01], scene, false).rotation.z = -.5;
+// Maya's room: side walls, a back wall with a server rack and shelves
+mesh(new T.PlaneGeometry(14, 6), M('#0B192C'), [-5, 3, 1], scene, false).rotation.y = Math.PI / 2;
+mesh(new T.PlaneGeometry(14, 6), M('#0B192C'), [5, 3, 1], scene, false).rotation.y = -Math.PI / 2;
+mesh(new T.PlaneGeometry(12, 6), M('#0e1f35'), [0, 3, 3.4], scene, false).rotation.y = Math.PI;
+const rack = grp([-1.9, 0, 3.0]); mesh(new T.BoxGeometry(.9, 2.2, .6), M('#101a29'), [0, 1.1, 0], rack); const leds = [];
+for (let r = 0; r < 8; r++) for (let c = 0; c < 3; c++) leds.push(mesh(new T.BoxGeometry(.05, .03, .02), E(c === 2 ? '#FF3B5C' : '#3fd17a', 1), [-.3 + c * .08, .4 + r * .22, -.31], rack, false));
+for (const y of [1.4, 1.9]) { mesh(new T.BoxGeometry(1.4, .05, .3), M('#1E3A5F'), [1.6, y, 3.2]); for (let i = 0; i < 5; i++) mesh(new T.BoxGeometry(.12, .22 + (i % 3) * .05, .2), M(['#3E5C82', '#7a4a2a', '#263850'][i % 3]), [1.05 + i * .2, y + .14, 3.2]); }
+// the clock above the glass: 2:14
+const clock = grp([2.3, 4.75, gz + .2]);
+mesh(new T.CylinderGeometry(.42, .42, .08, 32), M('#1E3A5F'), [0, 0, 0], clock).rotation.x = Math.PI / 2;
+mesh(new T.CylinderGeometry(.36, .36, .02, 32), S('#f5efe2'), [0, 0, .045], clock).rotation.x = Math.PI / 2;
+for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; mesh(new T.BoxGeometry(.02, i % 3 ? .04 : .07, .01), M('#2a1b12'), [Math.sin(a) * .3, Math.cos(a) * .3, .06], clock, false).rotation.z = -a; }
+const hand = (len, w, c, a, z) => { const g = grp([0, 0, z], clock); g.rotation.z = -a; mesh(new T.BoxGeometry(w, len, .01), M(c), [0, len / 2 - .03, 0], g, false); return g; };
+hand(.17, .03, '#2a1b12', (2 + 14 / 60) * Math.PI / 6, .065); hand(.26, .02, '#2a1b12', 14 / 60 * Math.PI * 2, .07); const secH = hand(.3, .008, '#FF2A4B', 0, .075);
+mesh(new T.CylinderGeometry(.025, .025, .02, 12), M('#FF2A4B'), [0, 0, .08], clock, false).rotation.x = Math.PI / 2;
+
+// ── the planet dome ──
+const dome = grp([1.25, 0, -4.2]);
+mesh(new T.CylinderGeometry(.55, .65, .9, 12), M('#263850'), [0, .45, 0], dome);
+mesh(new T.CylinderGeometry(.58, .58, .05, 12), E('#3E5C82', .3), [0, .92, 0], dome);
+const earth = grp([0, 1.42, 0], dome);
+mesh(new T.IcosahedronGeometry(.36, 3), S('#00B4D8', { roughness: .5, emissive: '#00506a', emissiveIntensity: .25 }), [0, 0, 0], earth);
+for (const [a, b, s] of [[.4, .3, .17], [-.6, -.2, .13], [2.2, .5, .15], [3.1, -.4, .12], [1.2, -.9, .1], [4.4, .1, .14]]) { const l = mesh(new T.IcosahedronGeometry(s, 1), S('#52B788'), [Math.cos(a) * Math.cos(b) * .29, Math.sin(b) * .29, Math.sin(a) * Math.cos(b) * .29], earth); l.scale.set(1, .55, 1); l.lookAt(0, 0, 0); }
+mesh(new T.SphereGeometry(.56, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#cfefff', transparent: true, opacity: .14, roughness: .05 }), [0, .95, 0], dome, false);
+mesh(new T.CylinderGeometry(.56, .56, .45, 24, 1, true), new T.MeshStandardMaterial({ color: '#cfefff', transparent: true, opacity: .1, roughness: .05, side: T.DoubleSide }), [0, 1.17, 0], dome, false);
+glow('#00E5FF', [0, 1.42, -.3], 2.0, .18, dome);
+const cyanL = new T.PointLight('#00E5FF', 3, 3, 1.6); cyanL.position.set(0, 2.3, .6); dome.add(cyanL);
+
+// ── WARDEN: heavy dark-iron industrial AI, amber visor slit, chest pressure gauge ──
+const warden = grp([-.75, 0, -4.5]); warden.rotation.y = .12;
+const iron = M('#3a4a62', { metalness: .35, roughness: .55 }), ironD = M('#26334a', { metalness: .35, roughness: .6 });
+for (const x of [-.32, .32]) { mesh(new T.BoxGeometry(.34, .9, .4), ironD, [x, .45, 0], warden); mesh(new T.BoxGeometry(.42, .14, .56), ironD, [x, .07, .06], warden); }
+mesh(new T.BoxGeometry(1.25, 1.2, .8), iron, [0, 1.55, 0], warden); mesh(new T.BoxGeometry(1.0, .16, .7), ironD, [0, .98, 0], warden);
+for (const y of [1.2, 1.9]) for (const x of [-.52, .52]) mesh(new T.CylinderGeometry(.03, .03, .02, 8), M('#9aa1b0', { metalness: .6 }), [x, y, .41], warden, false).rotation.x = Math.PI / 2;
+const gauge = grp([0, 1.62, .41], warden);
+mesh(new T.CylinderGeometry(.27, .27, .05, 24), S('#e9e1d0'), [0, 0, 0], gauge).rotation.x = Math.PI / 2;
+mesh(new T.TorusGeometry(.28, .04, 8, 24), ironD, [0, 0, .01], gauge);
+const ndl = mesh(new T.BoxGeometry(.02, .22, .02), E('#FF2A4B', .6), [0, 0, .04], gauge, false); ndl.geometry.translate(0, .1, 0);
+const chestLeds = [-.2, 0, .2].map((x) => mesh(new T.BoxGeometry(.08, .08, .04), E(x ? '#FFAA00' : '#3fd17a', .8), [x, 1.12, .41], warden, false));
+for (const s of [-1, 1]) { mesh(new T.IcosahedronGeometry(.24, 0), M('#FFAA00', { roughness: .5 }), [s * .78, 1.95, 0], warden); const a = mesh(new T.BoxGeometry(.26, .9, .3), ironD, [s * .86, 1.42, .05], warden); a.rotation.z = s * .08; mesh(new T.BoxGeometry(.32, .3, .34), iron, [s * .9, .9, .1], warden); }
+const whead = grp([0, 2.48, 0], warden);
+mesh(new T.BoxGeometry(1.05, .72, .78), iron, [0, 0, 0], whead);
+mesh(new T.BoxGeometry(.88, .5, .05), M('#0b1424', { roughness: .3 }), [0, 0, .39], whead, false);
+const visorM = new T.MeshStandardMaterial({ color: '#2a2010', emissive: '#FFAA00', emissiveIntensity: 0, roughness: .5 });
+mesh(new T.BoxGeometry(.66, .09, .04), visorM, [0, .04, .42], whead, false);
+mesh(new T.BoxGeometry(.04, .3, .04), ironD, [0, .5, 0], whead); const tipM = E('#FFAA00', .4); mesh(new T.IcosahedronGeometry(.07, 0), tipM, [0, .68, 0], whead, false);
+const visorGlow = glow('#FFAA00', [0, .04, .5], 1.1, 0, whead);
+const visorL = new T.PointLight('#FFAA00', 0, 3.5, 1.6); visorL.position.set(0, 0, .8); whead.add(visorL);
+
+// ── the console: slate-blue, the OFF switch in a steel guard, the brass padlock through the hasp ──
+const con = grp([0, 0, 0]); con.rotation.y = Math.PI;
+mesh(new T.BoxGeometry(2.6, .9, .8), M('#182436'), [0, .45, 0], con);
+mesh(new T.BoxGeometry(2.7, .07, .9), M('#263850'), [0, .935, 0], con);
+mesh(new T.BoxGeometry(2.7, .02, .03), E('#3E5C82', .5), [0, .975, .45], con, false);
+for (let i = 0; i < 4; i++) mesh(new T.BoxGeometry(.4, .035, .02), M('#0d1522'), [-.85, .3 + i * .09, .41], con, false);
+for (let i = 0; i < 6; i++) mesh(new T.CylinderGeometry(.025, .025, .02, 8), E(['#3fd17a', '#FFAA00', '#00E5FF'][i % 3], .7), [.55 + (i % 3) * .1, .975, -.1 + Math.floor(i / 3) * .12], con, false);
+const sw = grp([0, .97, .1], con); sw.scale.setScalar(.6);
+mesh(new T.CylinderGeometry(.26, .3, .08, 24), M('#0d1522'), [0, .04, 0], sw);
+const btn = grp([0, 0, 0], sw);
+mesh(new T.CylinderGeometry(.22, .22, .1, 28), new T.MeshStandardMaterial({ color: '#d01836', emissive: '#FF2A4B', emissiveIntensity: .7, roughness: .35 }), [0, .13, 0], btn);
+const offTex = canvasTex(256, 256, (x) => { x.fillStyle = '#FF2A4B'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.font = '700 92px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('OFF', 128, 132); });
+mesh(new T.CircleGeometry(.215, 28), new T.MeshStandardMaterial({ map: offTex, emissive: '#ffffff', emissiveMap: offTex, emissiveIntensity: .75 }), [0, .181, 0], btn, false).rotation.x = -Math.PI / 2;
+const btnGlow = glow('#FF2A4B', [0, .25, 0], 1.1, .4, sw);
+const redL = new T.PointLight('#FF2A4B', .9, .9, 2); redL.position.set(0, .5, .2); sw.add(redL);
+const steel = M('#b8c0cf', { metalness: .25, roughness: .4 });
+for (const x of [-.34, .34]) mesh(new T.BoxGeometry(.05, .38, .05), steel, [x, .19, .2], sw);
+mesh(new T.BoxGeometry(.73, .05, .05), steel, [0, .38, .2], sw);
+mesh(new T.BoxGeometry(.1, .04, .5), steel, [0, .2, .4], sw); mesh(new T.BoxGeometry(.1, .62, .04), steel, [0, -.09, .64], sw);
+const lock = grp([0, -.36, .7], sw);
+mesh(new T.BoxGeometry(.26, .24, .1), M('#FFB703', { metalness: .5, roughness: .35, emissive: '#7a4a00', emissiveIntensity: .35 }), [0, -.08, 0], lock);
+mesh(new T.TorusGeometry(.085, .025, 8, 16, Math.PI), M('#c9cdd8', { metalness: .7, roughness: .3 }), [0, .05, 0], lock);
+mesh(new T.CylinderGeometry(.025, .025, .05, 8), M('#5a3f10'), [0, -.07, .055], lock).rotation.x = Math.PI / 2;
+const lockGlow = glow('#FFB703', [0, -.08, .1], .7, .35, lock);
+for (const [x, txt, col] of [[-1.35, 'WARNING', '#FF3B5C'], [1.35, 'OVERRIDE?', '#00E5FF']]) { const m = grp([x * .85, .97, -.2], con); m.rotation.y = Math.PI + x * .25;
+  mesh(new T.BoxGeometry(.06, .3, .06), M('#0b1424'), [0, .15, 0], m); mesh(new T.BoxGeometry(.9, .56, .06), M('#0b1424'), [0, .55, 0], m);
+  mesh(new T.PlaneGeometry(.82, .48), new T.MeshBasicMaterial({ map: screenTex(txt, col), toneMapped: false }), [0, .55, .035], m, false); glow(col, [0, .55, .1], 1.4, .22, m);
+  const l = new T.PointLight(col, 1.5, 2, 1.8); l.position.set(0, .55, .4); m.add(l); }
+const mug = grp([.7, .97, -.15], con); mesh(new T.CylinderGeometry(.08, .07, .17, 14), S('#e07a4f'), [0, .085, 0], mug); mesh(new T.TorusGeometry(.05, .015, 8, 12), S('#c9733f'), [.09, .09, 0], mug);
+
+// ── MAYA: exhausted researcher, bun, round glasses, lab coat over a coral shirt (smooth-shaded, cartoon proportions) ──
+const SK = S('#c98d5f'), SKd = S('#ad7246'), HAIR = S('#2a1910', { roughness: .5 }), COAT = S('#F1F5F9', { roughness: .7 }), CORAL = S('#FF5A5F');
+const maya = grp([0, 0, .62]); maya.rotation.y = Math.PI;
+const torso = grp([0, .95, 0], maya);
+const tm = mesh(new T.CapsuleGeometry(.24, .5, 6, 14), COAT, [0, .36, 0], torso); tm.scale.set(1.05, 1, .72);
+const shirt = mesh(new T.CapsuleGeometry(.12, .3, 4, 10), CORAL, [0, .48, .1], torso); shirt.scale.set(1, 1, .45);
+for (const s of [-1, 1]) { const lap = mesh(new T.BoxGeometry(.08, .44, .025), COAT, [s * .1, .5, .17], torso); lap.rotation.z = s * .26; }
+mesh(new T.CylinderGeometry(.07, .08, .14, 12), SK, [0, .8, 0], torso);
+const head = grp([0, .86, 0], torso);
+const hm = mesh(new T.SphereGeometry(.24, 40, 28), SK, [0, .22, 0], head); hm.scale.set(.96, 1.0, .95);
+const hairCap = mesh(new T.SphereGeometry(.252, 32, 16, 0, Math.PI * 2, 0, Math.PI * .47), HAIR, [0, .245, -.012], head); hairCap.scale.set(.97, 1.02, .99); hairCap.rotation.x = .2; hairCap.position.z = .01;
+for (const s of [-1, 1]) { const bang = mesh(new T.SphereGeometry(.14, 20, 12, 0, Math.PI * 2, 0, Math.PI * .5), HAIR, [s * .09, .37, .14], head); bang.scale.set(1.1, .45, .8); bang.rotation.set(.7, 0, -s * .5); }
+mesh(new T.SphereGeometry(.245, 24, 16, Math.PI * .1, Math.PI * .8, Math.PI * .3, Math.PI * .5), HAIR, [0, .22, -.02], head).rotation.y = Math.PI;
+mesh(new T.SphereGeometry(.12, 20, 14), HAIR, [0, .48, -.09], head);                       // the bun
+mesh(new T.TorusGeometry(.1, .018, 8, 20), S('#3a2418'), [0, .44, -.08], head).rotation.x = Math.PI / 2.4;
+for (const s of [-1, 1]) { const st = mesh(new T.CapsuleGeometry(.02, .12, 4, 6), HAIR, [s * .2, .13, .07], head); st.rotation.z = s * .15; }   // loose strands
+for (const s of [-1, 1]) mesh(new T.SphereGeometry(.045, 12, 10), SK, [s * .225, .2, 0], head).scale.set(.6, 1, .8);   // ears
+const EYES = [], BROWS = [], REFL = [];
+for (const s of [-1, 1]) { const e = grp([s * .085, .235, .2], head);
+  const wh = mesh(new T.SphereGeometry(.05, 20, 14), S('#fbf8f2', { roughness: .35 }), [0, 0, 0], e, false); wh.scale.set(1, 1.18, .5);
+  const iris = grp([0, 0, .018], e); mesh(new T.SphereGeometry(.031, 16, 12), S('#3b2414', { roughness: .25 }), [0, 0, 0], iris, false).scale.set(1, 1.1, .4);
+  mesh(new T.SphereGeometry(.016, 12, 10), S('#0d0806'), [0, 0, .008], iris, false).scale.set(1, 1.1, .4);
+  mesh(new T.SphereGeometry(.009, 8, 8), new T.MeshBasicMaterial({ color: '#ffffff' }), [-.01, .013, .016], iris, false);
+  const lid = mesh(new T.SphereGeometry(.054, 20, 14, 0, Math.PI * 2, 0, Math.PI * .5), SKd, [0, 0, .003], e, false); lid.scale.set(1, 1.18, .52);
+  const lidB = mesh(new T.SphereGeometry(.053, 20, 14, 0, Math.PI * 2, Math.PI * .72, Math.PI * .28), SKd, [0, 0, .003], e, false); lidB.scale.set(1, 1.18, .52);
+  mesh(new T.TorusGeometry(.068, .008, 8, 28), S('#1a1210', { roughness: .3 }), [0, 0, .035], e, false);
+  mesh(new T.CircleGeometry(.065, 28), new T.MeshStandardMaterial({ color: '#cfe6ff', transparent: true, opacity: .12, roughness: .05 }), [0, 0, .037], e, false);
+  const brow = mesh(new T.CapsuleGeometry(.011, .06, 4, 8), HAIR, [0, .085, .025], e, false); brow.rotation.z = Math.PI / 2;
+  EYES.push({ e, iris, lid, s }); BROWS.push({ brow, s }); }
+mesh(new T.BoxGeometry(.05, .01, .01), S('#1a1210'), [0, .24, .245], head, false);
+for (const s of [-1, 1]) mesh(new T.BoxGeometry(.06, .008, .008), S('#1a1210'), [s * .175, .245, .2], head, false).rotation.y = s * .6;
+const nose = mesh(new T.SphereGeometry(.03, 12, 10), SKd, [0, .175, .23], head, false); nose.scale.set(1, .9, 1.1);
+const mouthG = grp([0, .1, .205], head);
+const mouthO = mesh(new T.SphereGeometry(.03, 16, 12), S('#4a1612'), [0, 0, 0], mouthG, false); mouthO.scale.set(1, .25, .4);
+const frown = mesh(new T.TorusGeometry(.026, .006, 6, 14, Math.PI), S('#5a1f1a'), [0, -.01, .004], mouthG, false);
+for (const s of [-1, 1]) mesh(new T.CircleGeometry(.035, 16), new T.MeshBasicMaterial({ color: '#e0786a', transparent: true, opacity: .3 }), [s * .14, .15, .2], head, false).rotation.y = s * .45;
+// left arm resting on the console; right forearm + fist ride on the switch (driven below)
+const armL = grp([-.28, .62, 0], torso); mesh(new T.CapsuleGeometry(.07, .26, 4, 10), COAT, [0, -.17, 0], armL); armL.rotation.set(-.6, 0, -.25);
+const elL = grp([0, -.34, 0], armL); mesh(new T.CapsuleGeometry(.062, .24, 4, 10), COAT, [0, -.15, 0], elL); elL.rotation.x = -1.0; const hL = mesh(new T.SphereGeometry(.06, 14, 10), SK, [0, -.34, 0], elL); hL.scale.set(1, 1.1, .7);
+const armR = grp([.28, .62, 0], torso); mesh(new T.CapsuleGeometry(.07, .26, 4, 10), COAT, [0, -.17, 0], armR); armR.rotation.set(-.95, 0, .2);
+const press = grp([.02, .26, -.08], sw);
+const fist = grp([0, 0, 0], press);
+{ const f = mesh(new T.SphereGeometry(.13, 18, 14), SK, [0, .08, 0], fist); f.scale.set(.9, .75, 1);
+  for (let i = 0; i < 4; i++) mesh(new T.CapsuleGeometry(.028, .04, 4, 8), SKd, [-.065 + i * .043, .04, .11], fist).rotation.x = 1.4;
+  const thb = mesh(new T.CapsuleGeometry(.038, .08, 4, 8), SK, [-.1, -.02, .04], fist); thb.rotation.z = .35;
+  const fa = mesh(new T.CapsuleGeometry(.1, .7, 4, 10), COAT, [0, .22, -.48], fist); fa.rotation.x = -1.2;
+  mesh(new T.CylinderGeometry(.105, .105, .06, 14), CORAL, [0, .11, -.12], fist).rotation.x = -1.2; }
+
+// ── lights ──
+scene.add(new T.HemisphereLight('#9fc4ff', '#0a0f18', .35));
+const key = new T.SpotLight('#FFC46B', 38, 0, .45, .6, 1.4); key.position.set(-1.6, 3.6, -1.2); key.target.position.set(0, 1.5, .6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; scene.add(key, key.target);
+const rimL = new T.SpotLight('#9fc4ff', 30, 0, .45, .7, 1.3); rimL.position.set(1.6, 3.4, 2.6); rimL.target.position.set(0, 1.7, .6); scene.add(rimL, rimL.target);
+const chamberKey = new T.SpotLight('#7fb0ff', 40, 0, .55, .8, 1.3); chamberKey.position.set(0, 7, -3); chamberKey.target.position.set(.2, .5, -4.6); chamberKey.castShadow = true; chamberKey.shadow.mapSize.set(1024, 1024); scene.add(chamberKey, chamberKey.target);
+const fill = new T.DirectionalLight('#6f8fc4', .5); fill.position.set(2, 2.5, -5); scene.add(fill);
+const faceL = new T.SpotLight('#ffd9b0', 16, 0, .24, .9, 1.5); faceL.position.set(.6, 2.5, -1.6); faceL.target.position.set(0, 1.95, .62); scene.add(faceL, faceL.target);
+const roomL = new T.PointLight('#3E5C82', 6, 8, 1.6); roomL.position.set(0, 3.2, 2.2); scene.add(roomL);
+const clockL = new T.SpotLight('#ffe0b0', 10, 0, .35, .8, 1.5); clockL.position.set(2.3, 3.6, -.6); clockL.target.position.set(2.3, 4.75, gz); scene.add(clockL, clockL.target);
+const motes = (() => { const g = new T.BufferGeometry(), n = 220, p = new Float32Array(n * 3); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { p[i * 3] = -1.8 + r() * 3.6; p[i * 3 + 1] = .9 + r() * 2.8; p[i * 3 + 2] = -2 + r() * 3.6; } g.setAttribute('position', new T.BufferAttribute(p, 3));
+  const pts = new T.Points(g, new T.PointsMaterial({ color: '#ffd9a0', size: .01, transparent: true, opacity: .5, depthWrite: false })); scene.add(pts); return pts; })();
+const shaft = mesh(new T.ConeGeometry(1.1, 4.2, 32, 1, true), new T.MeshBasicMaterial({ color: '#FFC46B', transparent: true, opacity: .04, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), [-.8, 2.3, -.3], scene, false); shaft.rotation.set(-.45, 0, -.35);
+const alarm = new T.PointLight('#FF2A4B', 0, 9, 1.4); alarm.position.set(0, 3.5, -1); scene.add(alarm);   // the red wash when she finds the lock
+
+// ── Maya's acting ──
+const EXPR = { tired: { lid: .45, brow: [0, 0], mouth: 'flat', open: 0 }, determined: { lid: .2, brow: [-.03, .3], mouth: 'flat', open: 0 }, surprised: { lid: -.15, brow: [.03, -.1], mouth: 'o', open: .5 },
+  angry: { lid: .25, brow: [-.035, .45], mouth: 'flat', open: .25 }, worried: { lid: .15, brow: [.02, -.35], mouth: 'frown', open: 0 }, shocked: { lid: -.25, brow: [.04, -.3], mouth: 'o', open: 1 } };
+const exprAt = (t) => { const k = [[0, 'tired'], [SLAM - .5, 'determined'], [SLAM + .05, 'surprised'], [HARDER - .1, 'angry'], [STILL, 'worried'], [STOMACH - .1, 'shocked']]; let cur = k[0], prev = k[0];
+  for (const e of k) if (t >= e[0]) { prev = cur; cur = e; } const a = EXPR[prev[1]], b = EXPR[cur[1]], m = eo((t - cur[0]) / .18);
+  return { lid: lerp(a.lid, b.lid, m), by: lerp(a.brow[0], b.brow[0], m), br: lerp(a.brow[1], b.brow[1], m), mouth: m > .5 ? b.mouth : a.mouth, open: lerp(a.open, b.open, m) }; };
+function actMaya(t) {
+  const x = exprAt(t), blink = ((t + .4) % 3.7) < .11 ? 1 : 0, look = cl((t - LOOK) / .35);
+  for (const E_ of EYES) { const close = Math.max(blink, cl(x.lid + look * .25)); E_.lid.rotation.x = lerp(-1.25, 0, close) + Math.max(0, -x.lid) * -.3; E_.iris.position.set(E_.s * -.004, -.022 * look + .004 * (x.lid < 0 ? 1 : 0), .018); E_.iris.scale.setScalar(x.lid < -.1 ? .85 : 1); }
+  for (const B of BROWS) { B.brow.position.y = .085 + x.by; B.brow.rotation.z = Math.PI / 2 + B.s * x.br; }
+  mouthO.visible = x.mouth === 'o' || x.open > .2; mouthO.scale.set(lerp(.6, .8, x.open), lerp(.2, .85, x.open), .2); frown.visible = !mouthO.visible && x.mouth === 'frown';
+  if (!mouthO.visible && !frown.visible) { mouthO.visible = true; mouthO.scale.set(.8, .12, .25); }
+  head.rotation.x = .2 * look + Math.sin(t * .7) * .015; head.rotation.y = Math.sin(t * .45) * .03;
+  torso.scale.y = 1 + Math.sin(t * 2.1) * .008; torso.rotation.x = .08 * look + (t > SLAM - .45 && t < SLAM + .2 ? .06 : 0);
+  // the fist: raised before the slam, down onto the switch, mashing on "pressed harder"
+  const lift = track([[0, .05], [SLAM - .5, .05], [SLAM - .12, .55], [SLAM - .02, 0]], t), mash = t > HARDER && t < STILL - .1 ? Math.abs(Math.sin((t - HARDER) * 15)) * .18 : 0;
+  press.position.y = .26 + lift + mash; fist.rotation.x = -lift * .6;
+  const down = lift < .02 && mash < .04 ? 1 : 0; btn.position.y = -.035 * down;
+  for (const E_ of EYES) E_.e.scale.setScalar(t > STOMACH - .1 ? 1 + .08 * eo((t - STOMACH + .1) / .3) : 1);
+}
+
+// ── camera: one shot list, cuts between shots, eased moves inside each ──
+const SHOTS = [   // [start, from {p, l, f}, to {p, l, f}, ease]
+  [0, { p: [1.7, 4.2, .2], l: [2.3, 4.6, gz], f: 34 }, { p: [1.85, 4.3, -.2], l: [2.3, 4.65, gz], f: 30 }],                     // the clock: 2:14
+  [INSIDE - .12, { p: [2.9, 3.1, 3.05], l: [-.2, 1.4, -3.4], f: 34 }, { p: [2.2, 2.9, 2.75], l: [-.25, 1.45, -3.4], f: 32 }],             // wide: the quiet lab, Warden dark behind the glass
+  [DR - .12, { p: [.8, 2.05, -1.9], l: [0, 1.72, .6], f: 34 }, { p: [.65, 2.02, -1.65], l: [0, 1.74, .6], f: 32 }],                     // Maya at the console, fist rising
+  [SLAM - .28, { p: [.42, 1.2, -.95], l: [0, 1.0, -.12], f: 32 }, { p: [.38, 1.17, -.88], l: [0, 1.0, -.12], f: 30 }],                  // ECU: the slam, nothing happens
+  [HARDER - .06, { p: [-.62, 1.18, -.58], l: [0, 1.02, -.1], f: 30 }, { p: [-.58, 1.16, -.54], l: [0, 1.02, -.1], f: 29 }],             // she presses harder
+  [STILL - .06, { p: [.42, 2.1, -1.1], l: [0, 1.98, .6], f: 27 }, { p: [.42, 2.1, -1.1], l: [0, 1.98, .6], f: 26.5 }],               // still nothing: hold on her
+  [LOOK - .2, { p: [.16, 1.9, -.66], l: [0, 1.96, .6], f: 32 }, { p: [.16, 1.9, -.66], l: [0, 1.96, .6], f: 32 }],                     // close-up: she looks down
+  [WHIP0, null, null],                                                                                                                  // whip-pan down to the padlock (below)
+  [UP - .06, { p: [.3, .95, -1.3], l: [0, .76, -.52], f: 28 }, { p: [1.0, 2.2, -.2], l: [.0, 1.85, -4.4], f: 36 }],                  // tilt up from the lock, through the glass, into the chamber
+  [PUSH - .06, { p: [1.0, 2.2, -.2], l: [.0, 1.85, -4.4], f: 36 }, { p: [.7, 2.2, -1.3], l: [-.05, 1.9, -4.4], f: 32 }],
+];
+function camAt(t) {
+  let i = 0; for (let k = 0; k < SHOTS.length; k++) if (t >= SHOTS[k][0]) i = k;
+  const t0 = SHOTS[i][0], t1 = i + 1 < SHOTS.length ? SHOTS[i + 1][0] : DUR, k = (t - t0) / (t1 - t0);
+  if (i === 7) {   // the whip: face -> padlock in 0.38 s, then a slow push on the lock
+    const P = [.3, 1.32, -1.3], face = [0, 1.95, .6], lockP = [0, .73, -.52], w = cl((t - t0) / .38), we = w < .5 ? 2 * w * w : 1 - Math.pow(-2 * w + 2, 2) / 2, push = eio((t - t0 - .4) / (t1 - t0 - .4));
+    return { p: L3(P, [.26, 1.08, -1.16], push), l: L3(face, lockP, we), f: lerp(32, 26, push), whip: w > 0 && w < 1 ? 1 : 0 };
+  }
+  const [, a, b] = SHOTS[i], e = i === 8 ? eio(k) : eio(k * .9 + .05);
+  if (t < STOMACH - .1 || i !== 6) return { p: L3(a.p, b.p, e), l: L3(a.l, b.l, e), f: lerp(a.f, b.f, e) };
+  const dz = eo((t - STOMACH + .1) / 1.0);   // dolly zoom: pull back while narrowing the lens, her face stays the same size
+  return { p: L3(a.p, [.18, 1.92, -1.5], dz), l: a.l, f: lerp(32, 15.5, dz) };
+}
+const shake = (t, amp, at, dec) => t < at || t > at + dec ? [0, 0] : [Math.sin((t - at) * 80) * amp * (1 - (t - at) / dec), Math.cos((t - at) * 67) * amp * (1 - (t - at) / dec)];
+
+// ── captions (the high-contrast pill) ──
+function caption(t) { const L = LINES.find((l) => t >= l.start - .05 && t <= l.end + .2); if (!L) return '';
+  const ph = []; let c = []; L.words.forEach((w, i) => { c.push(w); if (/[.,:?!]$/.test(w.w) || c.length >= 3 || i === L.words.length - 1) { ph.push(c); c = []; } });
+  let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q; return p.map((w) => w.w).join(' '); }
+const gctx = document.getElementById('grain').getContext('2d'), gim = gctx.createImageData(960, 540);
+function grain(f) { let s = 1 + (f % 15) * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < gim.data.length; i += 4) { const v = r() * 255; gim.data[i] = gim.data[i + 1] = gim.data[i + 2] = v; gim.data[i + 3] = 255; } gctx.putImageData(gim, 0, 0); }
+
+window.renderAt = (t) => {
+  actMaya(t);
+  // Warden: dark until his name, then the visor slowly lights
+  const vis = eio((t - WARDEN_AT + .2) / 1.6);
+  visorM.emissiveIntensity = 1.4 * vis; visorGlow.material.opacity = .32 * vis; visorL.intensity = 5 * vis; tipM.emissiveIntensity = .4 + 1.1 * vis; ndl.rotation.z = -1.1 + .5 * vis + Math.sin(t * 3) * .02 * vis;
+  chestLeds.forEach((m, i) => m.material.emissiveIntensity = .2 + .8 * vis * (.6 + .4 * Math.sin(t * 4 + i)));
+  whead.rotation.y = Math.sin(t * .4) * .02 + vis * -.06; warden.position.y = 0;
+  earth.rotation.y = t * .12; secH.rotation.z = -Math.floor(t + 9) * Math.PI / 30;
+  leds.forEach((m, i) => m.material.emissiveIntensity = ((Math.floor(t * 2) + i * 7) % 5) ? .9 : .15);
+  motes.rotation.y = t * .01; motes.position.y = Math.sin(t * .3) * .03;
+  btnGlow.material.opacity = .35 + .1 * Math.sin(t * 5); redL.intensity = .9 + .2 * Math.sin(t * 5);
+  alarm.intensity = t > W_(5, 'padlock') - .2 && t < UP + .4 ? 3.5 * (.55 + .45 * Math.sin((t - 17) * 6)) * cl((t - 17.7) / .3) * cl((UP + .4 - t) / .5) : 0;
+  lockGlow.material.opacity = t > WHIP0 && t < UP + 1 ? .55 : .3;
+  // camera
+  const c = camAt(t), s1 = shake(t, .012, SLAM, .35), s2 = t > HARDER && t < STILL - .1 ? [Math.sin(t * 61) * .004, Math.cos(t * 53) * .004] : [0, 0], s3 = shake(t, .008, WHIP0 + .38, .3), hand_ = [Math.sin(t * 1.3) * .003, Math.cos(t * 1.1) * .003];
+  cam.position.set(c.p[0] + s1[0] + s2[0] + s3[0] + hand_[0], c.p[1] + s1[1] + s2[1] + s3[1] + hand_[1], c.p[2]); cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(...c.l);
+  R.render(scene, cam);
+  if (c.whip) { const g = document.getElementById('gl'); g.style.filter = `blur(${6 * Math.sin(Math.PI * cl((t - WHIP0) / .38))}px)`; } else document.getElementById('gl').style.filter = '';
+  const cap = caption(t); document.getElementById('cap').innerHTML = cap ? `<span>${cap}</span>` : '';
+  grain(Math.floor(t * 15));
+};
+window.ready = true;
+</script></body></html>
