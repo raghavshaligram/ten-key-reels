@@ -5,7 +5,8 @@ const { chromium } = require("playwright"); const fs = require("fs"); const path
 const DIR = path.resolve(process.argv[2]); const MODE = process.argv[3]; const ARG = process.argv[4] || "";
 const opt = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const SCENE = opt("scene", "dialogue"); const _S = JSON.parse(fs.readFileSync(path.join(path.resolve(process.argv[2]), "script.json")));
-const [W, H] = opt("size", _S.format === "long" ? "1920x1080" : "1080x1920").split("x").map(Number);   // "format": "long" in script.json = landscape const JOBS = +opt("jobs", 3); const FPS = 30;
+const [W, H] = opt("size", _S.format === "long" ? "1920x1080" : "1080x1920").split("x").map(Number);   // "format": "long" in script.json = landscape
+const JOBS = +opt("jobs", 3); const FPS = 30;
 const ENGINE = __dirname; const rel = (p) => path.relative(ENGINE, p).split(path.sep).join("/");
 const timeline = JSON.parse(fs.readFileSync(path.join(DIR, "timeline.json")));
 const SCRIPT = JSON.parse(fs.readFileSync(path.join(DIR, "script.json"))); const FOOT = path.resolve(DIR, SCRIPT.footage || "footage");

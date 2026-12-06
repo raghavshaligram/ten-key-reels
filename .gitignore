@@ -26,3 +26,9 @@ studio/styletest/*/err.txt
 studio/styletest/vo.wav
 studio/*/amp.json
 studio/*/render.log
+studio/flatkit/videos/*/*.mp4
+studio/flatkit/videos/*/*.wav
+studio/flatkit/videos/*/voice/
+studio/flatkit/videos/*/parts_*/
+studio/flatkit/videos/*/stills/
+studio/flatkit/node_modules

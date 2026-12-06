@@ -1,0 +1,18 @@
+{
+ "id": "reference-study",
+ "title": "Style study: the kit drawing the kinds of scenes in the reference explainer",
+ "gap": 0.25,
+ "tail": 1.0,
+ "chapters": [{ "id": "main", "name": "", "lines": [
+  { "who": "Nia", "say": "Have you ever wondered what is hiding inside something ordinary?" },
+  { "who": "Nia", "say": "Scientists measured it in a lab." },
+  { "who": "Nia", "say": "It ended up in our bones." },
+  { "who": "Nia", "say": "It came from all over the world." },
+  { "who": "Nia", "say": "It drifted down with the rain." },
+  { "who": "Nia", "say": "Down to the smallest atoms." },
+  { "who": "Nia", "say": "Doctors noticed first." },
+  { "who": "Nia", "say": "Then people spoke up." },
+  { "who": "Nia", "say": "And the good news is the line went down." },
+  { "who": "Nia", "say": "It just takes time." }
+ ] }]
+}

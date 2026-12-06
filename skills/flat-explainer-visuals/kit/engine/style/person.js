@@ -7,8 +7,9 @@
 //   skin    FX.SKIN.tan | '#hex'
 //   hair    { style: 'spiky'|'bob'|'short'|'side'|'long'|'bun'|'curly'|'bald', color, tails: false }
 //   eyes    { color: '#3a2a1c', size: 1 }       brows { color (= hair), thick: 30 }
+//   helmet  false | { color, stripe, visor }   (replaces hair; the face shows through the opening)
 //   beard   false|'stubble'|'full'      glasses false|'round'|'square'      mask false|'#hex' (surgical mask)
-//   top     { style: 'tee'|'hoodie'|'shirt'|'sweater'|'scarf', color, stripes: null|'#hex', tie: null|'#hex', scarf: '#hex' }
+//   top     { style: 'tee'|'hoodie'|'shirt'|'sweater'|'scarf'|'suit' (race suit; accent), color, stripes: null|'#hex', tie: null|'#hex', scarf: '#hex' }
 //   outer   null | { style: 'jacket'|'coat'|'cardigan', color }       (open layer over the top)
 //   legs    { color: '#3b4a6b', shoe: '#2a1b12' }        build  1 (torso width)
 //
@@ -89,6 +90,15 @@
     return o;
   }
 
+  // racing / riding helmet over the head: shell with a face opening, raised visor, a stripe. spec.helmet = { color, stripe, visor }
+  function helmet(h) { const c = h.color || '#e8e8ee', cs = X.shade(c, .16), st = h.stripe || '#ef4b4b', vz = h.visor || '#2a3348', id = X.uid();
+    const outer = 'M-330 120 Q-340 -390 0 -392 Q340 -390 330 120 Q330 330 180 360 L-180 360 Q-330 330 -330 120Z', hole = 'M-246 -96 L246 -96 Q262 -96 262 -70 L262 170 Q262 262 150 282 L-150 282 Q-262 262 -262 170 L-262 -70 Q-262 -96 -246 -96Z';
+    return `<path d="${outer} ${hole}" fill="${c}" fill-rule="evenodd"/><path d="M200 -330 Q330 -250 330 120 Q330 330 180 360 L150 282 Q262 262 262 170 L262 -70 Q262 -96 246 -96 L200 -96Z" fill="${cs}" fill-rule="evenodd"/>` +
+      `<path d="M-300 -230 Q0 -330 300 -230 L300 -170 Q0 -270 -300 -170Z" fill="${st}"/>` +
+      `<rect x="-280" y="-200" width="560" height="96" rx="44" fill="${vz}"/><path d="M-200 -190 L-120 -190 L-170 -114 L-250 -114Z" fill="#fff" opacity=".25"/><circle cx="-300" cy="-150" r="22" fill="${cs}"/><circle cx="300" cy="-150" r="22" fill="${cs}"/>` +
+      `<path d="M-200 -300 Q-60 -372 80 -360" stroke="#fff" stroke-width="26" fill="none" stroke-linecap="round" opacity=".3"/>`; }
+  X.helmet = helmet;
+
   // ── the person ──
   X.person = function (t, spec, state = {}) {
     const skin = spec.skin || X.SKIN.tan, skinS = X.shade(skin, .12), skinD = X.shade(skin, .24);
@@ -101,7 +111,7 @@
     const breath = X.breath(t), nod = talking ? Math.sin(t * 7.3) * a * 6 : 0, tilt = ex.tilt || 0;
     const step = walk ? Math.sin(t * walk * Math.PI) : 0, bob = walk ? Math.abs(Math.cos(t * walk * Math.PI)) * -14 : 0;
     let o = `<g transform="${state.flip ? 'scale(-1,1) ' : ''}translate(0,${breath + bob})">`;   // flip: face the other way
-    o += `<g>${hairBack(H, X.shade(hc, .1))}</g>`;
+    if (!spec.helmet) o += `<g>${hairBack(H, X.shade(hc, .1))}</g>`;
     // legs (seen in full-body shots; cropped away in close-ups)
     if (state.legs !== false) { const lc = legs.color, ls = X.shade(lc, .2);
       [-1, 1].forEach((sg) => { const sw = sg * step * 16; o += `<g transform="rotate(${sw} ${sg * 120} 1000)"><rect x="${sg * 120 - 95}" y="980" width="190" height="480" rx="60" fill="${sg > 0 ? ls : lc}"/><ellipse cx="${sg * 120 + sg * 20}" cy="1470" rx="120" ry="58" fill="${legs.shoe}"/><rect x="${sg * 120 - 100}" y="1460" width="200" height="22" rx="11" fill="#fff" opacity=".12"/></g>`; }); }
@@ -116,6 +126,7 @@
     // collar by top style
     if (top.style === 'hoodie') o += `<path d="M-230 340 Q0 470 230 340 Q220 260 140 250 L-140 250 Q-220 260 -230 340Z" fill="${tc}"/><path d="M-165 305 Q0 400 165 305" fill="none" stroke="${ts}" stroke-width="22" stroke-linecap="round"/><path d="M-56 410 L-64 560 M56 410 L64 560" stroke="${X.light(tc, .6)}" stroke-width="12" stroke-linecap="round"/><circle cx="-64" cy="566" r="11" fill="${X.light(tc, .6)}"/><circle cx="64" cy="566" r="11" fill="${X.light(tc, .6)}"/>`;
     else if (top.style === 'shirt') o += `<path d="M-130 320 L0 420 L-40 470 L-150 400Z M130 320 L0 420 L40 470 L150 400Z" fill="${X.light(tc, .5)}"/>` + (top.tie ? `<path d="M-24 420 L24 420 L36 700 L0 760 L-36 700Z" fill="${top.tie}"/><path d="M-30 420 L30 420 L18 470 L-18 470Z" fill="${X.shade(top.tie, .2)}"/>` : `<path d="M0 430 L0 1000" stroke="${ts}" stroke-width="6"/>${[500, 620, 740, 860].map((y) => `<circle cx="0" cy="${y}" r="9" fill="${ts}"/>`).join('')}`);
+    else if (top.style === 'suit') { const ac = top.accent || X.light(tc, .5); o += `<path d="M-150 320 L150 320 L140 380 L-140 380Z" fill="${ts}"/><path d="M0 380 L0 1000" stroke="${ts}" stroke-width="10"/><path d="M${-sw} 620 L${sw} 620" stroke="${ac}" stroke-width="44"/><rect x="-170" y="470" width="110" height="60" rx="10" fill="${ac}"/>`; }
     else if (top.style === 'sweater') o += `<path d="M-160 330 Q0 430 160 330" fill="none" stroke="${ts}" stroke-width="40" stroke-linecap="round"/>`;
     else if (top.style === 'scarf') { const s = top.scarf || '#a3a86f', ss = X.shade(s, .15); o += `<path d="M-250 330 Q0 300 250 330 Q260 430 150 470 L180 700 Q0 760 -180 700 L-150 470 Q-260 430 -250 330Z" fill="${s}"/><path d="M-250 330 Q0 460 250 330" fill="none" stroke="${ss}" stroke-width="26"/><path d="M60 470 L180 700 Q120 730 70 740Z" fill="${ss}" opacity=".6"/>`; }
     else o += `<path d="M-120 330 Q0 400 120 330" fill="none" stroke="${ts}" stroke-width="16" stroke-linecap="round"/>`;
@@ -155,7 +166,7 @@
     } else { const mk = spec.mask; o += `<path d="M-262 90 Q0 60 262 90 L250 230 Q0 320 -250 230Z" fill="${mk}"/><path d="M-230 140 Q0 120 230 140 M-236 190 Q0 175 236 190" stroke="${X.shade(mk, .12)}" stroke-width="8" fill="none"/><path d="M-262 100 L-286 40 M262 100 L286 40" stroke="${X.light(mk, .4)}" stroke-width="8"/>`; }
     if (ex.sweat) o += `<path d="M236 -150 Q262 -100 246 -76 Q226 -64 216 -90 Q214 -116 236 -150Z" fill="#bfe8ff"/>`;
     if (spec.glasses) { const gc = '#2a1b12'; o += spec.glasses === 'square' ? `<rect x="-196" y="-24" width="140" height="110" rx="24" fill="#fff" fill-opacity=".12" stroke="${gc}" stroke-width="14"/><rect x="56" y="-24" width="140" height="110" rx="24" fill="#fff" fill-opacity=".12" stroke="${gc}" stroke-width="14"/><path d="M-56 20 L56 20" stroke="${gc}" stroke-width="12"/>` : `<circle cx="-126" cy="32" r="74" fill="#fff" fill-opacity=".12" stroke="${gc}" stroke-width="14"/><circle cx="126" cy="32" r="74" fill="#fff" fill-opacity=".12" stroke="${gc}" stroke-width="14"/><path d="M-52 24 Q0 6 52 24" stroke="${gc}" stroke-width="12" fill="none"/>`; }
-    o += hairFront(H, hc);
+    if (spec.helmet) o += helmet(spec.helmet); else o += hairFront(H, hc);
     o += brow(-128, 1) + (ex.one ? `<rect x="70" y="-86" width="116" height="${bt}" rx="${bt / 2}" fill="${bc}" transform="rotate(8 128 -71)"/>` : brow(128, -1));   // brows over the fringe edge
     o += `</g>`;
     // arms (pose may be a track: the arms ease from the last pose to the new one)

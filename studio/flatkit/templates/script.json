@@ -1,0 +1,18 @@
+{
+ "id": "my-video",
+ "title": "Working title",
+ "gap": 0.18,
+ "gap_chapter": 0.3,
+ "tail": 2.0,
+ "chapters": [
+  {
+   "id": "main",
+   "name": "",
+   "lines": [
+    { "who": "Ana", "say": "Have you ever wondered how this works?" },
+    { "who": "Bolt", "say": "Let me show you." },
+    { "who": "Ana", "say": "Wait, it's that SIMPLE?" }
+   ]
+  }
+ ]
+}

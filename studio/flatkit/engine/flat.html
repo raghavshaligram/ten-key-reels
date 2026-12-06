@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Flat illustrated explainer engine (grain, vignette, rounded captions; drawing kit in style/*.js as FX): a new drawn scene (SVG, made in code) for every sentence, bold colours, slow pushes,
+     zoom-through cuts, small captions. Scenes live in <dir>/film.js: FILM.scenes = [{ at, draw(lt, t) -> svg }]. -->
+<style>
+@font-face{font-family:Inter;font-weight:600;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
+@font-face{font-family:Round;font-weight:600;src:url(../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2)}
+@font-face{font-family:Round;font-weight:700;src:url(../node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#1b1450}
+svg{position:absolute;left:0;top:0} text{font-family:Round;font-weight:700}
+#cap{position:absolute;left:0;width:1080px;top:1490px;text-align:center;font:600 50px Round;color:#fff;letter-spacing:.005em;
+  text-shadow:0 0 6px rgba(0,0,0,.8),0 2px 3px rgba(0,0,0,.9),2px 0 2px rgba(0,0,0,.6),-2px 0 2px rgba(0,0,0,.6)}
+</style></head><body>
+<svg id="a" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><svg id="b" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grain" width="1080" height="1920" style="position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:overlay;opacity:.1"></canvas><div id="vig" style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)"></div><div id="cap"></div>
+<script src="style/core.js"></script>
+<script src="style/mapdata.js"></script>
+<script src="style/person.js"></script>
+<script src="style/robot.js"></script>
+<script src="style/world.js"></script>
+<script src="style/props.js"></script>
+<script>
+const D = window.__DATA; const LINES = D.timeline.chapters.flatMap((c) => c.lines);
+window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word); return ws[n].t0; };
+window.LINE = (i) => LINES[i];
+window.AMP = (who, t) => { const a = (D.amp || {})[who]; if (!a || !a.length) return 0; return a[Math.min(a.length - 1, Math.max(0, Math.floor(t * 30)))] || 0; };   // mouth openness per speaker
+window.SPEAKER = (t) => { const l = LINES.find((l) => t >= l.start - .05 && t <= l.end + .1); return l ? l.who : null; };
+window.ASSET = D.assets || {};   // real screenshots (paths usable in <image href>)
+window.KEYWORDS = [];
+window.cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+window.eo = (x) => 1 - Math.pow(1 - cl(x), 3);                          // ease out
+window.eio = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+window.bk = (x) => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };   // overshoot
+window.pop = (t, at, d = .35) => bk((t - at) / d);                       // 0 -> 1 with a little overshoot
+window.rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function caption(t) {
+  const L = LINES.find((l) => t >= l.start - .05 && t <= l.end + .2); if (!L) return '';
+  const ph = []; let c = []; L.words.forEach((w, i) => { c.push(w); if (/[.,:?!]$/.test(w.w) || c.length >= 3 || i === L.words.length - 1) { ph.push(c); c = []; } });
+  let p = ph[0]; for (const q of ph) if (q[0].t0 - .05 <= t) p = q;
+  const kw = (F && F.keywords) || []; return p.map((w) => { const n = w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, ''); return kw.includes(n) ? `<span style="color:#ffd23f">${w.w}</span>` : w.w; }).join(' ');
+}
+let F;
+let SEED = 7; const R = () => (SEED = (SEED * 16807) % 2147483647) / 2147483647;
+const GR = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'), im = x.createImageData(540, 960);
+  for (let i = 0; i < im.data.length; i += 4) { const v = R() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return c; });
+function grain(t) { const g = $('grain').getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(GR[Math.floor(t * 15) % 4], 0, 0, 1080, 1920); }
+const PRE = Object.values(D.assets || {}).map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });   // screenshots used in <image> must be loaded before the first frame
+const s = document.createElement('script'); s.src = D.film; s.onload = async () => { await Promise.all(PRE); F = window.FILM;
+  window.render = async function (t) {
+    const S = F.scenes; let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].at) i = k;
+    const X = .38, cut = S[i].at, prev = S[i - 1];
+    // zoom-through cut: the old scene rushes forward and fades while the new one settles in
+    const k = i > 0 ? cl((t - cut) / X) : 1;
+    const draw = (sc, lt) => `<g>${sc.draw(lt, t)}</g>`;
+    const push = (lt) => 1 + Math.min(lt, 6) * .012;            // slow push in every scene
+    const A = $('a'), B = $('b');
+    B.innerHTML = draw(S[i], t - cut); B.style.transform = `scale(${push(t - cut) * (0.86 + 0.14 * eio(k))})`; B.style.opacity = eo(k * 1.6); B.style.transformOrigin = '540px 900px';
+    if (prev && k < 1) { A.innerHTML = draw(prev, t - prev.at); A.style.transform = `scale(${push(t - prev.at) * (1 + 0.9 * eio(k))})`; A.style.opacity = 1 - eo(k); A.style.transformOrigin = '540px 900px'; A.style.display = ''; }
+    else A.style.display = 'none';
+    document.body.appendChild(B); document.body.appendChild(A); document.body.appendChild($('grain')); document.body.appendChild($('vig')); document.body.appendChild($('cap')); grain(t);   // the old scene on top while it rushes out
+    $('cap').innerHTML = caption(t); if (F.capY) $('cap').style.top = F.capY(t) + 'px';
+    await document.fonts.ready;
+  }; };
+const $ = (id) => document.getElementById(id);
+document.head.appendChild(s);
+</script></body></html>

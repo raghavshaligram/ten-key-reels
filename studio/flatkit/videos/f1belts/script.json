@@ -1,0 +1,29 @@
+{
+ "id": "f1belts",
+ "title": "Why F1 drivers wear a six-point seat belt",
+ "voice": "Jessica",
+ "model": "eleven_v3",
+ "tight": true,
+ "gap": 0.28,
+ "gap_chapter": 0.3,
+ "tail": 2.0,
+ "cast": { "Nia": { "voice": "Jessica", "stability": 0.5 } },
+ "captions": [["six-point", "6-point"], ["five times", "5 times"], ["sixty g", "60 g"], ["five seconds", "5 seconds"], ["nineteen seventy-two", "1972"]],
+ "sources": [
+  "https://f1chronicle.com/the-formula-1-six-point-safety-harness",
+  "https://astonmartinf1.com/en-GB/news/feature/the-race-for-f1-safety-the-six-point-seatbelt",
+  "https://uk.sports.yahoo.com/news/under-the-hood-why-dont-f1-cars-have-airbags-094055275.html"
+ ],
+ "chapters": [{ "id": "main", "name": "", "lines": [
+  { "who": "Nia", "tag": "curious", "say": "An F1 car brakes so hard, the driver is thrown forward with five times their own weight." },
+  { "who": "Nia", "tag": "serious", "say": "Without a belt, they'd slide into the steering wheel at the very first corner." },
+  { "who": "Nia", "tag": "warm", "say": "So every car has a six-point harness." },
+  { "who": "Nia", "tag": "warm", "say": "Two straps over the shoulders, two across the hips, and two between the legs." },
+  { "who": "Nia", "tag": "curious", "say": "Those last two stop the body sliding under the lap belt in a crash. It's called submarining." },
+  { "who": "Nia", "tag": "amused", "say": "The driver can't pull the straps tight enough alone, so a mechanic does it. Tight enough to hurt." },
+  { "who": "Nia", "tag": "serious", "say": "Together with the head and neck support, the harness holds the driver in place." },
+  { "who": "Nia", "tag": "serious", "say": "Crashes have hit more than sixty g, and drivers have walked away." },
+  { "who": "Nia", "tag": "warm", "say": "And with one twist of the buckle, every strap lets go." },
+  { "who": "Nia", "tag": "calm", "say": "So the driver can be out of the car in five seconds." }
+ ] }]
+}

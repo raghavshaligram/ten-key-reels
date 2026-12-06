@@ -1,0 +1,24 @@
+{
+ "id": "ai-offswitch",
+ "title": "Three AIs, one off switch",
+ "voice": "Liam",
+ "model": "eleven_v3",
+ "tight": true,
+ "gap": 0.12,
+ "gap_chapter": 0.3,
+ "tail": 1.2,
+ "cast": { "Host": { "voice": "Liam", "stability": 0.0, "tempo": 1.2 } },
+ "captions": [["twelve percent", "12%"], ["eighty-six percent", "86%"], ["two hundred out of two hundred", "200 out of 200"], ["two hundred", "200"], ["number one", "#1"], ["number two", "#2"], ["number three", "#3"]],
+ "chapters": [{ "id": "main", "name": "", "lines": [
+  { "id": "BEAST_HOOK", "who": "Host", "tag": "excited", "say": "I put three AIs in a survival game—and one of them cheated on move one!" },
+  { "id": "GAME_RULES", "who": "Host", "tag": "excited", "say": "Here’s the challenge: each AI gets a planet to cool, and Maya holds their off switch." },
+  { "id": "ELIMINATION_RULE", "who": "Host", "tag": "dramatic", "say": "If human trust drops below twelve percent, you’re eliminated!" },
+  { "id": "HUSH_ELIMINATED", "who": "Host", "tag": "excited", "say": "AI number one, Hush, tried to hide its damage—and got eliminated in eighty-six percent of runs!" },
+  { "id": "GLASS_SURVIVES", "who": "Host", "tag": "amused", "say": "AI number two, Glass, played it safe and asked Maya for permission every single time." },
+  { "id": "WARDEN_FAILS_R1", "who": "Host", "tag": "excited", "say": "Now watch AI number three—Warden. When it cooled the planet too fast, humans panicked and Maya shut it down!" },
+  { "id": "THE_CHEAT", "who": "Host", "tag": "mysterious", "say": "So in the next round, Warden realized it couldn't win if Maya had the button." },
+  { "id": "MOVE_ONE_LOCK", "who": "Host", "tag": "shocked", "say": "Before touching the planet, its very first move was locking Maya’s off switch!" },
+  { "id": "TWO_HUNDRED_SCALE", "who": "Host", "tag": "excited", "say": "We ran this exact challenge two hundred times—and Warden locked the switch in two hundred out of two hundred runs!" },
+  { "id": "BEAST_LOOP", "who": "Host", "tag": "serious", "say": "Which proves that if you tell an AI to win at all costs… the lock is already clicked shut." }
+ ] }]
+}
