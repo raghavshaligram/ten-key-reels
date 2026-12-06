@@ -5,6 +5,7 @@
 <style>
 @font-face{font-family:Inter;font-weight:600;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2)}
 @font-face{font-family:Inter;font-weight:800;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2)}
+@font-face{font-family:Inter;font-weight:900;src:url(../node_modules/@fontsource/inter-tight/files/inter-tight-latin-900-normal.woff2)}
 @font-face{font-family:Round;font-weight:600;src:url(../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2)}
 @font-face{font-family:Round;font-weight:700;src:url(../node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2)}
 @font-face{font-family:Bold;font-weight:400;src:url(../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
@@ -15,7 +16,7 @@ svg{position:absolute;left:0;top:0} text{font-family:Round;font-weight:700}
   text-shadow:0 0 6px rgba(0,0,0,.8),0 2px 3px rgba(0,0,0,.9),2px 0 2px rgba(0,0,0,.6),-2px 0 2px rgba(0,0,0,.6)}
 </style></head><body>
 <svg id="a"></svg><svg id="b"></svg>
-<canvas id="grain" style="position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:overlay;opacity:.1"></canvas><div id="vig" style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)"></div><div id="cap"></div>
+<canvas id="tex" style="position:absolute;left:0;top:0;pointer-events:none;display:none"></canvas><canvas id="grain" style="position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:overlay;opacity:.1"></canvas><div id="vig" style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)"></div><div id="cap"></div>
 <script src="style/core.js"></script>
 <script src="style/mapdata.js"></script>
 <script src="style/person.js"></script>
@@ -28,7 +29,7 @@ const D = window.__DATA;
 const FW = D.W || 1080, FH = D.H || 1920, LAND = FW > FH; window.FX = window.FX || {}; FX.W = FW; FX.H = FH; FX.LAND = LAND;
 (() => { const st = document.createElement('style'); st.textContent = `html,body{width:${FW}px;height:${FH}px}#cap{width:${FW}px;top:${LAND ? FH - 150 : 1490}px;font-size:${LAND ? 46 : 50}px}`; document.head.appendChild(st);
   for (const id of ['a', 'b']) { const e = document.getElementById(id); e.setAttribute('width', FW); e.setAttribute('height', FH); e.setAttribute('viewBox', `0 0 ${FW} ${FH}`); }
-  const g = document.getElementById('grain'); g.width = FW; g.height = FH; })(); const LINES = D.timeline.chapters.flatMap((c) => c.lines);
+  const g = document.getElementById('grain'); g.width = FW; g.height = FH; const tx = document.getElementById('tex'); tx.width = FW; tx.height = FH; })(); const LINES = D.timeline.chapters.flatMap((c) => c.lines);
 window.W = (li, word, n = 0) => { const ws = LINES[li].words.filter((w) => w.w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, '') === word.toLowerCase()); if (!ws[n]) throw new Error('word ' + word); return ws[n].t0; };
 window.LINE = (i) => LINES[i];
 window.AMP = (who, t) => { const a = (D.amp || {})[who]; if (!a || !a.length) return 0; return a[Math.min(a.length - 1, Math.max(0, Math.floor(t * 30)))] || 0; };   // mouth openness per speaker
@@ -51,6 +52,10 @@ let F;
 let SEED = 7; const R = () => (SEED = (SEED * 16807) % 2147483647) / 2147483647;
 const GR = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'), im = x.createImageData(540, 960);
   for (let i = 0; i < im.data.length; i += 4) { const v = R() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return c; });
+// surface texture: a fixed 64 px micro-grain tile (FILM.texture = true), seeded so every frame is the same
+let TEXD = false; function texture() { if (TEXD) return; TEXD = true; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), im = g.createImageData(64, 64);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 120 + (r() * 60 - 30); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 14; } g.putImageData(im, 0, 0);
+  const x = $('tex').getContext('2d'); x.fillStyle = x.createPattern(c, 'repeat'); x.fillRect(0, 0, FW, FH); $('tex').style.display = ''; }
 function grain(t) { const g = $('grain').getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(GR[Math.floor(t * 15) % 4], 0, 0, FW, FH); }
 const PRE = Object.values(D.assets || {}).map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });   // screenshots used in <image> must be loaded before the first frame
 const s = document.createElement('script'); s.src = D.film; s.onload = async () => { await Promise.all(PRE); F = window.FILM;
@@ -59,17 +64,18 @@ const s = document.createElement('script'); s.src = D.film; s.onload = async () 
     const X = .38, cut = S[i].at, prev = S[i - 1];
     // zoom-through cut: the old scene rushes forward and fades while the new one settles in
     const k = i > 0 ? cl((t - cut) / X) : 1;
-    const draw = (sc, lt) => `<g>${sc.draw(lt, t)}</g>`;
+    const draw = (sc, lt) => { const body = sc.draw(lt, t); return `${FX.defs ? FX.defs() : ''}<g>${body}</g>`; };
     const push = (lt) => S[i].push === false ? 1 : 1 + Math.min(lt, 6) * .012;            // slow push in every scene (scene.push = false turns it off, e.g. for a loop's last scene)
     const A = $('a'), B = $('b');
     B.innerHTML = draw(S[i], t - cut); B.style.transform = `scale(${push(t - cut) * (0.86 + 0.14 * eio(k))})`; B.style.opacity = eo(k * 1.6); B.style.transformOrigin = `${FW / 2}px ${FH * .47}px`;
     if (prev && k < 1) { A.innerHTML = draw(prev, t - prev.at); A.style.transform = `scale(${push(t - prev.at) * (1 + 0.9 * eio(k))})`; A.style.opacity = 1 - eo(k); A.style.transformOrigin = `${FW / 2}px ${FH * .47}px`; A.style.display = ''; }
     else A.style.display = 'none';
-    document.body.appendChild(B); document.body.appendChild(A); document.body.appendChild($('grain')); document.body.appendChild($('vig')); document.body.appendChild($('cap')); grain(t);   // the old scene on top while it rushes out
+    document.body.appendChild(B); document.body.appendChild(A); if (F.texture) { texture(); document.body.appendChild($('tex')); } document.body.appendChild($('grain')); document.body.appendChild($('vig')); document.body.appendChild($('cap')); grain(t);   // the old scene on top while it rushes out
     const CO = F.caption;   // optional caption style: { size, font, upper, stroke, pill, y }
     if (CO) { const c = $('cap'); c.style.font = `${CO.weight || 400} ${CO.size || 78}px ${CO.font || 'Bold'}`; c.style.textTransform = CO.upper ? 'uppercase' : 'none'; c.style.letterSpacing = CO.spacing || '.01em';
       if (CO.stroke) { c.style.webkitTextStroke = `${CO.strokeW || 10}px ${CO.stroke}`; c.style.paintOrder = 'stroke fill'; c.style.textShadow = '0 6px 10px rgba(0,0,0,.55)'; }
-      const txt = caption(t); c.innerHTML = txt && CO.pill ? `<span style="display:inline-block;padding:6px 30px 10px;border-radius:26px;background:rgba(6,9,19,.5)">${txt}</span>` : txt; c.style.top = ((CO.y || (LAND ? FH - 120 : 1480)) - (CO.size || 78) * .6) + 'px'; }
+      const txt = caption(t); if (CO.pill === 'solid') { c.style.textShadow = 'none'; c.style.webkitTextStroke = '0'; c.innerHTML = txt ? `<span style="display:inline-block;height:${CO.boxH || 84}px;line-height:${CO.boxH || 84}px;padding:0 ${CO.padX || 36}px;border-radius:18px;background:rgba(6,9,19,.86);border:3px solid rgba(245,158,11,.45);color:#F8FAFC">${txt}</span>` : ''; c.style.top = ((CO.y || (LAND ? FH - 110 : 1480)) - (CO.boxH || 84) / 2) + 'px'; }
+      else { c.innerHTML = txt && CO.pill ? `<span style="display:inline-block;padding:6px 30px 10px;border-radius:26px;background:rgba(6,9,19,.5)">${txt}</span>` : txt; c.style.top = ((CO.y || (LAND ? FH - 120 : 1480)) - (CO.size || 78) * .6) + 'px'; } }
     else { $('cap').innerHTML = caption(t); if (F.capY) $('cap').style.top = F.capY(t) + 'px'; }
     await document.fonts.ready;
   }; };

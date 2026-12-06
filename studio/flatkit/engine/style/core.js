@@ -129,4 +129,19 @@ window.FX = window.FX || {};
     return o; };
   // camera speed in screen px per frame at time t (for motion blur), given a function cam(t)
   X.camVel = (camAt, t) => { const a = camAt(t), b = camAt(t - 1 / 30); return [(a[0] - b[0]) * a[2], (a[1] - b[1]) * a[2]]; };
+
+  // ── depth: crisp grounded shadow + warm rim glow on a prop or character (SVG version of drawWithDepth) ──
+  // FX.depth(svg, { shadowBlur: 22, shadowY: 12, rim: 'rgba(251,191,36,0.28)', rimW: 2.5 }) wraps svg in a filter.
+  // The filters are emitted by FX.defs(), which the engine puts at the top of every frame.
+  const DF = {};
+  X.depth = (svg, o = {}) => { const b = o.shadowBlur ?? 22, y = o.shadowY ?? 12, rim = o.rim ?? 'rgba(251,191,36,0.28)', rw = o.rimW ?? 2.5;
+    const id = 'fxd' + [b, y, rw, rim].join('_').replace(/[^a-z0-9_]/gi, ''); if (!DF[id]) { const m = rim.match(/rgba?\(([^)]+)\)/), parts = m ? m[1].split(',').map((v) => v.trim()) : null;
+      const col = parts ? `rgb(${parts.slice(0, 3).join(',')})` : rim, op = parts && parts[3] != null ? parts[3] : 1;
+      DF[id] = `<filter id="${id}" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">` +
+        `<feGaussianBlur in="SourceAlpha" stdDeviation="${b / 2}"/><feOffset dy="${y}" result="sb"/><feFlood flood-color="rgb(2,6,23)" flood-opacity=".75"/><feComposite in2="sb" operator="in" result="sh"/>` +
+        `<feMorphology in="SourceAlpha" operator="dilate" radius="${rw / 2}" result="dil"/><feComposite in="dil" in2="SourceAlpha" operator="out" result="ring"/>` +
+        `<feFlood flood-color="${col}" flood-opacity="${op}"/><feComposite in2="ring" operator="in" result="rim"/>` +
+        `<feMerge result="body"><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge><feBlend in="rim" in2="body" mode="screen"/></filter>`; }
+    return `<g filter="url(#${id})">${svg}</g>`; };
+  X.defs = () => { const d = Object.values(DF).join(''); return d ? `<defs>${d}</defs>` : ''; };
 })();

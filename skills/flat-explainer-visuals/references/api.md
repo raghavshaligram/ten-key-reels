@@ -76,7 +76,10 @@ Close-up: `robotAt(t, 540, 760, .98)` on `deskTop(1420)`.
 | `FX.W`, `FX.H`, `FX.LAND` | The frame size and orientation (from `"format"` in `script.json`). Kit backgrounds use them by default. |
 | `FX.frames()` | Standard framings for the current orientation: `close`, `closeRight`, `medium`, `twoLeft`, `twoRight`, `fullY`, `fullK`, `floor`, `prop` and `robotClose`. |
 | `FX.chapterCard(t, at, out, n, title, accent)` | A long-form chapter card. |
-| `FILM.caption = { size, font: 'Bold' (Anton) or 'Round' (Fredoka), weight, upper, stroke, strokeW, pill, y }` | An optional caption style; the default is small, white, rounded and shadowed. |
+| `FILM.caption = { size, font: 'Bold' (Anton) or 'Round' (Fredoka) or 'Inter' (Inter Tight, up to 900), weight, upper, stroke, strokeW, pill, y }` | An optional caption style; the default is small, white, rounded and shadowed. |
+| `FILM.caption = { font: 'Inter', weight: 900, size: 54, pill: 'solid' }` | The high-contrast pill: an 84 px dark box (rgba(6,9,19,.86)) with a 3 px amber border, radius 18, padding 36. `boxH` and `padX` change its size. |
+| `FILM.texture = true` | A fixed 64 px micro-grain surface texture (alpha 14/255) over the whole frame, on top of the moving grain. |
+| `FX.depth(svg, { shadowBlur: 22, shadowY: 12, rim: 'rgba(251,191,36,0.28)', rimW: 2.5 })` | Wraps a prop or character in a grounded drop shadow (rgba(2,6,23,.75)) and a warm screen-blended rim glow round its outline. Use it on characters and hero props, not on whole layers or backgrounds. |
 | scene `{ at, draw, push: false }` | Turns off the slow push-in for that scene (needed for a seamless loop's last scene). |
 | robot spec `head: 'box', 'round', 'hood' (stealthy) or 'dome' (see-through, gears)`, `eyes: 'pill', 'round' or 'squint'` | Gives each machine a distinct silhouette. |
 | robot state `jitter: 0..1` (or a track) | Makes the chest needle shake (alarm). |
