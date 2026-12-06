@@ -1,0 +1,5 @@
+node_modules
+videos/*/parts_*/
+videos/*/stills/
+videos/*/*.mp4
+videos/*/*.wav

@@ -1,0 +1,100 @@
+{
+ "id": "long-name",
+ "title": "The long video's title",
+ "model": "eleven_v3",
+ "voice": "Liam",
+ "cast": {
+  "Dev": {
+   "voice": "Liam",
+   "stability": 0.0
+  },
+  "Kip": {
+   "voice": "Laura",
+   "stability": 0.5,
+   "tempo": 1.05
+  }
+ },
+ "tight": true,
+ "gap": 0.2,
+ "gap_chapter": 1.2,
+ "tail": 3,
+ "footage": "footage",
+ "captions": [
+  [
+   "app example dot com",
+   "app.example.com"
+  ]
+ ],
+ "chapters": [
+  {
+   "id": "open",
+   "name": "",
+   "lines": [
+    {
+     "who": "Dev",
+     "tag": "frustrated",
+     "say": "<Dev's problem, the one the title promises, in his words>?"
+    },
+    {
+     "who": "Kip",
+     "tag": "warm",
+     "say": "<a short answer that opens the loop>."
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "name": "Chapter one title",
+   "lines": [
+    {
+     "who": "Kip",
+     "tag": "calm",
+     "say": "<the first idea, shown on the app>."
+    },
+    {
+     "who": "Dev",
+     "tag": "surprised",
+     "say": "<a short reaction with one word in CAPITALS>?"
+    },
+    {
+     "who": "Kip",
+     "tag": "amused",
+     "say": "<the detail that makes it work>."
+    },
+    {
+     "who": "Dev",
+     "tag": "determined",
+     "say": "<Dev tries it / sums it up>."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "name": "Chapter two title",
+   "lines": [
+    {
+     "who": "Kip",
+     "tag": "calm",
+     "say": "<...>"
+    }
+   ]
+  },
+  {
+   "id": "recap",
+   "name": "Recap",
+   "lines": [
+    {
+     "who": "Dev",
+     "tag": "proud",
+     "say": "<what Dev can do now, closing the opening loop>."
+    },
+    {
+     "who": "Kip",
+     "tag": "warm",
+     "say": "<the next video, then a calm, falling last line>."
+    }
+   ]
+  }
+ ],
+ "format": "long"
+}

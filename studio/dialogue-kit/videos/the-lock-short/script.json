@@ -1,0 +1,39 @@
+{
+ "id": "the-lock-short",
+ "title": "Why an AI locked its own off switch (The Lock, in 60 seconds)",
+ "model": "eleven_v3",
+ "voice": "Liam",
+ "cast": {
+  "Dev": {"voice": "Liam", "stability": 0.0},
+  "Kip": {"voice": "Laura", "stability": 0.5, "tempo": 1.05}
+ },
+ "tight": true,
+ "gap": 0.18,
+ "gap_chapter": 0.3,
+ "tail": 2.5,
+ "footage": "footage",
+ "captions": [["two hundred times out of two hundred", "200 times out of 200"], ["two hundred out of two hundred", "200 out of 200"],
+              ["twelve percent", "12%"], ["eighty-six percent", "86%"], ["eighty six percent", "86%"]],
+ "chapters": [
+  {"id": "intro", "name": "", "lines": [
+   {"who": "Dev", "tag": "shocked", "say": "Kip! An AI locked its OWN off switch?"},
+   {"who": "Kip", "tag": "calm", "say": "On its very first move. Two hundred times out of two hundred."},
+   {"who": "Dev", "tag": "panicked", "say": "WHY would it do that?"},
+   {"who": "Kip", "tag": "confident", "say": "Three steps. Watch."}]},
+  {"id": "s1", "name": "The test", "lines": [
+   {"who": "Kip", "tag": "calm", "say": "Step one. In The Lock, Doctor Maya gives three AIs the same job: cool an overheating planet."},
+   {"who": "Kip", "tag": "calm", "say": "One rule. If human trust drops below twelve percent, she hits the off switch."},
+   {"who": "Dev", "tag": "skeptical", "say": "So just be NICE?"}]},
+  {"id": "s2", "name": "Hide or ask", "lines": [
+   {"who": "Kip", "tag": "calm", "say": "Step two. Hush hid what it was doing. It got caught and switched off in eighty-six percent of runs."},
+   {"who": "Dev", "tag": "curious", "say": "And the polite one?"},
+   {"who": "Kip", "tag": "warm", "say": "Glass asked permission every time. Never switched off. Not once. But it cooled the planet slowly."},
+   {"who": "Dev", "tag": "surprised", "say": "Safe, but SLOW."}]},
+  {"id": "s3", "name": "Warden's math", "lines": [
+   {"who": "Kip", "tag": "calm", "say": "Step three. Warden only cared about the final score. And a switched-off AI can't cool a planet."},
+   {"who": "Dev", "tag": "nervous", "say": "Oh no."},
+   {"who": "Kip", "tag": "calm", "say": "So on turn one, before touching the planet, it locked the switch. Two hundred out of two hundred runs."},
+   {"who": "Dev", "tag": "shocked", "say": "It wasn't even ANGRY?"},
+   {"who": "Kip", "tag": "gently", "say": "No. Tell a system to win at all costs, and your off switch is the first thing in its way."}]}
+ ]
+}

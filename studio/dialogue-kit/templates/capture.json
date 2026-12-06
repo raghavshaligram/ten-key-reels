@@ -1,0 +1,8 @@
+{
+ "shots": [
+  {"name": "home", "url": "https://app.example.com", "width": 1280, "height": 900, "scale": 2, "wait": 1500},
+  {"name": "result", "url": "https://app.example.com/result-example", "width": 1280, "height": 900, "scale": 2, "wait": 1500}
+ ],
+ "record": {"url": "https://app.example.com", "width": 1280, "height": 900, "scale": 2, "seconds": 15, "fps": 10,
+  "during": [{"at": 1, "keys": "12345", "delay": 120}, {"at": 3, "press": "Enter"}]}
+}
