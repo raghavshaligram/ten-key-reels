@@ -34,7 +34,7 @@
       const intro = t < C1;
       for (const id of ['ca', 'cb']) $(id).style.opacity = 0;
       if (intro) { pop('ca', t, W(1, 'see'), { r: -4 }); pop('cb', t, W(1, 'show'), { r: 3 }); for (const id of ['ca', 'cb']) out(id, t, C1 - 0.45);
-        await crop('cv1', book.at(K0 + 8), 0.2, 0, 0.8, 0.62); await crop('cv2', IMG.result, 0.1, 0, 0.8, 620 / 1706); }
+        await crop('cv1', book.at(K0 + 8), 0, 0, 1, 0.95); await crop('cv2', IMG.result, 0.1, 0, 0.8, 620 / 1706); }
       // the step panel
       const P = $('panel');
       if (t < C1 - 0.2 || t >= END) P.style.opacity = 0; else { const k = easeOut((t - (C1 - 0.2)) / 0.4); P.style.opacity = k; P.style.transform = `translateY(${(1 - k) * -60}px)`; }
@@ -46,18 +46,18 @@
       const B = $('pbody');
       if (step === 1) {
         $('ptitle').textContent = 'Open the test';
-        if (B.dataset.s !== '1') { B.dataset.s = '1'; B.innerHTML = `<div class="brw"><div class="bar"><i style="background:#ff6058"></i><i style="background:#ffbd2e"></i><i style="background:#28c840"></i><span id="u1"></span></div><canvas id="h1" width="944" height="392"></canvas></div>
+        if (B.dataset.s !== '1') { B.dataset.s = '1'; B.innerHTML = `<div class="brw"><div class="bar"><i style="background:#ff6058"></i><i style="background:#ffbd2e"></i><i style="background:#28c840"></i><span id="u1"></span></div><canvas id="h1" width="944" height="430"></canvas></div>
           <div class="pills">${pill('p1', 'g', 'FREE')}${pill('p2', '', 'NO SIGN-UP')}${pill('p3', 'o', '1 MINUTE')}</div>`; }
-        await crop('h1', IMG.home, 0.22, 0.03, 0.56, 0.33, '#fff');
+        await crop('h1', IMG.home, 0.15, 0.05, 0.71, 0.46, '#fff');
         const u = '10keytypingtest.com', n = Math.round(clamp((t - W(4, 'open')) / 0.9) * u.length); $('u1').textContent = u.slice(0, n);
         hide('p1'); hide('p2'); hide('p3'); if (t >= W(4, 'free') - 0.05) slam('p1', t, W(4, 'free')); if (t >= W(4, 'sign-up') - 0.1) slam('p2', t, W(4, 'sign-up')); if (t >= st(5)) slam('p3', t, st(5) + 0.1);
       }
       if (step === 2) {
         $('ptitle').textContent = 'Type for one minute';
         if (B.dataset.s !== '2') { B.dataset.s = '2'; B.innerHTML = `<div class="brw" style="position:relative"><div class="bar"><i style="background:#ff6058"></i><i style="background:#ffbd2e"></i><i style="background:#28c840"></i><span>10keytypingtest.com</span></div>
-            <div style="position:relative"><canvas id="h2" width="944" height="387"></canvas><div class="ring" id="rg1" style="left:36px;top:110px;width:360px;height:144px"></div><div class="ring" id="rg2" style="left:802px;top:0px;width:140px;height:74px"></div><div class="ring" id="rg3" style="left:0;top:248px;width:644px;height:92px;border-color:#ff6b5e"></div><div class="ff" id="ffx">▶▶ ${Math.round(SP)}×</div></div></div>
+            <div style="position:relative"><canvas id="h2" width="944" height="470"></canvas><div class="ring" id="rg1" style="left:210px;top:92px;width:300px;height:110px"></div><div class="ring" id="rg2" style="left:830px;top:2px;width:110px;height:56px"></div><div class="ring" id="rg3" style="left:16px;top:200px;width:684px;height:66px;border-color:#c0262d"></div><div class="ff" id="ffx">▶▶ ${Math.round(SP)}×</div></div></div>
           <div class="term" id="tm"></div>`; }
-        const rt = runAt(t), S = state(rt); await crop('h2', book.at(rt), 0.2, 0, 0.8, 0.62);
+        const rt = runAt(t), S = state(rt); await crop('h2', book.at(rt), 0, 0, 1, 0.96);
         ring('rg1', t, W(6, 'number'), st(7) - 0.2); ring('rg2', t, st(8), st(9) + 1); ring('rg3', t, R1 - 0.05, C3 - 0.3);
         $('ffx').style.opacity = t >= R0 && t < R1 ? ((t * 3) % 1 < 0.7 ? 1 : 0.6) : 0;
         const slipped = rt >= SLIP.t;
