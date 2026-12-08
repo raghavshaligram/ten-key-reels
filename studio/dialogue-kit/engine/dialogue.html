@@ -149,9 +149,9 @@ const ringG = grp([0, 0, 0], kip); ringG.rotation.set(1.3, 0, .22); mesh(new T.T
 const NEW = D.characters === 'tenkey';
 const CAST = {};
 if (NEW) {
-  hoodie.color.set('#17897b');   // teal hoodie (arms, torso and collar share this material)
+  hoodie.color.set('#0a6458');   // teal hoodie (arms, torso and collar share this material)
   mesh(new T.SphereGeometry(.2, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), hoodie, [0, .6, -.12], torso).scale.set(1.05, .7, .7);   // the hood, down behind the neck
-  mesh(new T.BoxGeometry(.3, .13, .03), M('#127064'), [0, .17, .165], torso);   // front pocket
+  mesh(new T.BoxGeometry(.3, .13, .03), M('#08564c'), [0, .17, .165], torso);   // front pocket
   // headset: band over the head, two ear cups, a boom mic to the mouth
   const hsD = M('#1d2023', { roughness: .5 }), hsA = M('#2fd3c2', { roughness: .4 });
   const band = mesh(new T.TorusGeometry(.222, .02, 6, 20, Math.PI), hsD, [0, .21, -.01], head); band.scale.set(1, 1.05, 1);
@@ -199,6 +199,53 @@ if (NEW) {
     const h = (n) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
     return { m, a: h(1) * Math.PI * 2, v: 1.6 + h(2) * 1.4, up: 2.2 + h(3) * 1.6, spin: (h(4) - .5) * 14 }; });
   CAST.ringMat = ringG.children[0].material;
+  // white drawstrings with aglets (replace the thin beige ones)
+  torso.children.filter((m) => m.geometry && m.geometry.type === 'BoxGeometry' && m.geometry.parameters.width === .01).forEach((m) => (m.visible = false));
+  const white = M('#f7f7f4', { roughness: .6 });
+  for (const x of [-.055, .055]) { mesh(new T.CylinderGeometry(.009, .009, .24, 6), white, [x, .44, .17], torso, false).rotation.x = -.12; mesh(new T.CylinderGeometry(.013, .013, .035, 6), white, [x, .31, .185], torso, false); }
+  // ── the set: deep blue-grey wall with geometric panels, a desk workspace, shelves, amber key + teal rim ──
+  scene.background.set('#11161c'); scene.fog.color.set('#11161c');
+  wall.material.color.set('#3b4856');
+  const floor = scene.children.find((m) => m.isMesh && m.geometry.type === 'PlaneGeometry' && m.rotation.x < 0); if (floor) floor.material.color.set('#262b31');
+  scene.children.forEach((m) => { if (m.isMesh && m.material && m.material.isMeshBasicMaterial && (m.position.y < .6) && Math.abs(m.position.z) > 1.5) m.visible = false; });   // old teal strips
+  pj.visible = false; scene.children.forEach((g) => { if (g.isGroup && Math.abs(g.position.z + 2.74) < .01) g.visible = false; });   // projector and film reels
+  // geometric wall panels: a grid of shallow bevelled tiles in three tones, some split on the diagonal
+  const tones = [M('#425060', { roughness: .9 }), M('#3a4654', { roughness: .9 }), M('#4a5868', { roughness: .9 })];
+  const hsh = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  for (let i = -7; i <= 7; i++) for (let j = 0; j < 6; j++) { const x = i * .72, y = .55 + j * .72, h = hsh(i, j);
+    if (h < .62) { const p = mesh(new T.BoxGeometry(.68, .68, .03 + h * .05), tones[Math.floor(h * 3) % 3], [x, y, -2.77], scene, false); }
+    else { const sh = new T.Shape(); sh.moveTo(-.34, -.34); sh.lineTo(.34, -.34); sh.lineTo(-.34, .34); const g = new T.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false });
+      mesh(g, tones[0], [x, y, -2.79], scene, false); const g2 = new T.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: false }); const m2 = mesh(g2, tones[2], [x, y, -2.79], scene, false); m2.rotation.z = Math.PI; } }
+  // shelves with books and a plant on the wall
+  const shelfM = M('#6b4a32'), bookC = ['#2fa39a', '#e8643c', '#f3c35b', '#dfe6ea', '#2b5f8a', '#7a3b52'];
+  const shelf = (x, y, w, seed) => { mesh(new T.BoxGeometry(w, .04, .28), shelfM, [x, y, -2.6], scene); for (const sx of [-w / 2 + .08, w / 2 - .08]) mesh(new T.BoxGeometry(.03, .12, .2), M('#2a2f35'), [x + sx, y - .07, -2.64], scene);
+    let bx = x - w / 2 + .06; let k = 0; while (bx < x + w / 2 - .12) { const h = hsh(seed, k), bw = .045 + h * .04, bh = .2 + h * .14;
+      const b = mesh(new T.BoxGeometry(bw, bh, .18), M(bookC[(k + seed) % bookC.length]), [bx + bw / 2, y + .02 + bh / 2, -2.6], scene); if (h > .85) { b.rotation.z = -.35; bx += .06; } bx += bw + .008; k++; if (k > 9) break; }
+    const pot = mesh(new T.CylinderGeometry(.06, .05, .1, 8), M('#dfe6ea'), [x + w / 2 - .12, y + .07, -2.6], scene); for (let l = 0; l < 5; l++) mesh(new T.ConeGeometry(.025, .16, 4), M('#3f8f5a'), [x + w / 2 - .12 + (l - 2) * .02, y + .2, -2.6 + (l % 2) * .02], scene).rotation.z = (l - 2) * .3; };
+  shelf(-1.75, 1.75, 1.2, 3); shelf(-1.55, 2.4, .9, 7); shelf(1.85, 1.95, 1.1, 11); shelf(1.95, 2.6, .8, 5);
+  // the desk replaces the lap tray: top, front panel, keyboard, keypad, lamp, books, a mug
+  dev.children.filter((m) => m.isMesh && m.geometry.type === 'BoxGeometry' && Math.abs(m.geometry.parameters.width - .56) < .001).forEach((m) => (m.visible = false));
+  const deskM = M('#7a5638', { roughness: .7 }), deskD = M('#4a3322');
+  const desk = grp([-.02, 0, .37], dev);
+  mesh(new T.BoxGeometry(1.25, .045, .46), deskM, [0, .752, 0], desk); mesh(new T.BoxGeometry(1.25, .2, .03), deskD, [0, .64, .21], desk);
+  for (const x of [-.58, .58]) mesh(new T.BoxGeometry(.04, .74, .4), deskD, [x, .37, 0], desk);
+  const kbd = grp([-.27, .783, -.02], desk); kbd.rotation.y = .05; mesh(new T.BoxGeometry(.4, .02, .14), M('#24272b', { roughness: .5 }), [0, 0, 0], kbd);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) mesh(new T.BoxGeometry(.024, .012, .024), CAST.keyM, [-.17 + c * .031, .014, -.045 + r * .031], kbd, false);
+  const lamp = grp([-.5, .775, -.12], desk); mesh(new T.CylinderGeometry(.06, .07, .02, 10), M('#1d2023'), [0, 0, 0], lamp);
+  const la = mesh(new T.CylinderGeometry(.008, .008, .32, 5), M('#1d2023'), [.03, .15, 0], lamp); la.rotation.z = -.2;
+  const shade = mesh(new T.ConeGeometry(.07, .1, 10, 1, true), M('#2fa39a', { side: T.DoubleSide }), [.1, .3, .02], lamp); shade.rotation.z = -.9;
+  mesh(new T.SphereGeometry(.025, 8, 6), new T.MeshBasicMaterial({ color: '#ffd9a0' }), [.12, .27, .02], lamp, false);
+  const lampL = new T.PointLight('#ffb870', 1.6, 1.6, 2); lampL.position.set(.13, .25, .03); lamp.add(lampL);
+  for (let k = 0; k < 3; k++) mesh(new T.BoxGeometry(.24 - k * .02, .035, .17 - k * .01), M(bookC[(k + 1) % 6]), [.44, .79 + k * .036, -.08], desk).rotation.y = (k - 1) * .12;
+  mesh(new T.CylinderGeometry(.035, .03, .08, 10), M('#f7f7f4'), [.44, .9, -.08], desk);
+  CAST.devPad.position.set(.12, .787, .33);
+  // light: warm amber key from the left, soft teal rim from the right and behind, a cooler fill
+  scene.children.forEach((l) => { if (l.isHemisphereLight) { l.color.set('#c9d6e6'); l.groundColor.set('#141820'); l.intensity = .5; } });
+  key.color.set('#ffb35c'); key.position.set(-2.6, 3.6, 3.0); key.intensity = 80; key.angle = .5;
+  back.color.set('#5f8fb0'); back.intensity = 22; back.position.set(.5, 4.6, -.6); back.target.position.set(0, 1.8, -2.8);
+  rim.color.set('#38e0cf'); rim.intensity = 2.4; rim.position.set(3.2, 2.4, -2.2);
+  fill.color.set('#cfe0ff'); fill.intensity = .35; fill.position.set(2.5, 2, 5);
+  const rim2 = new T.SpotLight('#2fd3c2', 30, 0, .5, .8, 1.2); rim2.position.set(2.6, 2.2, -1.2); rim2.target.position.set(-.2, 1.1, .2); scene.add(rim2, rim2.target);
 }
 // LED patterns (5x5, rows top to bottom) for Kip's eyes; mirrored for the right eye where it matters
 const LED = {
