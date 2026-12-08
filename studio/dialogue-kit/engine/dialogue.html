@@ -49,6 +49,7 @@ body.land #cards{width:1920px;height:1080px}
 <div class="el" id="cards"></div>
 <div class="el" id="panel"><div id="ph"><span id="pstep">STEP 1/3</span><div id="pbars"><i><u></u></i><i><u></u></i><i><u></u></i></div></div><div id="ptitle"></div><div id="pbody"></div></div>
 <div class="el" id="sub"></div>
+<div id="streak" style="position:absolute;display:none;background:#46f1ff;color:#06262a;border-radius:40px;padding:12px 30px;font:800 46px Inter;letter-spacing:.04em;box-shadow:0 10px 40px rgba(70,241,255,.45);white-space:nowrap"></div>
 <canvas class="el" id="grain" width="270" height="480" style="width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay;pointer-events:none"></canvas>
 <div class="el" id="end"></div>
 <script src="three.iife.js"></script>
@@ -141,6 +142,76 @@ const bars = Array.from({ length: 7 }, (_, i) => mesh(new T.BoxGeometry(.018, .0
 for (const x of [-.43, .43]) { const e = mesh(new T.CylinderGeometry(.08, .08, .06, 8), orangeD, [x, 0, 0], kb); e.rotation.z = Math.PI / 2; }
 mesh(new T.CylinderGeometry(.01, .01, .2, 5), M('#8a3a1f'), [0, .5, 0], kb); mesh(new T.SphereGeometry(.035, 8, 6), new T.MeshBasicMaterial({ color: '#f6d36a' }), [0, .62, 0], kb, false);
 const ringG = grp([0, 0, 0], kip); ringG.rotation.set(1.3, 0, .22); mesh(new T.TorusGeometry(.7, .007, 4, 64), new T.MeshBasicMaterial({ color: '#efe3cf' }), [0, 0, 0], ringG, false);
+// ── the 10keytypingtest.com cast (script.json "characters": "tenkey") ─────────────
+// Dev: teal hoodie, over-ear headset with a mic, a numeric keypad on a lap tray, hands on it, faces for
+// focus / frustrated / surprised / achieved. Kip: cyan LED eyes (encourage / excited / disappointed),
+// a small keypad on an arm, the orbit ring, and a streak celebration (spin, hop, key chase, confetti).
+const NEW = D.characters === 'tenkey';
+const CAST = {};
+if (NEW) {
+  hoodie.color.set('#17897b');   // teal hoodie (arms, torso and collar share this material)
+  mesh(new T.SphereGeometry(.2, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), hoodie, [0, .6, -.12], torso).scale.set(1.05, .7, .7);   // the hood, down behind the neck
+  mesh(new T.BoxGeometry(.3, .13, .03), M('#127064'), [0, .17, .165], torso);   // front pocket
+  // headset: band over the head, two ear cups, a boom mic to the mouth
+  const hsD = M('#1d2023', { roughness: .5 }), hsA = M('#2fd3c2', { roughness: .4 });
+  const band = mesh(new T.TorusGeometry(.222, .02, 6, 20, Math.PI), hsD, [0, .21, -.01], head); band.scale.set(1, 1.05, 1);
+  for (const x of [-.215, .215]) { const c = mesh(new T.CylinderGeometry(.085, .085, .065, 14), hsD, [x, .2, -.005], head); c.rotation.z = Math.PI / 2;
+    const r = mesh(new T.TorusGeometry(.06, .012, 5, 14), hsA, [x + Math.sign(x) * .034, .2, -.005], head, false); r.rotation.y = Math.PI / 2; }
+  const p0 = new T.Vector3(-.235, .17, .03), p1 = new T.Vector3(-.105, .075, .19), dv = p1.clone().sub(p0);
+  const boom = mesh(new T.CylinderGeometry(.009, .009, dv.length(), 5), hsD, [0, 0, 0], head, false); boom.position.copy(p0.clone().add(p1).multiplyScalar(.5)); boom.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dv.clone().normalize());
+  mesh(new T.SphereGeometry(.024, 8, 6), hsD, [p1.x, p1.y, p1.z], head, false);
+  // face parts for expressions: smile / frown arc and an open "O"
+  CAST.smile = mesh(new T.TorusGeometry(.06, .016, 4, 12, Math.PI), M('#3a1612'), [0, .13, .19], head, false); CAST.smile.rotation.z = Math.PI;
+  CAST.oh = mesh(new T.CylinderGeometry(.034, .034, .02, 10), M('#2a0f0c'), [0, .115, .19], head, false); CAST.oh.rotation.x = Math.PI / 2;
+  // lap tray and keypad
+  mesh(new T.BoxGeometry(.56, .025, .3), M('#5a3a26'), [0, .755, .32], dev);
+  const pad = grp([.12, .775, .33], dev); pad.rotation.x = .08; CAST.devPad = pad;
+  mesh(new T.BoxGeometry(.2, .025, .26), M('#24272b', { roughness: .5 }), [0, 0, 0], pad);
+  const keyM = M('#d9dde2', { roughness: .6 }), keyLit = M('#7ff5e8', { emissive: '#2fd3c2', emissiveIntensity: .9 });
+  CAST.devKeys = []; CAST.keyM = keyM; CAST.keyLit = keyLit;
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) {
+    if (r === 4 && c === 1) continue; if (c === 3 && (r === 2 || r === 4)) continue;   // wide 0, tall + and Enter
+    const w = r === 4 && c === 0 ? .085 : .038, d = c === 3 && (r === 1 || r === 3) ? .085 : .038;
+    const x = -.066 + c * .044 + (r === 4 && c === 0 ? .022 : 0), z = -.088 + r * .044 + (c === 3 && (r === 1 || r === 3) ? .022 : 0);
+    CAST.devKeys.push(mesh(new T.BoxGeometry(w, .018, d), c === 3 && r === 3 ? M('#2fd3c2') : keyM, [x, .02, z], pad, false));
+  }
+  // fingers on the hands (three per hand), so they read as hands on keys
+  for (const A of [AL, AR]) { A.fingers = [-1, 0, 1].map((k) => mesh(new T.BoxGeometry(.018, .05, .02), skin, [k * .024, -.07, .012], A.h, false)); }
+  POSE.type = { L: [-.2, .25, -1.6, .75], R: [-.35, .4, -1.6, -.75], lean: .05, typing: 1 };
+  POSE.rest = POSE.type;
+  // ── Kip ──
+  const cyan = new T.MeshBasicMaterial({ color: '#46f1ff' }), cyanOff = new T.MeshBasicMaterial({ color: '#081f23' });
+  keyes.forEach((e) => (e.visible = false));
+  CAST.cyan = cyan; CAST.cyanOff = cyanOff; CAST.led = [];
+  for (const [ex, side] of [[-.095, -1], [.095, 1]]) { const cells = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells.push(mesh(new T.BoxGeometry(.021, .021, .01), cyanOff, [ex + (c - 2) * .025, .045 + (2 - r) * .025, .106], face, false));
+    CAST.led.push({ cells, side }); }
+  bars.forEach((b) => (b.material = cyan));
+  kb.children.forEach((m) => { if (m.geometry && m.geometry.type === 'SphereGeometry' && m.position.y > .6) m.material = cyan; });   // antenna tip
+  // a small keypad on an arm from the right side
+  const arm2 = grp([.4, -.1, .05], kb); mesh(new T.CylinderGeometry(.022, .022, .26, 6), M('#8a3a1f'), [-.02, -.13, .14], arm2).rotation.set(.9, 0, -.3);
+  const kp = grp([-.06, -.3, .3], arm2); kp.rotation.set(-.25, -.25, .08); CAST.kipPad = kp;
+  mesh(new T.BoxGeometry(.2, .26, .03), M('#1d2023', { roughness: .5 }), [0, 0, 0], kp);
+  CAST.keyOff = new T.MeshBasicMaterial({ color: '#33464c' }); CAST.kipKeys = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) CAST.kipKeys.push(mesh(new T.BoxGeometry(.045, .04, .02), cyanOff, [-.055 + c * .055, .08 - r * .053, .02], kp, false));
+  // confetti for the streak celebration
+  const CC = ['#46f1ff', '#f3c35b', '#e8643c', '#2fd3c2', '#ffffff'];
+  CAST.conf = Array.from({ length: 46 }, (_, i) => { const m = mesh(new T.BoxGeometry(.035, .012, .02), new T.MeshBasicMaterial({ color: CC[i % CC.length] }), [0, 0, 0], scene, false); m.visible = false;
+    const h = (n) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    return { m, a: h(1) * Math.PI * 2, v: 1.6 + h(2) * 1.4, up: 2.2 + h(3) * 1.6, spin: (h(4) - .5) * 14 }; });
+  CAST.ringMat = ringG.children[0].material;
+}
+// LED patterns (5x5, rows top to bottom) for Kip's eyes; mirrored for the right eye where it matters
+const LED = {
+  neutral: ['.###.', '.###.', '.###.', '.###.', '.###.'],
+  blink: ['.....', '.....', '#####', '.....', '.....'],
+  encourage: ['.....', '..#..', '.#.#.', '#...#', '.....'],
+  excited: ['..#..', '.###.', '#####', '.###.', '..#..'],
+  disappointed: ['.....', '...#.', '..##.', '.###.', '.###.'],
+};
+const kipFaceAt = (t) => { const ex = (F.kipFace || []).find((x) => t >= x[0] && t < x[1]); if (ex) return ex[2];
+  const h = (F.kipEyes || []).find((x) => t >= x[0] && t < x[1]); return h ? 'encourage' : 'neutral'; };
+const devFaceAt = (t) => { let f = null; for (const x of F.devFace || []) if (t >= x[0]) f = x[1]; return f; };   // [[t, 'focus'|'frustrated'|'surprised'|'achieved'|'neutral'], ...]
+const celebAt = (t) => { for (const c of F.celebrate || []) { const ct = typeof c === 'number' ? c : c[0]; if (t >= ct && t < ct + 2.2) return { lt: t - ct, label: typeof c === 'number' ? '' : c[1] }; } return null; };
 // ── helpers ──────────────────────────────────────────────────
 const lerp = (a, b, k) => a + (b - a) * k, cl = (x) => Math.max(0, Math.min(1, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
 function keyAt(list, t) { let i = 0; for (let k = 0; k < list.length; k++) if (t >= list[k][0]) i = k; return i; }
@@ -157,6 +228,32 @@ function poseDev(t) {
   const a = ampOf("Dev", t); mouth.scale.y = 1 + a * 5.5; mouth.scale.x = 1 - a * .15; mouth.position.y = .115 - a * .03; teeth.visible = a > .2;
   const bk = (t + .4) % 3.7 < .12; for (let i = 0; i < 4; i++) eyes[i].scale.y = bk ? .15 : 1;
   for (const b of brows) b.position.y = .27 + (spk === 'Dev' ? a * .015 : 0) + ((F.brow || []).some((x) => t >= x[0] && t < x[1]) ? .02 : 0);
+  if (NEW) devExtra(t, cur, prev, k, spk, a, bk);
+}
+function devExtra(t, cur, prev, k, spk, a, bk) {
+  const typing = (cur.typing || 0) * k + (prev.typing || 0) * (1 - k);
+  // eyes on the keypad while typing, up at Kip for the first second of each of Kip's lines
+  const kl = LINES.find((l) => l.who === 'Kip' && t >= l.start - .05 && t <= l.end + .1); const glance = kl ? 1 - sm((t - kl.start - 1.1) / .4) : 0;
+  const down = typing * (1 - glance * .85);
+  head.rotation.x = lerp(head.rotation.x, .34, down); head.rotation.y = lerp(head.rotation.y, .05, down * .7);
+  // fingers tap the keys while typing (a deterministic rhythm), and the pressed key lights up
+  const beat = Math.floor(t * 7.5), ph = (t * 7.5) % 1, tap = typing > .5 ? Math.max(0, 1 - ph * 3) : 0;
+  AR.fingers.forEach((f, i) => { f.position.y = -.07 + ((beat % 3) === i ? -.012 * tap : .006); });
+  AL.fingers.forEach((f) => { f.position.y = -.07; });
+  const lit = typing > .5 && tap > .2 ? (beat * 7 + 3) % CAST.devKeys.length : -1;
+  CAST.devKeys.forEach((m, i) => { if (m.material !== CAST.keyM && m.material !== CAST.keyLit) return; m.material = i === lit ? CAST.keyLit : CAST.keyM; m.position.y = i === lit ? .012 : .02; });
+  // expressions: the film's devFace track, or focus while typing
+  const ex = devFaceAt(t) || (typing > .5 ? 'focus' : 'neutral');
+  const E = { neutral: { by: 0, br: 0, ey: 1, smile: 0, oh: 0 }, focus: { by: -.01, br: .14, ey: .62, smile: 0, oh: 0 },
+    frustrated: { by: -.016, br: .42, ey: .72, smile: -1, oh: 0 }, surprised: { by: .03, br: -.12, ey: 1.45, smile: 0, oh: 1 },
+    achieved: { by: .025, br: -.18, ey: .5, smile: 1, oh: 0 } }[ex] || {};
+  brows.forEach((b, i) => { b.position.y += E.by; b.rotation.z = (i === 0 ? -1 : 1) * E.br; });
+  for (let i = 0; i < 4; i++) eyes[i].scale.y = bk ? .15 : E.ey * (i % 2 ? 1 : 1);
+  const talking = spk === 'Dev' && a > .05;
+  CAST.smile.visible = !!E.smile && !talking; CAST.smile.rotation.z = E.smile > 0 ? Math.PI : 0; CAST.smile.position.y = E.smile > 0 ? .14 : .095; CAST.smile.position.z = .195;
+  CAST.oh.visible = !!E.oh && !talking; mouth.visible = !(CAST.smile.visible || CAST.oh.visible);
+  if (ex === 'focus' && !talking) mouth.scale.x = .7;
+  if (ex === 'frustrated') head.rotation.y += Math.sin(t * 9) * .03 * (1 - down);
 }
 function poseKip(t) {
   kip.position.y = 1.38 + Math.sin(t * 1.7) * .05; kip.position.x = .6 + Math.sin(t * .8) * .02;
@@ -166,6 +263,34 @@ function poseKip(t) {
   const a = ampOf('Kip', t); bars.forEach((b, i) => { const h = spk === 'Kip' ? (.4 + Math.abs(Math.sin(t * 17 + i * 1.9))) * a * 3.2 : 0; b.scale.y = 1 + h * 2.4; });
   const ex = (F.kipEyes || []).find((x) => t >= x[0] && t < x[1]); const happy = ex && ex[2] === 'happy';
   const bk = (t + 1.3) % 4.1 < .12; keyes.forEach((e) => { e.scale.y = bk ? .12 : happy ? .35 : 1; e.position.y = happy ? .06 : .04; });
+  if (NEW) kipExtra(t, spk, a, bk);
+}
+function kipExtra(t, spk, a, bk) {
+  const cel = celebAt(t); let face = kipFaceAt(t); if (cel && cel.lt < 1.9) face = 'excited';
+  const pat = bk && face !== 'excited' ? LED.blink : LED[face] || LED.neutral;
+  const pulse = face === 'excited' ? 1 + .12 * Math.sin(t * 14) : 1;
+  CAST.led.forEach(({ cells, side }) => cells.forEach((m, i) => { const r = Math.floor(i / 5), c = i % 5; const row = pat[r]; const on = row[side > 0 && face === 'disappointed' ? 4 - c : c] === '#';
+    m.material = on ? CAST.cyan : CAST.cyanOff; m.scale.set(pulse, pulse, 1); }));
+  // mouth bars: a smile for encourage/excited, a frown for disappointed, the voice level while talking
+  const curve = face === 'disappointed' ? -1 : face === 'encourage' || face === 'excited' ? 1 : 0;
+  bars.forEach((b, i) => { const x = (i - 3) / 3; if (!(spk === 'Kip' && a > .03)) { b.scale.y = 1; b.position.y = -.1 + curve * .03 * x * x - (curve < 0 ? -.012 : .012) * curve; } else b.position.y = -.1; });
+  if (face === 'disappointed') { kb.rotation.x += .12; kip.position.y -= .05; }
+  // the keypad: one key lights now and then while Kip talks, a chase across all keys when celebrating
+  const kk = CAST.kipKeys, n = kk.length; let litSet = new Set();
+  if (cel) { const s = Math.floor(cel.lt * 18); for (let j = 0; j < 3; j++) litSet.add((s + j * 4) % n); }
+  else if (spk === 'Kip' && a > .08) litSet.add(Math.floor(t * 6) * 5 % n);
+  kk.forEach((m, i) => (m.material = litSet.has(i) ? CAST.cyan : CAST.keyOff));
+  // streak celebration: a hop and a full spin, the ring speeds up and glows gold, confetti bursts
+  const ring = ringG.children[0];
+  if (cel) { const u = cel.lt; const spin = sm(u / .9) * Math.PI * 2; kb.rotation.y += spin; kip.position.y += Math.max(0, Math.sin(Math.min(u, .9) / .9 * Math.PI)) * .32;
+    ringG.rotation.y = t * .5 + sm(u / 1.4) * Math.PI * 6; ring.scale.setScalar(1 + .18 * Math.sin(Math.min(u, 1.2) / 1.2 * Math.PI)); CAST.ringMat.color.set(u < 1.8 ? '#f3c35b' : '#efe3cf'); }
+  else { ring.scale.setScalar(1); CAST.ringMat.color.set('#efe3cf'); }
+  kip.updateMatrixWorld(true); const o = new T.Vector3(); kb.getWorldPosition(o);
+  CAST.conf.forEach((c) => { if (!cel || cel.lt > 2.1) { c.m.visible = false; return; } const u = cel.lt; c.m.visible = true;
+    c.m.position.set(o.x + Math.cos(c.a) * c.v * u * .55, o.y + .2 + c.up * u - 2.6 * u * u, o.z + Math.sin(c.a) * c.v * u * .35 + .2); c.m.rotation.set(c.spin * u, c.spin * .7 * u, 0); });
+  // the streak badge above Kip
+  const sb = $('streak'); if (sb) { if (cel && cel.label) { const p = o.clone().add(new T.Vector3(0, .75, 0)).project(cam); const k2 = spring(cel.lt / .5), fade = cel.lt > 1.8 ? 1 - (cel.lt - 1.8) / .4 : 1;
+      sb.style.display = 'block'; sb.textContent = cel.label; sb.style.left = ((p.x + 1) / 2 * LW) + 'px'; sb.style.top = ((1 - p.y) / 2 * LH) + 'px'; sb.style.opacity = Math.max(0, fade); sb.style.transform = `translate(-50%,-100%) scale(${.6 + .4 * k2})`; } else sb.style.display = 'none'; }
 }
 // camera shots: name -> [camera position, target, screen y of the target]
 const SHOTS = {

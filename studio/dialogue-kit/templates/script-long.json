@@ -1,6 +1,8 @@
 {
  "id": "long-name",
  "title": "The long video's title",
+ "format": "long",
+ "characters": "tenkey",
  "model": "eleven_v3",
  "voice": "Liam",
  "cast": {
@@ -95,6 +97,5 @@
     }
    ]
   }
- ],
- "format": "long"
+ ]
 }

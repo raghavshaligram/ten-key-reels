@@ -15,7 +15,7 @@ const run = fs.existsSync(path.join(FOOT, "run.json")) ? JSON.parse(fs.readFileS
 // every image in <dir>/assets (and <footage>/*.jpg) becomes IMG.<name> in the scene
 const assets = {}; for (const d of [FOOT, path.join(DIR, "assets")]) if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (/\.(jpe?g|png|webp)$/i.test(f)) assets[f.replace(/\.[^.]+$/, "")] = rel(path.join(d, f));
 const DATA = { W, H, timeline, footage: { frames: run.frames || [], keys: run.keys || [], dir: rel(FOOT) },
-  film: rel(path.join(DIR, "film.js")), amp: fs.existsSync(path.join(DIR, "amp.json")) ? JSON.parse(fs.readFileSync(path.join(DIR, "amp.json"))) : {}, assets };
+  film: rel(path.join(DIR, "film.js")), characters: SCRIPT.characters || "", amp: fs.existsSync(path.join(DIR, "amp.json")) ? JSON.parse(fs.readFileSync(path.join(DIR, "amp.json"))) : {}, assets };
 
 async function page(b) {
   const p = await b.newPage({ viewport: { width: W, height: H } });

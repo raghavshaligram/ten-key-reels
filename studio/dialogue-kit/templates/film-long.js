@@ -16,6 +16,8 @@
       // { pill: 'CHAPTER 2', title: '…', kind: 'html', html: '<div id="mine">…</div>', update: (t) => { … } },
     ],
     end: { title: 'Send this to a friend who needs it', line: 'Free: app.example.com', small: 'Subscribe for the next one' },
+    // streak celebration on a word, e.g. [[W(14, 'five'), '5 IN A ROW']] (only for real streaks in a recorded run)
+    celebrate: [],
     keywords: ['free'],
     endCard: true,
   };
@@ -23,14 +25,19 @@
   const TL = window.__DATA.timeline, CH = TL.chapters; const lines = []; for (let i = 0; LINE(i); i++) lines.push(LINE(i));
   const END = lines[lines.length - 1].end + 0.35;
   const POSE_OF = { surprised: 'wow', shocked: 'wow', panicked: 'wow', excited: 'wow', frustrated: 'chin', skeptical: 'shrug', hopeful: 'shrug', confused: 'shrug', cocky: 'fist', determined: 'fist', proud: 'fist', nervous: 'chin', thinking: 'chin', curious: 'talk' };
-  const shots = [[0, 'two']], dev = [[0, 'rest']], kipEyes = [], brow = [];
+  const shots = [[0, 'two']], dev = [[0, 'rest']], kipEyes = [], brow = [], devFace = [[0, null]], kipFace = [];
+  // "characters": "tenkey" cast: Dev's face and Kip's LED eyes follow the tags too (rest = hands on the keypad, focused)
+  const DEV_FACE = { panicked: 'frustrated', nervous: 'frustrated', frustrated: 'frustrated', surprised: 'surprised', shocked: 'surprised', cocky: 'achieved', proud: 'achieved', excited: 'achieved', relieved: 'achieved', determined: 'focus', thinking: 'focus', curious: 'focus' };
+  const KIP_FACE = { warm: 'encourage', gently: 'encourage', calm: 'encourage', amused: 'encourage', confident: 'encourage', teasing: 'encourage', proud: 'excited', excited: 'excited', happy: 'excited', sad: 'disappointed', disappointed: 'disappointed', sighs: 'disappointed' };
   lines.forEach((l, i) => { const short = l.end - l.start < 2.6, tag = (l.tag || '').split(/[ ,]+/)[0];
     shots.push([l.start, short ? (l.who === 'Dev' ? 'dev' : 'kip') : ['two', l.who === 'Dev' ? 'dev' : 'kip', 'wide'][i % 3]]);
-    if (l.who === 'Dev') { dev.push([l.start, POSE_OF[tag] || 'talk']); if (/surprised|shocked|skeptical|hopeful/.test(l.tag || '')) brow.push([l.start, l.end]); }
-    else { dev.push([l.start, 'rest']); if (/warm|amused|proud|happy|confident/.test(l.tag || '')) kipEyes.push([l.end - 0.6, l.end + 0.8, 'happy']); } });
+    if (l.who === 'Dev') { dev.push([l.start, POSE_OF[tag] || 'talk']); devFace.push([l.start, DEV_FACE[tag] || 'neutral'], [l.end + 0.4, null]); if (/surprised|shocked|skeptical|hopeful/.test(l.tag || '')) brow.push([l.start, l.end]); }
+    else { dev.push([l.start, 'rest']); if (KIP_FACE[tag]) kipFace.push([l.end - 0.6, l.end + 0.9, KIP_FACE[tag]]); if (/warm|amused|proud|happy|confident/.test(l.tag || '')) kipEyes.push([l.end - 0.6, l.end + 0.8, 'happy']); } });
   const chOf = (t) => { let k = 0; CH.forEach((c, i) => { if (t >= (c.lines[0] ? c.lines[0].start : c.start) - 0.15) k = i; }); return k; };
   window.FILM = {
-    shots, dev, brow, kipEyes, keywords: CFG.keywords,
+    shots, dev, brow, kipEyes, devFace, kipFace, keywords: CFG.keywords,
+    // streak celebration (tenkey cast): Kip spins, the ring glows gold, keys chase, confetti, a badge. [[time, 'BADGE TEXT'], ...]
+    celebrate: CFG.celebrate || [],
     cx: () => 400, cy: () => 610, subSlots: () => [962],
     setup() {
       const css = document.createElement('style'); css.textContent = `#chapcard{left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,7,6,.72)}

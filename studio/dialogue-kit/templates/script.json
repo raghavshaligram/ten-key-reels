@@ -1,37 +1,130 @@
 {
  "id": "short-name",
  "title": "What the Short is called",
+ "characters": "tenkey",
  "model": "eleven_v3",
  "voice": "Liam",
  "cast": {
-  "Dev": {"voice": "Liam", "stability": 0.0},
-  "Kip": {"voice": "Laura", "stability": 0.5, "tempo": 1.05}
+  "Dev": {
+   "voice": "Liam",
+   "stability": 0.0
+  },
+  "Kip": {
+   "voice": "Laura",
+   "stability": 0.5,
+   "tempo": 1.05
+  }
  },
  "tight": true,
  "gap": 0.18,
  "gap_chapter": 0.3,
  "tail": 2.5,
  "footage": "footage",
- "captions": [["app example dot com", "app.example.com"]],
+ "captions": [
+  [
+   "app example dot com",
+   "app.example.com"
+  ]
+ ],
  "chapters": [
-  {"id": "intro", "name": "", "lines": [
-   {"who": "Dev", "tag": "panicked", "say": "Kip! I need to do <the job> by Friday. Where do I even START?"},
-   {"who": "Kip", "tag": "warm, amused", "say": "Want to see it before you try it?"},
-   {"who": "Dev", "tag": "surprised", "say": "Wait, you can DO that?"},
-   {"who": "Kip", "tag": "confident", "say": "Three steps. Watch."}]},
-  {"id": "s1", "name": "Step one title", "lines": [
-   {"who": "Kip", "tag": "calm", "say": "Step one. Open app example dot com. It's free, and there's no sign-up."},
-   {"who": "Dev", "tag": "skeptical", "say": "That's IT?"}]},
-  {"id": "s2", "name": "Step two title", "lines": [
-   {"who": "Kip", "tag": "calm", "say": "Step two. <what you do, in one or two plain sentences>."},
-   {"who": "Dev", "tag": "curious", "say": "<a short question>?"},
-   {"who": "Kip", "tag": "teasing", "say": "<the surprising, true detail>."},
-   {"who": "Dev", "tag": "shocked", "say": "<a short reaction with one word in CAPITALS>?"}]},
-  {"id": "s3", "name": "Step three title", "lines": [
-   {"who": "Kip", "tag": "calm", "say": "Step three. <what the result tells you>."},
-   {"who": "Dev", "tag": "nervous", "say": "And this one?"},
-   {"who": "Kip", "tag": "proud", "say": "<the real numbers from the real run>."},
-   {"who": "Dev", "tag": "determined", "say": "Then I'm doing it TONIGHT."},
-   {"who": "Kip", "tag": "warm", "say": "<a calm, falling last line>."}]}
+  {
+   "id": "intro",
+   "name": "",
+   "lines": [
+    {
+     "who": "Dev",
+     "tag": "panicked",
+     "say": "Kip! I need to do <the job> by Friday. Where do I even START?"
+    },
+    {
+     "who": "Kip",
+     "tag": "warm, amused",
+     "say": "Want to see it before you try it?"
+    },
+    {
+     "who": "Dev",
+     "tag": "surprised",
+     "say": "Wait, you can DO that?"
+    },
+    {
+     "who": "Kip",
+     "tag": "confident",
+     "say": "Three steps. Watch."
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "name": "Step one title",
+   "lines": [
+    {
+     "who": "Kip",
+     "tag": "calm",
+     "say": "Step one. Open app example dot com. It's free, and there's no sign-up."
+    },
+    {
+     "who": "Dev",
+     "tag": "skeptical",
+     "say": "That's IT?"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "Step two title",
+   "lines": [
+    {
+     "who": "Kip",
+     "tag": "calm",
+     "say": "Step two. <what you do, in one or two plain sentences>."
+    },
+    {
+     "who": "Dev",
+     "tag": "curious",
+     "say": "<a short question>?"
+    },
+    {
+     "who": "Kip",
+     "tag": "teasing",
+     "say": "<the surprising, true detail>."
+    },
+    {
+     "who": "Dev",
+     "tag": "shocked",
+     "say": "<a short reaction with one word in CAPITALS>?"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "Step three title",
+   "lines": [
+    {
+     "who": "Kip",
+     "tag": "calm",
+     "say": "Step three. <what the result tells you>."
+    },
+    {
+     "who": "Dev",
+     "tag": "nervous",
+     "say": "And this one?"
+    },
+    {
+     "who": "Kip",
+     "tag": "proud",
+     "say": "<the real numbers from the real run>."
+    },
+    {
+     "who": "Dev",
+     "tag": "determined",
+     "say": "Then I'm doing it TONIGHT."
+    },
+    {
+     "who": "Kip",
+     "tag": "warm",
+     "say": "<a calm, falling last line>."
+    }
+   ]
+  }
  ]
 }
