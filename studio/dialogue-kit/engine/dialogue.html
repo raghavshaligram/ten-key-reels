@@ -29,6 +29,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#120d0b;font-fam
 .ring{position:absolute;border:7px solid #f3c35b;border-radius:18px;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
 .ff{position:absolute;right:20px;top:20px;background:#100d0c;color:#f3c35b;border-radius:14px;padding:8px 18px;font:700 36px Mono}
 #sub{left:40px;width:1000px;text-align:center;font:700 62px/1.2 Lora;letter-spacing:-.005em;text-shadow:0 4px 18px rgba(0,0,0,.85),0 2px 3px rgba(0,0,0,.9)}
+#sub .cap{display:inline;background:#fff;color:#111;padding:.1em .4em;border-radius:16px;line-height:1.42;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#sub .kw{background:#f3c35b;border-radius:8px;padding:0 .12em}
 #cards{left:0;top:0;width:1080px;height:900px}
 .cardi{position:absolute;border-radius:26px;overflow:hidden;background:#fff;border:5px solid #f3c35b;box-shadow:0 26px 60px rgba(0,0,0,.55)}
 .cardi b{position:absolute;left:18px;bottom:18px;background:rgba(16,13,12,.88);color:#fff;border-radius:16px;padding:8px 18px;font:800 30px Inter;letter-spacing:.03em}
@@ -366,7 +368,8 @@ function subtitle(t) {
   // white words; the key words (and the ones said in capitals) in gold
   const KW = F.keywords || [];
   const key = (w) => { const n = w.toLowerCase().replace(/[^a-z0-9%,.'-]/g, '').replace(/[,.?!]$/, ''); return KW.includes(n) || (/^[A-Z]{2,}[?!.,]*$/.test(w) && !/^KPH/.test(w)); };
-  $('sub').innerHTML = p.map((w) => key(w.w) ? `<span style="color:#f3c35b">${w.w}</span>` : w.w).join(' '); $('sub').style.color = '#ffffff';
+  if (NEW) { $('sub').innerHTML = '<span class="cap">' + p.map((w) => key(w.w) ? `<span class="kw">${w.w}</span>` : w.w).join(' ') + '</span>'; $('sub').style.color = '#111111'; $('sub').style.textShadow = 'none'; }
+  else { $('sub').innerHTML = p.map((w) => key(w.w) ? `<span style="color:#f3c35b">${w.w}</span>` : w.w).join(' '); $('sub').style.color = '#ffffff'; }
   // place it where no face is: try below the panel, then lower down over the bodies
   const h = $('sub').offsetHeight, faces = [faceBand(head, .3), faceBand(kb, .5 * kip.scale.x)].filter((f) => f.on);
   const free = (y) => faces.every((f) => y + h < f.y0 - 10 || y > f.y1 + 10);
