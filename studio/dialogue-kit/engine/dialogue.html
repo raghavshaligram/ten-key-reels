@@ -204,13 +204,13 @@ if (NEW) {
   const white = M('#f7f7f4', { roughness: .6 });
   for (const x of [-.055, .055]) { mesh(new T.CylinderGeometry(.009, .009, .24, 6), white, [x, .44, .17], torso, false).rotation.x = -.12; mesh(new T.CylinderGeometry(.013, .013, .035, 6), white, [x, .31, .185], torso, false); }
   // ── the set: deep blue-grey wall with geometric panels, a desk workspace, shelves, amber key + teal rim ──
-  scene.background.set('#11161c'); scene.fog.color.set('#11161c');
-  wall.material.color.set('#3b4856');
-  const floor = scene.children.find((m) => m.isMesh && m.geometry.type === 'PlaneGeometry' && m.rotation.x < 0); if (floor) floor.material.color.set('#262b31');
+  scene.background.set('#1a222b'); scene.fog.color.set('#1a222b');
+  wall.material.color.set('#4a5868');
+  const floor = scene.children.find((m) => m.isMesh && m.geometry.type === 'PlaneGeometry' && m.rotation.x < 0); if (floor) floor.material.color.set('#343a42');
   scene.children.forEach((m) => { if (m.isMesh && m.material && m.material.isMeshBasicMaterial && (m.position.y < .6) && Math.abs(m.position.z) > 1.5) m.visible = false; });   // old teal strips
   pj.visible = false; scene.children.forEach((g) => { if (g.isGroup && Math.abs(g.position.z + 2.74) < .01) g.visible = false; });   // projector and film reels
   // geometric wall panels: a grid of shallow bevelled tiles in three tones, some split on the diagonal
-  const tones = [M('#425060', { roughness: .9 }), M('#3a4654', { roughness: .9 }), M('#4a5868', { roughness: .9 })];
+  const tones = [M('#55667a', { roughness: .9 }), M('#4b5b6d', { roughness: .9 }), M('#5f7187', { roughness: .9 })];
   const hsh = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
   for (let i = -7; i <= 7; i++) for (let j = 0; j < 6; j++) { const x = i * .72, y = .55 + j * .72, h = hsh(i, j);
     if (h < .62) { const p = mesh(new T.BoxGeometry(.68, .68, .03 + h * .05), tones[Math.floor(h * 3) % 3], [x, y, -2.77], scene, false); }
@@ -240,11 +240,13 @@ if (NEW) {
   mesh(new T.CylinderGeometry(.035, .03, .08, 10), M('#f7f7f4'), [.44, .9, -.08], desk);
   CAST.devPad.position.set(.12, .787, .33);
   // light: warm amber key from the left, soft teal rim from the right and behind, a cooler fill
-  scene.children.forEach((l) => { if (l.isHemisphereLight) { l.color.set('#c9d6e6'); l.groundColor.set('#141820'); l.intensity = .5; } });
-  key.color.set('#ffb35c'); key.position.set(-2.6, 3.6, 3.0); key.intensity = 80; key.angle = .5;
-  back.color.set('#5f8fb0'); back.intensity = 22; back.position.set(.5, 4.6, -.6); back.target.position.set(0, 1.8, -2.8);
+  scene.children.forEach((l) => { if (l.isHemisphereLight) { l.color.set('#c9d6e6'); l.groundColor.set('#232a33'); l.intensity = .75; } });
+  key.color.set('#ffb35c'); key.position.set(-2.6, 3.6, 3.0); key.intensity = 92; key.angle = .5;
+  back.color.set('#5f8fb0'); back.intensity = 34; back.position.set(.5, 4.6, -.6); back.target.position.set(0, 1.8, -2.8);
   rim.color.set('#38e0cf'); rim.intensity = 2.4; rim.position.set(3.2, 2.4, -2.2);
-  fill.color.set('#cfe0ff'); fill.intensity = .35; fill.position.set(2.5, 2, 5);
+  fill.color.set('#dbe6f5'); fill.intensity = .75; fill.position.set(2.8, 2.2, 5);
+  R.toneMappingExposure = 1.25;
+  const wash = new T.PointLight('#ffb870', 6, 3.2, 1.6); wash.position.set(-1.1, 1.4, -2.2); scene.add(wash);   // lamp glow on the wall behind the desk
   const rim2 = new T.SpotLight('#2fd3c2', 30, 0, .5, .8, 1.2); rim2.position.set(2.6, 2.2, -1.2); rim2.target.position.set(-.2, 1.1, .2); scene.add(rim2, rim2.target);
 }
 // LED patterns (5x5, rows top to bottom) for Kip's eyes; mirrored for the right eye where it matters
