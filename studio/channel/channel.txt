@@ -6,9 +6,19 @@ Avatar: avatar.png (800x800, safe inside the circle crop)
 Banner: banner.jpg (2560x1440; all text inside the 1546x423 centre safe area, so it shows on phone, TV and desktop)
 
 Description (paste into Customise channel > Basic info):
-Practise for the 10-key test in your job interview. Short, plain videos on what employers test, how KPH and accuracy are scored, what score to aim for, and how to practise in the week before.
-Every number on screen comes from a real run on the free test at 10keytypingtest.com.
-New long video every Thursday, Shorts most days.
+Got a 10-key test or a data entry test in your job interview? Watch this first. You'll see what the test looks like, how KPH and accuracy are scored, and the score employers ask for.
+
+Take the free 10-key typing test: https://10keytypingtest.com/?utm_source=youtube&utm_medium=channel&utm_campaign=channel
+
+Every number you see on screen comes from a real run on 10keytypingtest.com. We don't stage them.
+
+What you'll learn here:
+- What a 10-key test and a data entry test look like, before you sit one
+- How to type on the number pad by touch, so you stop looking down
+- How a 10-key calculator works, and why 1 + 1 = shows 1 on an adding machine
+- KPH, WPM and accuracy, and which one decides if you pass
+
+There's a new long video every Thursday, and Shorts on Fridays, Sundays and Tuesdays.
 
 Links (Customise channel > Basic info > Links):
   1. Free 10-key test   https://10keytypingtest.com/?utm_source=youtube&utm_medium=channel&utm_campaign=channel
@@ -16,6 +26,6 @@ Links (Customise channel > Basic info > Links):
   Show "Link 1" on the banner: on.
 
 Contact email: hello@10keytypingtest.com
-Keywords (Settings > Channel): 10 key test, 10 key typing test, data entry test, KPH test, numeric keypad test, 10 key practice, typing test for job interview, data entry job test
+Keywords (Settings > Channel): 10 key test, 10 key typing test, ten key test, 10 key typing, 10 key by touch, 10 key calculator, 10 key adding machine, data entry test, data entry assessment test, typing test for job interview, keystrokes per hour, KPH, number pad practice
 
 Home tab: Featured video for new visitors = video 1 once it's live. Sections: Videos, Shorts.
